@@ -13,11 +13,12 @@ xcuserdata/
 *.xcodeproj/project.xcworkspace/xcuserdata/
 *.xcworkspace/xcuserdata/
 
-# Local signing & secrets (never commit)
+# Local signing, agent preferences & secrets (never commit)
 App/Config/Local.xcconfig
 *.local.xcconfig
 *.env
 !*.env.example
+AGENTS.local.md
 
 # Python (tv-receiver)
 __pycache__/
