@@ -1,0 +1,1961 @@
+{
+  "onResponseReceivedCommands": [
+    {
+      "appendContinuationItemsAction": {
+        "continuationItems": [
+          {
+            "itemSectionRenderer": {
+              "contents": [
+                {
+                  "videoRenderer": {
+                    "videoId": "tn80RiPe0s8",
+                    "title": {"runs": [{"text": "Retro Japanese Town Ambience 🏮 Lofi Hip Hop Beats for Study & Chill"}]},
+                    "thumbnail": {
+                      "thumbnails": [
+                        {
+                          "url": "https://i.ytimg.com/vi/tn80RiPe0s8/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBAQIC4NBS0C9oAVh4Y03kz8AAnZw",
+                          "width": 360,
+                          "height": 202
+                        },
+                        {
+                          "url": "https://i.ytimg.com/vi/tn80RiPe0s8/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBu0zv4fnAeraH92vuE0G4l6qrSrg",
+                          "width": 720,
+                          "height": 404
+                        }
+                      ]
+                    },
+                    "ownerText": {
+                      "runs": [
+                        {
+                          "text": "Lofi Tokyo Dreams",
+                          "navigationEndpoint": {
+                            "browseEndpoint": {"browseId": "UCfj4xwi09E5lWnBay8KYkAA", "canonicalBaseUrl": "/@LofiTokyoDreamsOfficial"},
+                            "commandMetadata": {"webCommandMetadata": {"url": "/@LofiTokyoDreamsOfficial"}}
+                          }
+                        }
+                      ]
+                    },
+                    "shortBylineText": {
+                      "runs": [
+                        {
+                          "text": "Lofi Tokyo Dreams",
+                          "navigationEndpoint": {
+                            "browseEndpoint": {"browseId": "UCfj4xwi09E5lWnBay8KYkAA", "canonicalBaseUrl": "/@LofiTokyoDreamsOfficial"},
+                            "commandMetadata": {"webCommandMetadata": {"url": "/@LofiTokyoDreamsOfficial"}}
+                          }
+                        }
+                      ]
+                    },
+                    "publishedTimeText": {"simpleText": "il y a 9 m."},
+                    "lengthText": {"simpleText": "3:01:09"},
+                    "viewCountText": {"simpleText": "636 398 vues"},
+                    "shortViewCountText": {"simpleText": "636 k"},
+                    "thumbnailOverlays": [
+                      {
+                        "thumbnailOverlayResumePlaybackRenderer": {"percentDurationWatched": 0, "videoPlaybackPositionToggleEntityKey": "Egt0bjgwUmlQZTBzOCDpAigB"}
+                      },
+                      {"thumbnailOverlayTimeStatusRenderer": {"text": {"simpleText": "3:01:09"}, "style": "DEFAULT"}},
+                      {
+                        "thumbnailOverlayToggleButtonRenderer": {
+                          "isToggled": false,
+                          "untoggledIcon": {"iconType": "WATCH_LATER"},
+                          "toggledIcon": {"iconType": "CHECK"},
+                          "untoggledTooltip": "À regarder plus tard",
+                          "toggledTooltip": "Ajoutée",
+                          "untoggledServiceEndpoint": {
+                            "playlistEditEndpoint": {"playlistId": "WL", "actions": [{"addedVideoId": "tn80RiPe0s8", "action": "ACTION_ADD_VIDEO"}]}
+                          },
+                          "toggledServiceEndpoint": {
+                            "playlistEditEndpoint": {"playlistId": "WL", "actions": [{"action": "ACTION_REMOVE_VIDEO_BY_VIDEO_ID", "removedVideoId": "tn80RiPe0s8"}]}
+                          },
+                          "untoggledAccessibility": {},
+                          "toggledAccessibility": {}
+                        }
+                      },
+                      {
+                        "thumbnailOverlayToggleButtonRenderer": {
+                          "untoggledIcon": {"iconType": "ADD_TO_QUEUE_TAIL"},
+                          "toggledIcon": {"iconType": "PLAYLIST_ADD_CHECK"},
+                          "untoggledTooltip": "Ajouter à la file d'attente",
+                          "toggledTooltip": "Ajoutée",
+                          "untoggledServiceEndpoint": {
+                            "signalServiceEndpoint": {
+                              "signal": "CLIENT_SIGNAL",
+                              "actions": [
+                                {
+                                  "addToPlaylistCommand": {
+                                    "openMiniplayer": true,
+                                    "videoId": "tn80RiPe0s8",
+                                    "listType": "PLAYLIST_EDIT_LIST_TYPE_QUEUE",
+                                    "onCreateListCommand": {"createPlaylistServiceEndpoint": {"videoIds": ["tn80RiPe0s8"], "params": "CAQ%3D"}},
+                                    "videoIds": ["tn80RiPe0s8"]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "untoggledAccessibility": {},
+                          "toggledAccessibility": {}
+                        }
+                      },
+                      {"thumbnailOverlayNowPlayingRenderer": {"text": {"runs": [{"text": "En cours de lecture"}]}}},
+                      {
+                        "thumbnailOverlayLoadingPreviewRenderer": {"text": {"runs": [{"text": "Maintenez la souris sur la vidéo pour lancer la lecture"}]}}
+                      }
+                    ]
+                  }
+                },
+                {
+                  "videoRenderer": {
+                    "videoId": "CBSlu_VMS9U",
+                    "title": {"runs": [{"text": "Mix jazz lofi [3 heures] 🎷 Musique relaxante pour se détendre/étudier"}]},
+                    "thumbnail": {
+                      "thumbnails": [
+                        {
+                          "url": "https://i.ytimg.com/vi/CBSlu_VMS9U/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDAjhGhGo53VKN7LIOCM3wD7kEvRw",
+                          "width": 360,
+                          "height": 202
+                        },
+                        {
+                          "url": "https://i.ytimg.com/vi/CBSlu_VMS9U/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDpmTRyEp9WOD_Ksn163aEqc_O-Gg",
+                          "width": 720,
+                          "height": 404
+                        }
+                      ]
+                    },
+                    "ownerText": {
+                      "runs": [
+                        {
+                          "text": "Lofi Girl",
+                          "navigationEndpoint": {
+                            "browseEndpoint": {"browseId": "UCSJ4gkVC6NrvII8umztf0Ow", "canonicalBaseUrl": "/channel/UCSJ4gkVC6NrvII8umztf0Ow"},
+                            "commandMetadata": {"webCommandMetadata": {"url": "/channel/UCSJ4gkVC6NrvII8umztf0Ow"}}
+                          }
+                        }
+                      ]
+                    },
+                    "shortBylineText": {
+                      "runs": [
+                        {
+                          "text": "Lofi Girl",
+                          "navigationEndpoint": {
+                            "browseEndpoint": {"browseId": "UCSJ4gkVC6NrvII8umztf0Ow", "canonicalBaseUrl": "/channel/UCSJ4gkVC6NrvII8umztf0Ow"},
+                            "commandMetadata": {"webCommandMetadata": {"url": "/channel/UCSJ4gkVC6NrvII8umztf0Ow"}}
+                          }
+                        }
+                      ]
+                    },
+                    "publishedTimeText": {"simpleText": "il y a 10 m."},
+                    "lengthText": {"simpleText": "3:01:05"},
+                    "viewCountText": {"simpleText": "3 247 081 vues"},
+                    "shortViewCountText": {"simpleText": "3,2 M"},
+                    "thumbnailOverlays": [
+                      {
+                        "thumbnailOverlayResumePlaybackRenderer": {"percentDurationWatched": 0, "videoPlaybackPositionToggleEntityKey": "EgtDQlNsdV9WTVM5VSDpAigB"}
+                      },
+                      {"thumbnailOverlayTimeStatusRenderer": {"text": {"simpleText": "3:01:05"}, "style": "DEFAULT"}},
+                      {
+                        "thumbnailOverlayToggleButtonRenderer": {
+                          "isToggled": false,
+                          "untoggledIcon": {"iconType": "WATCH_LATER"},
+                          "toggledIcon": {"iconType": "CHECK"},
+                          "untoggledTooltip": "À regarder plus tard",
+                          "toggledTooltip": "Ajoutée",
+                          "untoggledServiceEndpoint": {
+                            "playlistEditEndpoint": {"playlistId": "WL", "actions": [{"addedVideoId": "CBSlu_VMS9U", "action": "ACTION_ADD_VIDEO"}]}
+                          },
+                          "toggledServiceEndpoint": {
+                            "playlistEditEndpoint": {"playlistId": "WL", "actions": [{"action": "ACTION_REMOVE_VIDEO_BY_VIDEO_ID", "removedVideoId": "CBSlu_VMS9U"}]}
+                          },
+                          "untoggledAccessibility": {},
+                          "toggledAccessibility": {}
+                        }
+                      },
+                      {
+                        "thumbnailOverlayToggleButtonRenderer": {
+                          "untoggledIcon": {"iconType": "ADD_TO_QUEUE_TAIL"},
+                          "toggledIcon": {"iconType": "PLAYLIST_ADD_CHECK"},
+                          "untoggledTooltip": "Ajouter à la file d'attente",
+                          "toggledTooltip": "Ajoutée",
+                          "untoggledServiceEndpoint": {
+                            "signalServiceEndpoint": {
+                              "signal": "CLIENT_SIGNAL",
+                              "actions": [
+                                {
+                                  "addToPlaylistCommand": {
+                                    "openMiniplayer": true,
+                                    "videoId": "CBSlu_VMS9U",
+                                    "listType": "PLAYLIST_EDIT_LIST_TYPE_QUEUE",
+                                    "onCreateListCommand": {"createPlaylistServiceEndpoint": {"videoIds": ["CBSlu_VMS9U"], "params": "CAQ%3D"}},
+                                    "videoIds": ["CBSlu_VMS9U"]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "untoggledAccessibility": {},
+                          "toggledAccessibility": {}
+                        }
+                      },
+                      {"thumbnailOverlayNowPlayingRenderer": {"text": {"runs": [{"text": "En cours de lecture"}]}}},
+                      {
+                        "thumbnailOverlayLoadingPreviewRenderer": {"text": {"runs": [{"text": "Maintenez la souris sur la vidéo pour lancer la lecture"}]}}
+                      }
+                    ],
+                    "badges": [{"metadataBadgeRenderer": {"style": "BADGE_STYLE_TYPE_SIMPLE", "label": "5 produits"}}]
+                  }
+                },
+                {
+                  "videoRenderer": {
+                    "videoId": "09K79_bD6w0",
+                    "title": {"runs": [{"text": "The silence of the night makes you stronger.｜Japanese Lo-fi Night 📼 Chill Beats for Study & Focus"}]},
+                    "thumbnail": {
+                      "thumbnails": [
+                        {
+                          "url": "https://i.ytimg.com/vi/09K79_bD6w0/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBbfKWtppUckMvTSmcEuWg2T5n2Dg",
+                          "width": 360,
+                          "height": 202
+                        },
+                        {
+                          "url": "https://i.ytimg.com/vi/09K79_bD6w0/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDUfZe9eAcrIjwpCPmNFPXMMGCt5A",
+                          "width": 720,
+                          "height": 404
+                        }
+                      ]
+                    },
+                    "ownerText": {
+                      "runs": [
+                        {
+                          "text": "LoFi Tokyo",
+                          "navigationEndpoint": {
+                            "browseEndpoint": {"browseId": "UCkK2B6D3imy6EnpqfrYm-5A", "canonicalBaseUrl": "/channel/UCkK2B6D3imy6EnpqfrYm-5A"},
+                            "commandMetadata": {"webCommandMetadata": {"url": "/channel/UCkK2B6D3imy6EnpqfrYm-5A"}}
+                          }
+                        }
+                      ]
+                    },
+                    "shortBylineText": {
+                      "runs": [
+                        {
+                          "text": "LoFi Tokyo",
+                          "navigationEndpoint": {
+                            "browseEndpoint": {"browseId": "UCkK2B6D3imy6EnpqfrYm-5A", "canonicalBaseUrl": "/channel/UCkK2B6D3imy6EnpqfrYm-5A"},
+                            "commandMetadata": {"webCommandMetadata": {"url": "/channel/UCkK2B6D3imy6EnpqfrYm-5A"}}
+                          }
+                        }
+                      ]
+                    },
+                    "publishedTimeText": {"simpleText": "il y a 1 a"},
+                    "lengthText": {"simpleText": "3:02:30"},
+                    "viewCountText": {"simpleText": "3 662 170 vues"},
+                    "shortViewCountText": {"simpleText": "3,6 M"},
+                    "thumbnailOverlays": [
+                      {
+                        "thumbnailOverlayResumePlaybackRenderer": {"percentDurationWatched": 0, "videoPlaybackPositionToggleEntityKey": "EgswOUs3OV9iRDZ3MCDpAigB"}
+                      },
+                      {"thumbnailOverlayTimeStatusRenderer": {"text": {"simpleText": "3:02:30"}, "style": "DEFAULT"}},
+                      {
+                        "thumbnailOverlayToggleButtonRenderer": {
+                          "isToggled": false,
+                          "untoggledIcon": {"iconType": "WATCH_LATER"},
+                          "toggledIcon": {"iconType": "CHECK"},
+                          "untoggledTooltip": "À regarder plus tard",
+                          "toggledTooltip": "Ajoutée",
+                          "untoggledServiceEndpoint": {
+                            "playlistEditEndpoint": {"playlistId": "WL", "actions": [{"addedVideoId": "09K79_bD6w0", "action": "ACTION_ADD_VIDEO"}]}
+                          },
+                          "toggledServiceEndpoint": {
+                            "playlistEditEndpoint": {"playlistId": "WL", "actions": [{"action": "ACTION_REMOVE_VIDEO_BY_VIDEO_ID", "removedVideoId": "09K79_bD6w0"}]}
+                          },
+                          "untoggledAccessibility": {},
+                          "toggledAccessibility": {}
+                        }
+                      },
+                      {
+                        "thumbnailOverlayToggleButtonRenderer": {
+                          "untoggledIcon": {"iconType": "ADD_TO_QUEUE_TAIL"},
+                          "toggledIcon": {"iconType": "PLAYLIST_ADD_CHECK"},
+                          "untoggledTooltip": "Ajouter à la file d'attente",
+                          "toggledTooltip": "Ajoutée",
+                          "untoggledServiceEndpoint": {
+                            "signalServiceEndpoint": {
+                              "signal": "CLIENT_SIGNAL",
+                              "actions": [
+                                {
+                                  "addToPlaylistCommand": {
+                                    "openMiniplayer": true,
+                                    "videoId": "09K79_bD6w0",
+                                    "listType": "PLAYLIST_EDIT_LIST_TYPE_QUEUE",
+                                    "onCreateListCommand": {"createPlaylistServiceEndpoint": {"videoIds": ["09K79_bD6w0"], "params": "CAQ%3D"}},
+                                    "videoIds": ["09K79_bD6w0"]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "untoggledAccessibility": {},
+                          "toggledAccessibility": {}
+                        }
+                      },
+                      {"thumbnailOverlayNowPlayingRenderer": {"text": {"runs": [{"text": "En cours de lecture"}]}}},
+                      {
+                        "thumbnailOverlayLoadingPreviewRenderer": {"text": {"runs": [{"text": "Maintenez la souris sur la vidéo pour lancer la lecture"}]}}
+                      }
+                    ]
+                  }
+                },
+                {
+                  "videoRenderer": {
+                    "videoId": "8gJ716dhStg",
+                    "title": {"runs": [{"text": "A Book, a Blanket, and the Autumn Breeze 🍂 lofi hip hop [No AI]"}]},
+                    "thumbnail": {
+                      "thumbnails": [
+                        {
+                          "url": "https://i.ytimg.com/vi/8gJ716dhStg/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAawZxLguskvCx5OcDV9nGQJj8V_A",
+                          "width": 360,
+                          "height": 202
+                        },
+                        {
+                          "url": "https://i.ytimg.com/vi/8gJ716dhStg/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBmHz6_XA6xJ0m_GucsqmPBeRbc3g",
+                          "width": 720,
+                          "height": 404
+                        }
+                      ]
+                    },
+                    "ownerText": {
+                      "runs": [
+                        {
+                          "text": "Lofi Girl",
+                          "navigationEndpoint": {
+                            "browseEndpoint": {"browseId": "UCSJ4gkVC6NrvII8umztf0Ow", "canonicalBaseUrl": "/channel/UCSJ4gkVC6NrvII8umztf0Ow"},
+                            "commandMetadata": {"webCommandMetadata": {"url": "/channel/UCSJ4gkVC6NrvII8umztf0Ow"}}
+                          }
+                        }
+                      ]
+                    },
+                    "shortBylineText": {
+                      "runs": [
+                        {
+                          "text": "Lofi Girl",
+                          "navigationEndpoint": {
+                            "browseEndpoint": {"browseId": "UCSJ4gkVC6NrvII8umztf0Ow", "canonicalBaseUrl": "/channel/UCSJ4gkVC6NrvII8umztf0Ow"},
+                            "commandMetadata": {"webCommandMetadata": {"url": "/channel/UCSJ4gkVC6NrvII8umztf0Ow"}}
+                          }
+                        }
+                      ]
+                    },
+                    "publishedTimeText": {"simpleText": "il y a 1 a"},
+                    "lengthText": {"simpleText": "3:00:30"},
+                    "viewCountText": {"simpleText": "1 474 615 vues"},
+                    "shortViewCountText": {"simpleText": "1,4 M"},
+                    "thumbnailOverlays": [
+                      {
+                        "thumbnailOverlayResumePlaybackRenderer": {"percentDurationWatched": 0, "videoPlaybackPositionToggleEntityKey": "Egs4Z0o3MTZkaFN0ZyDpAigB"}
+                      },
+                      {"thumbnailOverlayTimeStatusRenderer": {"text": {"simpleText": "3:00:30"}, "style": "DEFAULT"}},
+                      {
+                        "thumbnailOverlayToggleButtonRenderer": {
+                          "isToggled": false,
+                          "untoggledIcon": {"iconType": "WATCH_LATER"},
+                          "toggledIcon": {"iconType": "CHECK"},
+                          "untoggledTooltip": "À regarder plus tard",
+                          "toggledTooltip": "Ajoutée",
+                          "untoggledServiceEndpoint": {
+                            "playlistEditEndpoint": {"playlistId": "WL", "actions": [{"addedVideoId": "8gJ716dhStg", "action": "ACTION_ADD_VIDEO"}]}
+                          },
+                          "toggledServiceEndpoint": {
+                            "playlistEditEndpoint": {"playlistId": "WL", "actions": [{"action": "ACTION_REMOVE_VIDEO_BY_VIDEO_ID", "removedVideoId": "8gJ716dhStg"}]}
+                          },
+                          "untoggledAccessibility": {},
+                          "toggledAccessibility": {}
+                        }
+                      },
+                      {
+                        "thumbnailOverlayToggleButtonRenderer": {
+                          "untoggledIcon": {"iconType": "ADD_TO_QUEUE_TAIL"},
+                          "toggledIcon": {"iconType": "PLAYLIST_ADD_CHECK"},
+                          "untoggledTooltip": "Ajouter à la file d'attente",
+                          "toggledTooltip": "Ajoutée",
+                          "untoggledServiceEndpoint": {
+                            "signalServiceEndpoint": {
+                              "signal": "CLIENT_SIGNAL",
+                              "actions": [
+                                {
+                                  "addToPlaylistCommand": {
+                                    "openMiniplayer": true,
+                                    "videoId": "8gJ716dhStg",
+                                    "listType": "PLAYLIST_EDIT_LIST_TYPE_QUEUE",
+                                    "onCreateListCommand": {"createPlaylistServiceEndpoint": {"videoIds": ["8gJ716dhStg"], "params": "CAQ%3D"}},
+                                    "videoIds": ["8gJ716dhStg"]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "untoggledAccessibility": {},
+                          "toggledAccessibility": {}
+                        }
+                      },
+                      {"thumbnailOverlayNowPlayingRenderer": {"text": {"runs": [{"text": "En cours de lecture"}]}}},
+                      {
+                        "thumbnailOverlayLoadingPreviewRenderer": {"text": {"runs": [{"text": "Maintenez la souris sur la vidéo pour lancer la lecture"}]}}
+                      }
+                    ],
+                    "badges": [{"metadataBadgeRenderer": {"style": "BADGE_STYLE_TYPE_SIMPLE", "label": "7 produits"}}]
+                  }
+                },
+                {
+                  "videoRenderer": {
+                    "videoId": "lTRiuFIWV54",
+                    "title": {"runs": [{"text": "1 A.M Study Session 📚 [lofi hip hop]"}]},
+                    "thumbnail": {
+                      "thumbnails": [
+                        {
+                          "url": "https://i.ytimg.com/vi/lTRiuFIWV54/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCT1lB3GDhE5qfAT4fTy1uTXAMKvg",
+                          "width": 360,
+                          "height": 202
+                        },
+                        {
+                          "url": "https://i.ytimg.com/vi/lTRiuFIWV54/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAq8gHVPtzHjHLuLO3_wVOk1BLifw",
+                          "width": 720,
+                          "height": 404
+                        }
+                      ]
+                    },
+                    "ownerText": {
+                      "runs": [
+                        {
+                          "text": "Lofi Girl",
+                          "navigationEndpoint": {
+                            "browseEndpoint": {"browseId": "UCSJ4gkVC6NrvII8umztf0Ow", "canonicalBaseUrl": "/channel/UCSJ4gkVC6NrvII8umztf0Ow"},
+                            "commandMetadata": {"webCommandMetadata": {"url": "/channel/UCSJ4gkVC6NrvII8umztf0Ow"}}
+                          }
+                        }
+                      ]
+                    },
+                    "shortBylineText": {
+                      "runs": [
+                        {
+                          "text": "Lofi Girl",
+                          "navigationEndpoint": {
+                            "browseEndpoint": {"browseId": "UCSJ4gkVC6NrvII8umztf0Ow", "canonicalBaseUrl": "/channel/UCSJ4gkVC6NrvII8umztf0Ow"},
+                            "commandMetadata": {"webCommandMetadata": {"url": "/channel/UCSJ4gkVC6NrvII8umztf0Ow"}}
+                          }
+                        }
+                      ]
+                    },
+                    "publishedTimeText": {"simpleText": "il y a 6 a"},
+                    "lengthText": {"simpleText": "1:01:14"},
+                    "viewCountText": {"simpleText": "138 438 632 vues"},
+                    "shortViewCountText": {"simpleText": "138 M"},
+                    "thumbnailOverlays": [
+                      {
+                        "thumbnailOverlayResumePlaybackRenderer": {"percentDurationWatched": 0, "videoPlaybackPositionToggleEntityKey": "EgtsVFJpdUZJV1Y1NCDpAigB"}
+                      },
+                      {"thumbnailOverlayTimeStatusRenderer": {"text": {"simpleText": "1:01:14"}, "style": "DEFAULT"}},
+                      {
+                        "thumbnailOverlayToggleButtonRenderer": {
+                          "isToggled": false,
+                          "untoggledIcon": {"iconType": "WATCH_LATER"},
+                          "toggledIcon": {"iconType": "CHECK"},
+                          "untoggledTooltip": "À regarder plus tard",
+                          "toggledTooltip": "Ajoutée",
+                          "untoggledServiceEndpoint": {
+                            "playlistEditEndpoint": {"playlistId": "WL", "actions": [{"addedVideoId": "lTRiuFIWV54", "action": "ACTION_ADD_VIDEO"}]}
+                          },
+                          "toggledServiceEndpoint": {
+                            "playlistEditEndpoint": {"playlistId": "WL", "actions": [{"action": "ACTION_REMOVE_VIDEO_BY_VIDEO_ID", "removedVideoId": "lTRiuFIWV54"}]}
+                          },
+                          "untoggledAccessibility": {},
+                          "toggledAccessibility": {}
+                        }
+                      },
+                      {
+                        "thumbnailOverlayToggleButtonRenderer": {
+                          "untoggledIcon": {"iconType": "ADD_TO_QUEUE_TAIL"},
+                          "toggledIcon": {"iconType": "PLAYLIST_ADD_CHECK"},
+                          "untoggledTooltip": "Ajouter à la file d'attente",
+                          "toggledTooltip": "Ajoutée",
+                          "untoggledServiceEndpoint": {
+                            "signalServiceEndpoint": {
+                              "signal": "CLIENT_SIGNAL",
+                              "actions": [
+                                {
+                                  "addToPlaylistCommand": {
+                                    "openMiniplayer": true,
+                                    "videoId": "lTRiuFIWV54",
+                                    "listType": "PLAYLIST_EDIT_LIST_TYPE_QUEUE",
+                                    "onCreateListCommand": {"createPlaylistServiceEndpoint": {"videoIds": ["lTRiuFIWV54"], "params": "CAQ%3D"}},
+                                    "videoIds": ["lTRiuFIWV54"]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "untoggledAccessibility": {},
+                          "toggledAccessibility": {}
+                        }
+                      },
+                      {"thumbnailOverlayNowPlayingRenderer": {"text": {"runs": [{"text": "En cours de lecture"}]}}},
+                      {
+                        "thumbnailOverlayLoadingPreviewRenderer": {"text": {"runs": [{"text": "Maintenez la souris sur la vidéo pour lancer la lecture"}]}}
+                      }
+                    ],
+                    "badges": [{"metadataBadgeRenderer": {"style": "BADGE_STYLE_TYPE_SIMPLE", "label": "3 produits"}}]
+                  }
+                },
+                {
+                  "videoRenderer": {
+                    "videoId": "rIFDqCYMOAQ",
+                    "title": {"runs": [{"text": "Japanese Street Night 🌧️ Sleep Well, Stress Relief and Deep to Study / Work with Rainy Rhythms Lofi"}]},
+                    "thumbnail": {
+                      "thumbnails": [
+                        {
+                          "url": "https://i.ytimg.com/vi/rIFDqCYMOAQ/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCjWuz7rRL005dXhKrJesBq3R5UPw",
+                          "width": 360,
+                          "height": 202
+                        },
+                        {
+                          "url": "https://i.ytimg.com/vi/rIFDqCYMOAQ/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBv5XPW89fAwK3Ri_WSsLk44J3DIw",
+                          "width": 720,
+                          "height": 404
+                        }
+                      ]
+                    },
+                    "ownerText": {
+                      "runs": [
+                        {
+                          "text": "Chill City Night",
+                          "navigationEndpoint": {
+                            "browseEndpoint": {"browseId": "UCqkeH3fLkqNaAUW9aHwBtpg", "canonicalBaseUrl": "/@chillcitynight"},
+                            "commandMetadata": {"webCommandMetadata": {"url": "/@chillcitynight"}}
+                          }
+                        }
+                      ]
+                    },
+                    "shortBylineText": {
+                      "runs": [
+                        {
+                          "text": "Chill City Night",
+                          "navigationEndpoint": {
+                            "browseEndpoint": {"browseId": "UCqkeH3fLkqNaAUW9aHwBtpg", "canonicalBaseUrl": "/@chillcitynight"},
+                            "commandMetadata": {"webCommandMetadata": {"url": "/@chillcitynight"}}
+                          }
+                        }
+                      ]
+                    },
+                    "publishedTimeText": {"simpleText": "Diffusé il y a 1 a"},
+                    "lengthText": {"simpleText": "11:54:57"},
+                    "viewCountText": {"simpleText": "906 033 vues"},
+                    "shortViewCountText": {"simpleText": "906 k"},
+                    "thumbnailOverlays": [
+                      {"thumbnailOverlayTimeStatusRenderer": {"text": {"simpleText": "11:54:57"}, "style": "DEFAULT"}},
+                      {
+                        "thumbnailOverlayToggleButtonRenderer": {
+                          "isToggled": false,
+                          "untoggledIcon": {"iconType": "WATCH_LATER"},
+                          "toggledIcon": {"iconType": "CHECK"},
+                          "untoggledTooltip": "À regarder plus tard",
+                          "toggledTooltip": "Ajoutée",
+                          "untoggledServiceEndpoint": {
+                            "playlistEditEndpoint": {"playlistId": "WL", "actions": [{"addedVideoId": "rIFDqCYMOAQ", "action": "ACTION_ADD_VIDEO"}]}
+                          },
+                          "toggledServiceEndpoint": {
+                            "playlistEditEndpoint": {"playlistId": "WL", "actions": [{"action": "ACTION_REMOVE_VIDEO_BY_VIDEO_ID", "removedVideoId": "rIFDqCYMOAQ"}]}
+                          },
+                          "untoggledAccessibility": {},
+                          "toggledAccessibility": {}
+                        }
+                      },
+                      {
+                        "thumbnailOverlayToggleButtonRenderer": {
+                          "untoggledIcon": {"iconType": "ADD_TO_QUEUE_TAIL"},
+                          "toggledIcon": {"iconType": "PLAYLIST_ADD_CHECK"},
+                          "untoggledTooltip": "Ajouter à la file d'attente",
+                          "toggledTooltip": "Ajoutée",
+                          "untoggledServiceEndpoint": {
+                            "signalServiceEndpoint": {
+                              "signal": "CLIENT_SIGNAL",
+                              "actions": [
+                                {
+                                  "addToPlaylistCommand": {
+                                    "openMiniplayer": true,
+                                    "videoId": "rIFDqCYMOAQ",
+                                    "listType": "PLAYLIST_EDIT_LIST_TYPE_QUEUE",
+                                    "onCreateListCommand": {"createPlaylistServiceEndpoint": {"videoIds": ["rIFDqCYMOAQ"], "params": "CAQ%3D"}},
+                                    "videoIds": ["rIFDqCYMOAQ"]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "untoggledAccessibility": {},
+                          "toggledAccessibility": {}
+                        }
+                      },
+                      {"thumbnailOverlayNowPlayingRenderer": {"text": {"runs": [{"text": "En cours de lecture"}]}}},
+                      {
+                        "thumbnailOverlayLoadingPreviewRenderer": {"text": {"runs": [{"text": "Maintenez la souris sur la vidéo pour lancer la lecture"}]}}
+                      }
+                    ]
+                  }
+                },
+                {
+                  "videoRenderer": {
+                    "videoId": "O2a03steTpw",
+                    "title": {"runs": [{"text": "Warm Coffee & Beautiful Lake Views 🍂 Relaxing Autumn Lofi for Study, Work & Cozy Days"}]},
+                    "thumbnail": {
+                      "thumbnails": [
+                        {
+                          "url": "https://i.ytimg.com/vi/O2a03steTpw/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBvbU241rq3ZknaHcAB8idH_HQEzg",
+                          "width": 360,
+                          "height": 202
+                        },
+                        {
+                          "url": "https://i.ytimg.com/vi/O2a03steTpw/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCbPWBQ217NGY9o3GNSUx2aM5Jsvw",
+                          "width": 720,
+                          "height": 404
+                        }
+                      ]
+                    },
+                    "ownerText": {
+                      "runs": [
+                        {
+                          "text": "Little Lofi Cute",
+                          "navigationEndpoint": {
+                            "browseEndpoint": {"browseId": "UCChP8U3LI7M3jAPsbKe0b1w", "canonicalBaseUrl": "/@LittleLofiCute"},
+                            "commandMetadata": {"webCommandMetadata": {"url": "/@LittleLofiCute"}}
+                          }
+                        }
+                      ]
+                    },
+                    "shortBylineText": {
+                      "runs": [
+                        {
+                          "text": "Little Lofi Cute",
+                          "navigationEndpoint": {
+                            "browseEndpoint": {"browseId": "UCChP8U3LI7M3jAPsbKe0b1w", "canonicalBaseUrl": "/@LittleLofiCute"},
+                            "commandMetadata": {"webCommandMetadata": {"url": "/@LittleLofiCute"}}
+                          }
+                        }
+                      ]
+                    },
+                    "publishedTimeText": {"simpleText": "il y a 2 m."},
+                    "lengthText": {"simpleText": "3:15:47"},
+                    "viewCountText": {"simpleText": "150 875 vues"},
+                    "shortViewCountText": {"simpleText": "150 k"},
+                    "thumbnailOverlays": [
+                      {
+                        "thumbnailOverlayResumePlaybackRenderer": {"percentDurationWatched": 0, "videoPlaybackPositionToggleEntityKey": "EgtPMmEwM3N0ZVRwdyDpAigB"}
+                      },
+                      {"thumbnailOverlayTimeStatusRenderer": {"text": {"simpleText": "3:15:47"}, "style": "DEFAULT"}},
+                      {
+                        "thumbnailOverlayToggleButtonRenderer": {
+                          "isToggled": false,
+                          "untoggledIcon": {"iconType": "WATCH_LATER"},
+                          "toggledIcon": {"iconType": "CHECK"},
+                          "untoggledTooltip": "À regarder plus tard",
+                          "toggledTooltip": "Ajoutée",
+                          "untoggledServiceEndpoint": {
+                            "playlistEditEndpoint": {"playlistId": "WL", "actions": [{"addedVideoId": "O2a03steTpw", "action": "ACTION_ADD_VIDEO"}]}
+                          },
+                          "toggledServiceEndpoint": {
+                            "playlistEditEndpoint": {"playlistId": "WL", "actions": [{"action": "ACTION_REMOVE_VIDEO_BY_VIDEO_ID", "removedVideoId": "O2a03steTpw"}]}
+                          },
+                          "untoggledAccessibility": {},
+                          "toggledAccessibility": {}
+                        }
+                      },
+                      {
+                        "thumbnailOverlayToggleButtonRenderer": {
+                          "untoggledIcon": {"iconType": "ADD_TO_QUEUE_TAIL"},
+                          "toggledIcon": {"iconType": "PLAYLIST_ADD_CHECK"},
+                          "untoggledTooltip": "Ajouter à la file d'attente",
+                          "toggledTooltip": "Ajoutée",
+                          "untoggledServiceEndpoint": {
+                            "signalServiceEndpoint": {
+                              "signal": "CLIENT_SIGNAL",
+                              "actions": [
+                                {
+                                  "addToPlaylistCommand": {
+                                    "openMiniplayer": true,
+                                    "videoId": "O2a03steTpw",
+                                    "listType": "PLAYLIST_EDIT_LIST_TYPE_QUEUE",
+                                    "onCreateListCommand": {"createPlaylistServiceEndpoint": {"videoIds": ["O2a03steTpw"], "params": "CAQ%3D"}},
+                                    "videoIds": ["O2a03steTpw"]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "untoggledAccessibility": {},
+                          "toggledAccessibility": {}
+                        }
+                      },
+                      {"thumbnailOverlayNowPlayingRenderer": {"text": {"runs": [{"text": "En cours de lecture"}]}}},
+                      {
+                        "thumbnailOverlayLoadingPreviewRenderer": {"text": {"runs": [{"text": "Maintenez la souris sur la vidéo pour lancer la lecture"}]}}
+                      }
+                    ]
+                  }
+                },
+                {
+                  "videoRenderer": {
+                    "videoId": "SuzmYTFGBuQ",
+                    "title": {"runs": [{"text": "Lofi Zen - Kyoto Sake Bar Rain with Lo-fi Chillhop at Night | For Study, Sleep, or Relaxation | 4K"}]},
+                    "thumbnail": {
+                      "thumbnails": [
+                        {
+                          "url": "https://i.ytimg.com/vi/SuzmYTFGBuQ/hq720.jpg?sqp=-oaymwE2COgCEMoBSFXyq4qpAygIARUAAIhCGAFwAcABBvABAfgB_gmAAtAFigIMCAAQARhlIE8oPDAP&rs=AOn4CLBpepQZO5s1K0T44lQLvBHcQNYIIw",
+                          "width": 360,
+                          "height": 202
+                        },
+                        {
+                          "url": "https://i.ytimg.com/vi/SuzmYTFGBuQ/hq720.jpg?sqp=-oaymwE2CNAFEJQDSFXyq4qpAygIARUAAIhCGAFwAcABBvABAfgB_gmAAtAFigIMCAAQARhlIE8oPDAP&rs=AOn4CLDBY1HSUJxxLlzN4Yns4rWVVBeUNw",
+                          "width": 720,
+                          "height": 404
+                        }
+                      ]
+                    },
+                    "ownerText": {
+                      "runs": [
+                        {
+                          "text": "Lofi Zen",
+                          "navigationEndpoint": {
+                            "browseEndpoint": {"browseId": "UCWK2EvwgBDSJogxf8tAhuZQ", "canonicalBaseUrl": "/@LofiZenSpot"},
+                            "commandMetadata": {"webCommandMetadata": {"url": "/@LofiZenSpot"}}
+                          }
+                        }
+                      ]
+                    },
+                    "shortBylineText": {
+                      "runs": [
+                        {
+                          "text": "Lofi Zen",
+                          "navigationEndpoint": {
+                            "browseEndpoint": {"browseId": "UCWK2EvwgBDSJogxf8tAhuZQ", "canonicalBaseUrl": "/@LofiZenSpot"},
+                            "commandMetadata": {"webCommandMetadata": {"url": "/@LofiZenSpot"}}
+                          }
+                        }
+                      ]
+                    },
+                    "publishedTimeText": {"simpleText": "il y a 1 a"},
+                    "lengthText": {"simpleText": "3:30:01"},
+                    "viewCountText": {"simpleText": "1 609 719 vues"},
+                    "shortViewCountText": {"simpleText": "1,6 M"},
+                    "thumbnailOverlays": [
+                      {"thumbnailOverlayTimeStatusRenderer": {"text": {"simpleText": "3:30:01"}, "style": "DEFAULT"}},
+                      {
+                        "thumbnailOverlayToggleButtonRenderer": {
+                          "isToggled": false,
+                          "untoggledIcon": {"iconType": "WATCH_LATER"},
+                          "toggledIcon": {"iconType": "CHECK"},
+                          "untoggledTooltip": "À regarder plus tard",
+                          "toggledTooltip": "Ajoutée",
+                          "untoggledServiceEndpoint": {
+                            "playlistEditEndpoint": {"playlistId": "WL", "actions": [{"addedVideoId": "SuzmYTFGBuQ", "action": "ACTION_ADD_VIDEO"}]}
+                          },
+                          "toggledServiceEndpoint": {
+                            "playlistEditEndpoint": {"playlistId": "WL", "actions": [{"action": "ACTION_REMOVE_VIDEO_BY_VIDEO_ID", "removedVideoId": "SuzmYTFGBuQ"}]}
+                          },
+                          "untoggledAccessibility": {},
+                          "toggledAccessibility": {}
+                        }
+                      },
+                      {
+                        "thumbnailOverlayToggleButtonRenderer": {
+                          "untoggledIcon": {"iconType": "ADD_TO_QUEUE_TAIL"},
+                          "toggledIcon": {"iconType": "PLAYLIST_ADD_CHECK"},
+                          "untoggledTooltip": "Ajouter à la file d'attente",
+                          "toggledTooltip": "Ajoutée",
+                          "untoggledServiceEndpoint": {
+                            "signalServiceEndpoint": {
+                              "signal": "CLIENT_SIGNAL",
+                              "actions": [
+                                {
+                                  "addToPlaylistCommand": {
+                                    "openMiniplayer": true,
+                                    "videoId": "SuzmYTFGBuQ",
+                                    "listType": "PLAYLIST_EDIT_LIST_TYPE_QUEUE",
+                                    "onCreateListCommand": {"createPlaylistServiceEndpoint": {"videoIds": ["SuzmYTFGBuQ"], "params": "CAQ%3D"}},
+                                    "videoIds": ["SuzmYTFGBuQ"]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "untoggledAccessibility": {},
+                          "toggledAccessibility": {}
+                        }
+                      },
+                      {"thumbnailOverlayNowPlayingRenderer": {"text": {"runs": [{"text": "En cours de lecture"}]}}},
+                      {
+                        "thumbnailOverlayLoadingPreviewRenderer": {"text": {"runs": [{"text": "Maintenez la souris sur la vidéo pour lancer la lecture"}]}}
+                      }
+                    ],
+                    "badges": [{"metadataBadgeRenderer": {"style": "BADGE_STYLE_TYPE_MEDIA", "label": "4K"}}]
+                  }
+                },
+                {
+                  "videoRenderer": {
+                    "videoId": "DvfSPb8VWC4",
+                    "title": {"runs": [{"text": "Tokyo Rain Lofi | Calm Focus Music for Work 🏙️"}]},
+                    "thumbnail": {
+                      "thumbnails": [
+                        {
+                          "url": "https://i.ytimg.com/vi/DvfSPb8VWC4/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLB7YtXQy7bZMbcac_5Gc2s44Uv7eQ",
+                          "width": 360,
+                          "height": 202
+                        },
+                        {
+                          "url": "https://i.ytimg.com/vi/DvfSPb8VWC4/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBeQPUSbqOtirEZb2dsryLNJ-ZKlg",
+                          "width": 720,
+                          "height": 404
+                        }
+                      ]
+                    },
+                    "ownerText": {
+                      "runs": [
+                        {
+                          "text": "RainZen Lofi",
+                          "navigationEndpoint": {
+                            "browseEndpoint": {"browseId": "UCvc238NQpYU7cW3eR4IDalA", "canonicalBaseUrl": "/@RainZenLofi"},
+                            "commandMetadata": {"webCommandMetadata": {"url": "/@RainZenLofi"}}
+                          }
+                        }
+                      ]
+                    },
+                    "shortBylineText": {
+                      "runs": [
+                        {
+                          "text": "RainZen Lofi",
+                          "navigationEndpoint": {
+                            "browseEndpoint": {"browseId": "UCvc238NQpYU7cW3eR4IDalA", "canonicalBaseUrl": "/@RainZenLofi"},
+                            "commandMetadata": {"webCommandMetadata": {"url": "/@RainZenLofi"}}
+                          }
+                        }
+                      ]
+                    },
+                    "publishedTimeText": {"simpleText": "il y a 6 m."},
+                    "lengthText": {"simpleText": "3:03:48"},
+                    "viewCountText": {"simpleText": "484 952 vues"},
+                    "shortViewCountText": {"simpleText": "484 k"},
+                    "thumbnailOverlays": [
+                      {"thumbnailOverlayTimeStatusRenderer": {"text": {"simpleText": "3:03:48"}, "style": "DEFAULT"}},
+                      {
+                        "thumbnailOverlayToggleButtonRenderer": {
+                          "isToggled": false,
+                          "untoggledIcon": {"iconType": "WATCH_LATER"},
+                          "toggledIcon": {"iconType": "CHECK"},
+                          "untoggledTooltip": "À regarder plus tard",
+                          "toggledTooltip": "Ajoutée",
+                          "untoggledServiceEndpoint": {
+                            "playlistEditEndpoint": {"playlistId": "WL", "actions": [{"addedVideoId": "DvfSPb8VWC4", "action": "ACTION_ADD_VIDEO"}]}
+                          },
+                          "toggledServiceEndpoint": {
+                            "playlistEditEndpoint": {"playlistId": "WL", "actions": [{"action": "ACTION_REMOVE_VIDEO_BY_VIDEO_ID", "removedVideoId": "DvfSPb8VWC4"}]}
+                          },
+                          "untoggledAccessibility": {},
+                          "toggledAccessibility": {}
+                        }
+                      },
+                      {
+                        "thumbnailOverlayToggleButtonRenderer": {
+                          "untoggledIcon": {"iconType": "ADD_TO_QUEUE_TAIL"},
+                          "toggledIcon": {"iconType": "PLAYLIST_ADD_CHECK"},
+                          "untoggledTooltip": "Ajouter à la file d'attente",
+                          "toggledTooltip": "Ajoutée",
+                          "untoggledServiceEndpoint": {
+                            "signalServiceEndpoint": {
+                              "signal": "CLIENT_SIGNAL",
+                              "actions": [
+                                {
+                                  "addToPlaylistCommand": {
+                                    "openMiniplayer": true,
+                                    "videoId": "DvfSPb8VWC4",
+                                    "listType": "PLAYLIST_EDIT_LIST_TYPE_QUEUE",
+                                    "onCreateListCommand": {"createPlaylistServiceEndpoint": {"videoIds": ["DvfSPb8VWC4"], "params": "CAQ%3D"}},
+                                    "videoIds": ["DvfSPb8VWC4"]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "untoggledAccessibility": {},
+                          "toggledAccessibility": {}
+                        }
+                      },
+                      {"thumbnailOverlayNowPlayingRenderer": {"text": {"runs": [{"text": "En cours de lecture"}]}}},
+                      {
+                        "thumbnailOverlayLoadingPreviewRenderer": {"text": {"runs": [{"text": "Maintenez la souris sur la vidéo pour lancer la lecture"}]}}
+                      }
+                    ]
+                  }
+                },
+                {
+                  "videoRenderer": {
+                    "videoId": "7NOSDKb0HlU",
+                    "title": {"runs": [{"text": "lofi hip hop radio - beats to study/relax to 🐾"}]},
+                    "thumbnail": {
+                      "thumbnails": [
+                        {
+                          "url": "https://i.ytimg.com/vi/7NOSDKb0HlU/hq720.jpg?v=6a97e12e&sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDbJ9u9pHzMX5PNUQtMPXg_RZ6L9g",
+                          "width": 360,
+                          "height": 202
+                        },
+                        {
+                          "url": "https://i.ytimg.com/vi/7NOSDKb0HlU/hq720.jpg?v=6a97e12e&sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBniwYhlbvTa_qXEs77LlKJRG5_6g",
+                          "width": 720,
+                          "height": 404
+                        }
+                      ]
+                    },
+                    "ownerText": {
+                      "runs": [
+                        {
+                          "text": "Chillhop Music",
+                          "navigationEndpoint": {
+                            "browseEndpoint": {"browseId": "UCOxqgCwgOqC2lMqC5PYz_Dg", "canonicalBaseUrl": "/@ChillhopMusic"},
+                            "commandMetadata": {"webCommandMetadata": {"url": "/@ChillhopMusic"}}
+                          }
+                        }
+                      ]
+                    },
+                    "shortBylineText": {
+                      "runs": [
+                        {
+                          "text": "Chillhop Music",
+                          "navigationEndpoint": {
+                            "browseEndpoint": {"browseId": "UCOxqgCwgOqC2lMqC5PYz_Dg", "canonicalBaseUrl": "/@ChillhopMusic"},
+                            "commandMetadata": {"webCommandMetadata": {"url": "/@ChillhopMusic"}}
+                          }
+                        }
+                      ]
+                    },
+                    "viewCountText": {"runs": [{"text": "161"}, {"text": " utilisateurs regardent la vidéo"}]},
+                    "shortViewCountText": {"runs": [{"text": "161"}, {"text": " spectateurs"}]},
+                    "thumbnailOverlays": [
+                      {
+                        "thumbnailOverlayToggleButtonRenderer": {
+                          "isToggled": false,
+                          "untoggledIcon": {"iconType": "WATCH_LATER"},
+                          "toggledIcon": {"iconType": "CHECK"},
+                          "untoggledTooltip": "À regarder plus tard",
+                          "toggledTooltip": "Ajoutée",
+                          "untoggledServiceEndpoint": {
+                            "playlistEditEndpoint": {"playlistId": "WL", "actions": [{"addedVideoId": "7NOSDKb0HlU", "action": "ACTION_ADD_VIDEO"}]}
+                          },
+                          "toggledServiceEndpoint": {
+                            "playlistEditEndpoint": {"playlistId": "WL", "actions": [{"action": "ACTION_REMOVE_VIDEO_BY_VIDEO_ID", "removedVideoId": "7NOSDKb0HlU"}]}
+                          },
+                          "untoggledAccessibility": {},
+                          "toggledAccessibility": {}
+                        }
+                      },
+                      {
+                        "thumbnailOverlayToggleButtonRenderer": {
+                          "untoggledIcon": {"iconType": "ADD_TO_QUEUE_TAIL"},
+                          "toggledIcon": {"iconType": "PLAYLIST_ADD_CHECK"},
+                          "untoggledTooltip": "Ajouter à la file d'attente",
+                          "toggledTooltip": "Ajoutée",
+                          "untoggledServiceEndpoint": {
+                            "signalServiceEndpoint": {
+                              "signal": "CLIENT_SIGNAL",
+                              "actions": [
+                                {
+                                  "addToPlaylistCommand": {
+                                    "openMiniplayer": true,
+                                    "videoId": "7NOSDKb0HlU",
+                                    "listType": "PLAYLIST_EDIT_LIST_TYPE_QUEUE",
+                                    "onCreateListCommand": {"createPlaylistServiceEndpoint": {"videoIds": ["7NOSDKb0HlU"], "params": "CAQ%3D"}},
+                                    "videoIds": ["7NOSDKb0HlU"]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "untoggledAccessibility": {},
+                          "toggledAccessibility": {}
+                        }
+                      },
+                      {"thumbnailOverlayNowPlayingRenderer": {"text": {"runs": [{"text": "En cours de lecture"}]}}},
+                      {
+                        "thumbnailOverlayLoadingPreviewRenderer": {"text": {"runs": [{"text": "Maintenez la souris sur la vidéo pour lancer la lecture"}]}}
+                      }
+                    ],
+                    "badges": [
+                      {"metadataBadgeRenderer": {"style": "BADGE_STYLE_TYPE_LIVE_NOW", "label": "EN DIRECT"}},
+                      {"metadataBadgeRenderer": {"style": "BADGE_STYLE_TYPE_SIMPLE", "label": "8 produits"}}
+                    ]
+                  }
+                },
+                {
+                  "videoRenderer": {
+                    "videoId": "4t4AQ15yj1M",
+                    "title": {"runs": [{"text": "christmas lofi radio 🎄 cozy ambience to relax to"}]},
+                    "thumbnail": {
+                      "thumbnails": [
+                        {
+                          "url": "https://i.ytimg.com/vi/4t4AQ15yj1M/hq720.jpg?v=6aea0b77&sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBkFwpXc8OM2Qe0Ydwh3bvHG5AF-w",
+                          "width": 360,
+                          "height": 202
+                        },
+                        {
+                          "url": "https://i.ytimg.com/vi/4t4AQ15yj1M/hq720.jpg?v=6aea0b77&sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAvFULKolKf1uPBge-AzfljwUzKaw",
+                          "width": 720,
+                          "height": 404
+                        }
+                      ]
+                    },
+                    "ownerText": {
+                      "runs": [
+                        {
+                          "text": "Lofi Girl",
+                          "navigationEndpoint": {
+                            "browseEndpoint": {"browseId": "UCSJ4gkVC6NrvII8umztf0Ow", "canonicalBaseUrl": "/channel/UCSJ4gkVC6NrvII8umztf0Ow"},
+                            "commandMetadata": {"webCommandMetadata": {"url": "/channel/UCSJ4gkVC6NrvII8umztf0Ow"}}
+                          }
+                        }
+                      ]
+                    },
+                    "shortBylineText": {
+                      "runs": [
+                        {
+                          "text": "Lofi Girl",
+                          "navigationEndpoint": {
+                            "browseEndpoint": {"browseId": "UCSJ4gkVC6NrvII8umztf0Ow", "canonicalBaseUrl": "/channel/UCSJ4gkVC6NrvII8umztf0Ow"},
+                            "commandMetadata": {"webCommandMetadata": {"url": "/channel/UCSJ4gkVC6NrvII8umztf0Ow"}}
+                          }
+                        }
+                      ]
+                    },
+                    "viewCountText": {"runs": [{"text": "3 072"}, {"text": " utilisateurs regardent la vidéo"}]},
+                    "shortViewCountText": {"runs": [{"text": "3 k"}, {"text": " spectateurs"}]},
+                    "thumbnailOverlays": [
+                      {
+                        "thumbnailOverlayToggleButtonRenderer": {
+                          "isToggled": false,
+                          "untoggledIcon": {"iconType": "WATCH_LATER"},
+                          "toggledIcon": {"iconType": "CHECK"},
+                          "untoggledTooltip": "À regarder plus tard",
+                          "toggledTooltip": "Ajoutée",
+                          "untoggledServiceEndpoint": {
+                            "playlistEditEndpoint": {"playlistId": "WL", "actions": [{"addedVideoId": "4t4AQ15yj1M", "action": "ACTION_ADD_VIDEO"}]}
+                          },
+                          "toggledServiceEndpoint": {
+                            "playlistEditEndpoint": {"playlistId": "WL", "actions": [{"action": "ACTION_REMOVE_VIDEO_BY_VIDEO_ID", "removedVideoId": "4t4AQ15yj1M"}]}
+                          },
+                          "untoggledAccessibility": {},
+                          "toggledAccessibility": {}
+                        }
+                      },
+                      {
+                        "thumbnailOverlayToggleButtonRenderer": {
+                          "untoggledIcon": {"iconType": "ADD_TO_QUEUE_TAIL"},
+                          "toggledIcon": {"iconType": "PLAYLIST_ADD_CHECK"},
+                          "untoggledTooltip": "Ajouter à la file d'attente",
+                          "toggledTooltip": "Ajoutée",
+                          "untoggledServiceEndpoint": {
+                            "signalServiceEndpoint": {
+                              "signal": "CLIENT_SIGNAL",
+                              "actions": [
+                                {
+                                  "addToPlaylistCommand": {
+                                    "openMiniplayer": true,
+                                    "videoId": "4t4AQ15yj1M",
+                                    "listType": "PLAYLIST_EDIT_LIST_TYPE_QUEUE",
+                                    "onCreateListCommand": {"createPlaylistServiceEndpoint": {"videoIds": ["4t4AQ15yj1M"], "params": "CAQ%3D"}},
+                                    "videoIds": ["4t4AQ15yj1M"]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "untoggledAccessibility": {},
+                          "toggledAccessibility": {}
+                        }
+                      },
+                      {"thumbnailOverlayNowPlayingRenderer": {"text": {"runs": [{"text": "En cours de lecture"}]}}},
+                      {
+                        "thumbnailOverlayLoadingPreviewRenderer": {"text": {"runs": [{"text": "Maintenez la souris sur la vidéo pour lancer la lecture"}]}}
+                      }
+                    ],
+                    "badges": [
+                      {"metadataBadgeRenderer": {"style": "BADGE_STYLE_TYPE_LIVE_NOW", "label": "EN DIRECT"}},
+                      {"metadataBadgeRenderer": {"style": "BADGE_STYLE_TYPE_SIMPLE", "label": "21 produits"}}
+                    ]
+                  }
+                },
+                {
+                  "videoRenderer": {
+                    "videoId": "yf5NOyy1SXU",
+                    "title": {"runs": [{"text": "Soft Lofi Room 🎧 Un petit cocon pour étudier ou juste se détendre"}]},
+                    "thumbnail": {
+                      "thumbnails": [
+                        {
+                          "url": "https://i.ytimg.com/vi/yf5NOyy1SXU/hq720.jpg?v=67f9d724&sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCbgN7H6iWPlgajO6JNni2XvsI9hA",
+                          "width": 360,
+                          "height": 202
+                        },
+                        {
+                          "url": "https://i.ytimg.com/vi/yf5NOyy1SXU/hq720.jpg?v=67f9d724&sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCi8n3Rj7wT6sh8_eGn2ep_xU8hxg",
+                          "width": 720,
+                          "height": 404
+                        }
+                      ]
+                    },
+                    "ownerText": {
+                      "runs": [
+                        {
+                          "text": "Lofi Tone Art",
+                          "navigationEndpoint": {
+                            "browseEndpoint": {"browseId": "UCIB228QNsdJDSX8bocYCZOA", "canonicalBaseUrl": "/@Lo-fi_chill_mix"},
+                            "commandMetadata": {"webCommandMetadata": {"url": "/@Lo-fi_chill_mix"}}
+                          }
+                        }
+                      ]
+                    },
+                    "shortBylineText": {
+                      "runs": [
+                        {
+                          "text": "Lofi Tone Art",
+                          "navigationEndpoint": {
+                            "browseEndpoint": {"browseId": "UCIB228QNsdJDSX8bocYCZOA", "canonicalBaseUrl": "/@Lo-fi_chill_mix"},
+                            "commandMetadata": {"webCommandMetadata": {"url": "/@Lo-fi_chill_mix"}}
+                          }
+                        }
+                      ]
+                    },
+                    "viewCountText": {"runs": [{"text": "296"}, {"text": " utilisateurs regardent la vidéo"}]},
+                    "shortViewCountText": {"runs": [{"text": "296"}, {"text": " spectateurs"}]},
+                    "thumbnailOverlays": [
+                      {
+                        "thumbnailOverlayToggleButtonRenderer": {
+                          "isToggled": false,
+                          "untoggledIcon": {"iconType": "WATCH_LATER"},
+                          "toggledIcon": {"iconType": "CHECK"},
+                          "untoggledTooltip": "À regarder plus tard",
+                          "toggledTooltip": "Ajoutée",
+                          "untoggledServiceEndpoint": {
+                            "playlistEditEndpoint": {"playlistId": "WL", "actions": [{"addedVideoId": "yf5NOyy1SXU", "action": "ACTION_ADD_VIDEO"}]}
+                          },
+                          "toggledServiceEndpoint": {
+                            "playlistEditEndpoint": {"playlistId": "WL", "actions": [{"action": "ACTION_REMOVE_VIDEO_BY_VIDEO_ID", "removedVideoId": "yf5NOyy1SXU"}]}
+                          },
+                          "untoggledAccessibility": {},
+                          "toggledAccessibility": {}
+                        }
+                      },
+                      {
+                        "thumbnailOverlayToggleButtonRenderer": {
+                          "untoggledIcon": {"iconType": "ADD_TO_QUEUE_TAIL"},
+                          "toggledIcon": {"iconType": "PLAYLIST_ADD_CHECK"},
+                          "untoggledTooltip": "Ajouter à la file d'attente",
+                          "toggledTooltip": "Ajoutée",
+                          "untoggledServiceEndpoint": {
+                            "signalServiceEndpoint": {
+                              "signal": "CLIENT_SIGNAL",
+                              "actions": [
+                                {
+                                  "addToPlaylistCommand": {
+                                    "openMiniplayer": true,
+                                    "videoId": "yf5NOyy1SXU",
+                                    "listType": "PLAYLIST_EDIT_LIST_TYPE_QUEUE",
+                                    "onCreateListCommand": {"createPlaylistServiceEndpoint": {"videoIds": ["yf5NOyy1SXU"], "params": "CAQ%3D"}},
+                                    "videoIds": ["yf5NOyy1SXU"]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "untoggledAccessibility": {},
+                          "toggledAccessibility": {}
+                        }
+                      },
+                      {"thumbnailOverlayNowPlayingRenderer": {"text": {"runs": [{"text": "En cours de lecture"}]}}},
+                      {
+                        "thumbnailOverlayLoadingPreviewRenderer": {"text": {"runs": [{"text": "Maintenez la souris sur la vidéo pour lancer la lecture"}]}}
+                      }
+                    ],
+                    "badges": [{"metadataBadgeRenderer": {"style": "BADGE_STYLE_TYPE_LIVE_NOW", "label": "EN DIRECT"}}]
+                  }
+                },
+                {
+                  "videoRenderer": {
+                    "videoId": "M5hZAL_hW7c",
+                    "title": {"runs": [{"text": "The Best of Essentials Fall 🍂 [lofi hip hop beats / jazzy instrumentals]"}]},
+                    "thumbnail": {
+                      "thumbnails": [
+                        {
+                          "url": "https://i.ytimg.com/vi/M5hZAL_hW7c/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAQAqB3J-wmUGtXGFmqIZCbrUk_ow",
+                          "width": 360,
+                          "height": 202
+                        },
+                        {
+                          "url": "https://i.ytimg.com/vi/M5hZAL_hW7c/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBDahm7PgLw0VkzdEfveyoIqwmy8A",
+                          "width": 720,
+                          "height": 404
+                        }
+                      ]
+                    },
+                    "ownerText": {
+                      "runs": [
+                        {
+                          "text": "Chillhop Music",
+                          "navigationEndpoint": {
+                            "browseEndpoint": {"browseId": "UCOxqgCwgOqC2lMqC5PYz_Dg", "canonicalBaseUrl": "/@ChillhopMusic"},
+                            "commandMetadata": {"webCommandMetadata": {"url": "/@ChillhopMusic"}}
+                          }
+                        }
+                      ]
+                    },
+                    "shortBylineText": {
+                      "runs": [
+                        {
+                          "text": "Chillhop Music",
+                          "navigationEndpoint": {
+                            "browseEndpoint": {"browseId": "UCOxqgCwgOqC2lMqC5PYz_Dg", "canonicalBaseUrl": "/@ChillhopMusic"},
+                            "commandMetadata": {"webCommandMetadata": {"url": "/@ChillhopMusic"}}
+                          }
+                        }
+                      ]
+                    },
+                    "publishedTimeText": {"simpleText": "il y a 2 m."},
+                    "lengthText": {"simpleText": "2:00:29"},
+                    "viewCountText": {"simpleText": "524 545 vues"},
+                    "shortViewCountText": {"simpleText": "524 k"},
+                    "thumbnailOverlays": [
+                      {"thumbnailOverlayTimeStatusRenderer": {"text": {"simpleText": "2:00:29"}, "style": "DEFAULT"}},
+                      {
+                        "thumbnailOverlayToggleButtonRenderer": {
+                          "isToggled": false,
+                          "untoggledIcon": {"iconType": "WATCH_LATER"},
+                          "toggledIcon": {"iconType": "CHECK"},
+                          "untoggledTooltip": "À regarder plus tard",
+                          "toggledTooltip": "Ajoutée",
+                          "untoggledServiceEndpoint": {
+                            "playlistEditEndpoint": {"playlistId": "WL", "actions": [{"addedVideoId": "M5hZAL_hW7c", "action": "ACTION_ADD_VIDEO"}]}
+                          },
+                          "toggledServiceEndpoint": {
+                            "playlistEditEndpoint": {"playlistId": "WL", "actions": [{"action": "ACTION_REMOVE_VIDEO_BY_VIDEO_ID", "removedVideoId": "M5hZAL_hW7c"}]}
+                          },
+                          "untoggledAccessibility": {},
+                          "toggledAccessibility": {}
+                        }
+                      },
+                      {
+                        "thumbnailOverlayToggleButtonRenderer": {
+                          "untoggledIcon": {"iconType": "ADD_TO_QUEUE_TAIL"},
+                          "toggledIcon": {"iconType": "PLAYLIST_ADD_CHECK"},
+                          "untoggledTooltip": "Ajouter à la file d'attente",
+                          "toggledTooltip": "Ajoutée",
+                          "untoggledServiceEndpoint": {
+                            "signalServiceEndpoint": {
+                              "signal": "CLIENT_SIGNAL",
+                              "actions": [
+                                {
+                                  "addToPlaylistCommand": {
+                                    "openMiniplayer": true,
+                                    "videoId": "M5hZAL_hW7c",
+                                    "listType": "PLAYLIST_EDIT_LIST_TYPE_QUEUE",
+                                    "onCreateListCommand": {"createPlaylistServiceEndpoint": {"videoIds": ["M5hZAL_hW7c"], "params": "CAQ%3D"}},
+                                    "videoIds": ["M5hZAL_hW7c"]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "untoggledAccessibility": {},
+                          "toggledAccessibility": {}
+                        }
+                      },
+                      {"thumbnailOverlayNowPlayingRenderer": {"text": {"runs": [{"text": "En cours de lecture"}]}}},
+                      {
+                        "thumbnailOverlayLoadingPreviewRenderer": {"text": {"runs": [{"text": "Maintenez la souris sur la vidéo pour lancer la lecture"}]}}
+                      }
+                    ],
+                    "badges": [{"metadataBadgeRenderer": {"style": "BADGE_STYLE_TYPE_SIMPLE", "label": "6 produits"}}]
+                  }
+                },
+                {
+                  "videoRenderer": {
+                    "videoId": "V-b9MirVx2w",
+                    "title": {"runs": [{"text": "THE CHILLEST LOFI IN THE UNIVERSE // featuring the best sci fi images"}]},
+                    "thumbnail": {
+                      "thumbnails": [
+                        {
+                          "url": "https://i.ytimg.com/vi/V-b9MirVx2w/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDRy5bh_FjtfpteRmHpo0QBgZbasQ",
+                          "width": 360,
+                          "height": 202
+                        },
+                        {
+                          "url": "https://i.ytimg.com/vi/V-b9MirVx2w/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCH_w2WnD47QZtIOFAE1FgG7Zq-7Q",
+                          "width": 720,
+                          "height": 404
+                        }
+                      ]
+                    },
+                    "ownerText": {
+                      "runs": [
+                        {
+                          "text": "VVM Lofi",
+                          "navigationEndpoint": {
+                            "browseEndpoint": {"browseId": "UCLp2cR0NxY60YM5FwabfgnQ", "canonicalBaseUrl": "/channel/UCLp2cR0NxY60YM5FwabfgnQ"},
+                            "commandMetadata": {"webCommandMetadata": {"url": "/channel/UCLp2cR0NxY60YM5FwabfgnQ"}}
+                          }
+                        }
+                      ]
+                    },
+                    "shortBylineText": {
+                      "runs": [
+                        {
+                          "text": "VVM Lofi",
+                          "navigationEndpoint": {
+                            "browseEndpoint": {"browseId": "UCLp2cR0NxY60YM5FwabfgnQ", "canonicalBaseUrl": "/channel/UCLp2cR0NxY60YM5FwabfgnQ"},
+                            "commandMetadata": {"webCommandMetadata": {"url": "/channel/UCLp2cR0NxY60YM5FwabfgnQ"}}
+                          }
+                        }
+                      ]
+                    },
+                    "publishedTimeText": {"simpleText": "il y a 1 a"},
+                    "lengthText": {"simpleText": "2:26:29"},
+                    "viewCountText": {"simpleText": "862 320 vues"},
+                    "shortViewCountText": {"simpleText": "862 k"},
+                    "thumbnailOverlays": [
+                      {"thumbnailOverlayTimeStatusRenderer": {"text": {"simpleText": "2:26:29"}, "style": "DEFAULT"}},
+                      {
+                        "thumbnailOverlayToggleButtonRenderer": {
+                          "isToggled": false,
+                          "untoggledIcon": {"iconType": "WATCH_LATER"},
+                          "toggledIcon": {"iconType": "CHECK"},
+                          "untoggledTooltip": "À regarder plus tard",
+                          "toggledTooltip": "Ajoutée",
+                          "untoggledServiceEndpoint": {
+                            "playlistEditEndpoint": {"playlistId": "WL", "actions": [{"addedVideoId": "V-b9MirVx2w", "action": "ACTION_ADD_VIDEO"}]}
+                          },
+                          "toggledServiceEndpoint": {
+                            "playlistEditEndpoint": {"playlistId": "WL", "actions": [{"action": "ACTION_REMOVE_VIDEO_BY_VIDEO_ID", "removedVideoId": "V-b9MirVx2w"}]}
+                          },
+                          "untoggledAccessibility": {},
+                          "toggledAccessibility": {}
+                        }
+                      },
+                      {
+                        "thumbnailOverlayToggleButtonRenderer": {
+                          "untoggledIcon": {"iconType": "ADD_TO_QUEUE_TAIL"},
+                          "toggledIcon": {"iconType": "PLAYLIST_ADD_CHECK"},
+                          "untoggledTooltip": "Ajouter à la file d'attente",
+                          "toggledTooltip": "Ajoutée",
+                          "untoggledServiceEndpoint": {
+                            "signalServiceEndpoint": {
+                              "signal": "CLIENT_SIGNAL",
+                              "actions": [
+                                {
+                                  "addToPlaylistCommand": {
+                                    "openMiniplayer": true,
+                                    "videoId": "V-b9MirVx2w",
+                                    "listType": "PLAYLIST_EDIT_LIST_TYPE_QUEUE",
+                                    "onCreateListCommand": {"createPlaylistServiceEndpoint": {"videoIds": ["V-b9MirVx2w"], "params": "CAQ%3D"}},
+                                    "videoIds": ["V-b9MirVx2w"]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "untoggledAccessibility": {},
+                          "toggledAccessibility": {}
+                        }
+                      },
+                      {"thumbnailOverlayNowPlayingRenderer": {"text": {"runs": [{"text": "En cours de lecture"}]}}},
+                      {
+                        "thumbnailOverlayLoadingPreviewRenderer": {"text": {"runs": [{"text": "Maintenez la souris sur la vidéo pour lancer la lecture"}]}}
+                      }
+                    ],
+                    "badges": [
+                      {"metadataBadgeRenderer": {"style": "BADGE_STYLE_TYPE_SIMPLE", "label": "2 produits"}},
+                      {"metadataBadgeRenderer": {"style": "BADGE_STYLE_TYPE_MEDIA", "label": "4K"}}
+                    ]
+                  }
+                },
+                {
+                  "videoRenderer": {
+                    "videoId": "xVv-7PA4DFM",
+                    "title": {"runs": [{"text": "Warm Autumn Cabin 🍂☕Relaxing Lofi for Reading & Deep Focus"}]},
+                    "thumbnail": {
+                      "thumbnails": [
+                        {
+                          "url": "https://i.ytimg.com/vi/xVv-7PA4DFM/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDtp4UoZK2L1bJ1JIH4e0MUe0STbw",
+                          "width": 360,
+                          "height": 202
+                        },
+                        {
+                          "url": "https://i.ytimg.com/vi/xVv-7PA4DFM/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBbcaNkCGL59e3Y_Ampo7OTH2YeBA",
+                          "width": 720,
+                          "height": 404
+                        }
+                      ]
+                    },
+                    "ownerText": {
+                      "runs": [
+                        {
+                          "text": "Warm Melody",
+                          "navigationEndpoint": {
+                            "browseEndpoint": {"browseId": "UCCeOZ4Wo3B2XuxGg0UbprEg", "canonicalBaseUrl": "/@zunzunmelody"},
+                            "commandMetadata": {"webCommandMetadata": {"url": "/@zunzunmelody"}}
+                          }
+                        }
+                      ]
+                    },
+                    "shortBylineText": {
+                      "runs": [
+                        {
+                          "text": "Warm Melody",
+                          "navigationEndpoint": {
+                            "browseEndpoint": {"browseId": "UCCeOZ4Wo3B2XuxGg0UbprEg", "canonicalBaseUrl": "/@zunzunmelody"},
+                            "commandMetadata": {"webCommandMetadata": {"url": "/@zunzunmelody"}}
+                          }
+                        }
+                      ]
+                    },
+                    "publishedTimeText": {"simpleText": "il y a 3 m."},
+                    "lengthText": {"simpleText": "2:47:52"},
+                    "viewCountText": {"simpleText": "210 638 vues"},
+                    "shortViewCountText": {"simpleText": "210 k"},
+                    "thumbnailOverlays": [
+                      {"thumbnailOverlayTimeStatusRenderer": {"text": {"simpleText": "2:47:52"}, "style": "DEFAULT"}},
+                      {
+                        "thumbnailOverlayToggleButtonRenderer": {
+                          "isToggled": false,
+                          "untoggledIcon": {"iconType": "WATCH_LATER"},
+                          "toggledIcon": {"iconType": "CHECK"},
+                          "untoggledTooltip": "À regarder plus tard",
+                          "toggledTooltip": "Ajoutée",
+                          "untoggledServiceEndpoint": {
+                            "playlistEditEndpoint": {"playlistId": "WL", "actions": [{"addedVideoId": "xVv-7PA4DFM", "action": "ACTION_ADD_VIDEO"}]}
+                          },
+                          "toggledServiceEndpoint": {
+                            "playlistEditEndpoint": {"playlistId": "WL", "actions": [{"action": "ACTION_REMOVE_VIDEO_BY_VIDEO_ID", "removedVideoId": "xVv-7PA4DFM"}]}
+                          },
+                          "untoggledAccessibility": {},
+                          "toggledAccessibility": {}
+                        }
+                      },
+                      {
+                        "thumbnailOverlayToggleButtonRenderer": {
+                          "untoggledIcon": {"iconType": "ADD_TO_QUEUE_TAIL"},
+                          "toggledIcon": {"iconType": "PLAYLIST_ADD_CHECK"},
+                          "untoggledTooltip": "Ajouter à la file d'attente",
+                          "toggledTooltip": "Ajoutée",
+                          "untoggledServiceEndpoint": {
+                            "signalServiceEndpoint": {
+                              "signal": "CLIENT_SIGNAL",
+                              "actions": [
+                                {
+                                  "addToPlaylistCommand": {
+                                    "openMiniplayer": true,
+                                    "videoId": "xVv-7PA4DFM",
+                                    "listType": "PLAYLIST_EDIT_LIST_TYPE_QUEUE",
+                                    "onCreateListCommand": {"createPlaylistServiceEndpoint": {"videoIds": ["xVv-7PA4DFM"], "params": "CAQ%3D"}},
+                                    "videoIds": ["xVv-7PA4DFM"]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "untoggledAccessibility": {},
+                          "toggledAccessibility": {}
+                        }
+                      },
+                      {"thumbnailOverlayNowPlayingRenderer": {"text": {"runs": [{"text": "En cours de lecture"}]}}},
+                      {
+                        "thumbnailOverlayLoadingPreviewRenderer": {"text": {"runs": [{"text": "Maintenez la souris sur la vidéo pour lancer la lecture"}]}}
+                      }
+                    ]
+                  }
+                },
+                {
+                  "videoRenderer": {
+                    "videoId": "BCxTQq0UiFs",
+                    "title": {"runs": [{"text": "Chill Lofi Beats Mix [chill lo-fi hip hop beats/Study & Relax Music] Vol. 32"}]},
+                    "thumbnail": {
+                      "thumbnails": [
+                        {
+                          "url": "https://i.ytimg.com/vi/BCxTQq0UiFs/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLD-0dx5QyXiOKKtL_b3bTcVOOucSw",
+                          "width": 360,
+                          "height": 202
+                        },
+                        {
+                          "url": "https://i.ytimg.com/vi/BCxTQq0UiFs/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBp8ebPgLt4RmEjYGA7SmvEOP9JAA",
+                          "width": 720,
+                          "height": 404
+                        }
+                      ]
+                    },
+                    "ownerText": {
+                      "runs": [
+                        {
+                          "text": "Art Is Sound",
+                          "navigationEndpoint": {
+                            "browseEndpoint": {"browseId": "UCl2qLIrrC5hc5LBf2oJYZpQ", "canonicalBaseUrl": "/@artissound7"},
+                            "commandMetadata": {"webCommandMetadata": {"url": "/@artissound7"}}
+                          }
+                        }
+                      ]
+                    },
+                    "shortBylineText": {
+                      "runs": [
+                        {
+                          "text": "Art Is Sound",
+                          "navigationEndpoint": {
+                            "browseEndpoint": {"browseId": "UCl2qLIrrC5hc5LBf2oJYZpQ", "canonicalBaseUrl": "/@artissound7"},
+                            "commandMetadata": {"webCommandMetadata": {"url": "/@artissound7"}}
+                          }
+                        }
+                      ]
+                    },
+                    "publishedTimeText": {"simpleText": "il y a 2 a"},
+                    "lengthText": {"simpleText": "1:42:55"},
+                    "viewCountText": {"simpleText": "6 230 581 vues"},
+                    "shortViewCountText": {"simpleText": "6,2 M"},
+                    "thumbnailOverlays": [
+                      {"thumbnailOverlayTimeStatusRenderer": {"text": {"simpleText": "1:42:55"}, "style": "DEFAULT"}},
+                      {
+                        "thumbnailOverlayToggleButtonRenderer": {
+                          "isToggled": false,
+                          "untoggledIcon": {"iconType": "WATCH_LATER"},
+                          "toggledIcon": {"iconType": "CHECK"},
+                          "untoggledTooltip": "À regarder plus tard",
+                          "toggledTooltip": "Ajoutée",
+                          "untoggledServiceEndpoint": {
+                            "playlistEditEndpoint": {"playlistId": "WL", "actions": [{"addedVideoId": "BCxTQq0UiFs", "action": "ACTION_ADD_VIDEO"}]}
+                          },
+                          "toggledServiceEndpoint": {
+                            "playlistEditEndpoint": {"playlistId": "WL", "actions": [{"action": "ACTION_REMOVE_VIDEO_BY_VIDEO_ID", "removedVideoId": "BCxTQq0UiFs"}]}
+                          },
+                          "untoggledAccessibility": {},
+                          "toggledAccessibility": {}
+                        }
+                      },
+                      {
+                        "thumbnailOverlayToggleButtonRenderer": {
+                          "untoggledIcon": {"iconType": "ADD_TO_QUEUE_TAIL"},
+                          "toggledIcon": {"iconType": "PLAYLIST_ADD_CHECK"},
+                          "untoggledTooltip": "Ajouter à la file d'attente",
+                          "toggledTooltip": "Ajoutée",
+                          "untoggledServiceEndpoint": {
+                            "signalServiceEndpoint": {
+                              "signal": "CLIENT_SIGNAL",
+                              "actions": [
+                                {
+                                  "addToPlaylistCommand": {
+                                    "openMiniplayer": true,
+                                    "videoId": "BCxTQq0UiFs",
+                                    "listType": "PLAYLIST_EDIT_LIST_TYPE_QUEUE",
+                                    "onCreateListCommand": {"createPlaylistServiceEndpoint": {"videoIds": ["BCxTQq0UiFs"], "params": "CAQ%3D"}},
+                                    "videoIds": ["BCxTQq0UiFs"]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "untoggledAccessibility": {},
+                          "toggledAccessibility": {}
+                        }
+                      },
+                      {"thumbnailOverlayNowPlayingRenderer": {"text": {"runs": [{"text": "En cours de lecture"}]}}},
+                      {
+                        "thumbnailOverlayLoadingPreviewRenderer": {"text": {"runs": [{"text": "Maintenez la souris sur la vidéo pour lancer la lecture"}]}}
+                      }
+                    ],
+                    "badges": [{"metadataBadgeRenderer": {"style": "BADGE_STYLE_TYPE_MEDIA", "label": "4K"}}]
+                  }
+                },
+                {
+                  "videoRenderer": {
+                    "videoId": "8b3fqIBrNW0",
+                    "title": {"runs": [{"text": "lofi hip hop mix 📚 beats to relax/study to (Part 2)"}]},
+                    "thumbnail": {
+                      "thumbnails": [
+                        {
+                          "url": "https://i.ytimg.com/vi/8b3fqIBrNW0/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCho-I9Gr6pyFumB2Jlb4Y02fH3qg",
+                          "width": 360,
+                          "height": 202
+                        },
+                        {
+                          "url": "https://i.ytimg.com/vi/8b3fqIBrNW0/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAP0jHgYBeLZp-q9Csdq_Q7OeVV3w",
+                          "width": 720,
+                          "height": 404
+                        }
+                      ]
+                    },
+                    "ownerText": {
+                      "runs": [
+                        {
+                          "text": "Lofi Girl",
+                          "navigationEndpoint": {
+                            "browseEndpoint": {"browseId": "UCSJ4gkVC6NrvII8umztf0Ow", "canonicalBaseUrl": "/channel/UCSJ4gkVC6NrvII8umztf0Ow"},
+                            "commandMetadata": {"webCommandMetadata": {"url": "/channel/UCSJ4gkVC6NrvII8umztf0Ow"}}
+                          }
+                        }
+                      ]
+                    },
+                    "shortBylineText": {
+                      "runs": [
+                        {
+                          "text": "Lofi Girl",
+                          "navigationEndpoint": {
+                            "browseEndpoint": {"browseId": "UCSJ4gkVC6NrvII8umztf0Ow", "canonicalBaseUrl": "/channel/UCSJ4gkVC6NrvII8umztf0Ow"},
+                            "commandMetadata": {"webCommandMetadata": {"url": "/channel/UCSJ4gkVC6NrvII8umztf0Ow"}}
+                          }
+                        }
+                      ]
+                    },
+                    "publishedTimeText": {"simpleText": "il y a 1 a"},
+                    "lengthText": {"simpleText": "4:05:02"},
+                    "viewCountText": {"simpleText": "2 061 695 vues"},
+                    "shortViewCountText": {"simpleText": "2 M"},
+                    "thumbnailOverlays": [
+                      {
+                        "thumbnailOverlayResumePlaybackRenderer": {"percentDurationWatched": 0, "videoPlaybackPositionToggleEntityKey": "Egs4YjNmcUlCck5XMCDpAigB"}
+                      },
+                      {"thumbnailOverlayTimeStatusRenderer": {"text": {"simpleText": "4:05:02"}, "style": "DEFAULT"}},
+                      {
+                        "thumbnailOverlayToggleButtonRenderer": {
+                          "isToggled": false,
+                          "untoggledIcon": {"iconType": "WATCH_LATER"},
+                          "toggledIcon": {"iconType": "CHECK"},
+                          "untoggledTooltip": "À regarder plus tard",
+                          "toggledTooltip": "Ajoutée",
+                          "untoggledServiceEndpoint": {
+                            "playlistEditEndpoint": {"playlistId": "WL", "actions": [{"addedVideoId": "8b3fqIBrNW0", "action": "ACTION_ADD_VIDEO"}]}
+                          },
+                          "toggledServiceEndpoint": {
+                            "playlistEditEndpoint": {"playlistId": "WL", "actions": [{"action": "ACTION_REMOVE_VIDEO_BY_VIDEO_ID", "removedVideoId": "8b3fqIBrNW0"}]}
+                          },
+                          "untoggledAccessibility": {},
+                          "toggledAccessibility": {}
+                        }
+                      },
+                      {
+                        "thumbnailOverlayToggleButtonRenderer": {
+                          "untoggledIcon": {"iconType": "ADD_TO_QUEUE_TAIL"},
+                          "toggledIcon": {"iconType": "PLAYLIST_ADD_CHECK"},
+                          "untoggledTooltip": "Ajouter à la file d'attente",
+                          "toggledTooltip": "Ajoutée",
+                          "untoggledServiceEndpoint": {
+                            "signalServiceEndpoint": {
+                              "signal": "CLIENT_SIGNAL",
+                              "actions": [
+                                {
+                                  "addToPlaylistCommand": {
+                                    "openMiniplayer": true,
+                                    "videoId": "8b3fqIBrNW0",
+                                    "listType": "PLAYLIST_EDIT_LIST_TYPE_QUEUE",
+                                    "onCreateListCommand": {"createPlaylistServiceEndpoint": {"videoIds": ["8b3fqIBrNW0"], "params": "CAQ%3D"}},
+                                    "videoIds": ["8b3fqIBrNW0"]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "untoggledAccessibility": {},
+                          "toggledAccessibility": {}
+                        }
+                      },
+                      {"thumbnailOverlayNowPlayingRenderer": {"text": {"runs": [{"text": "En cours de lecture"}]}}},
+                      {
+                        "thumbnailOverlayLoadingPreviewRenderer": {"text": {"runs": [{"text": "Maintenez la souris sur la vidéo pour lancer la lecture"}]}}
+                      }
+                    ],
+                    "badges": [{"metadataBadgeRenderer": {"style": "BADGE_STYLE_TYPE_SIMPLE", "label": "5 produits"}}]
+                  }
+                },
+                {
+                  "videoRenderer": {
+                    "videoId": "53gNFOqDFcE",
+                    "title": {"runs": [{"text": "Révise avec moi [pomodoro] 📚 3 heures de musique lofi pour se concentrer"}]},
+                    "thumbnail": {
+                      "thumbnails": [
+                        {
+                          "url": "https://i.ytimg.com/vi/53gNFOqDFcE/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLADXeUEFlQXTqkoHyrjLrm-NT4b6w",
+                          "width": 360,
+                          "height": 202
+                        },
+                        {
+                          "url": "https://i.ytimg.com/vi/53gNFOqDFcE/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAd4qXOhNeMoAM35iKgLETFGXmueg",
+                          "width": 720,
+                          "height": 404
+                        }
+                      ]
+                    },
+                    "ownerText": {
+                      "runs": [
+                        {
+                          "text": "Lofi Girl",
+                          "navigationEndpoint": {
+                            "browseEndpoint": {"browseId": "UCSJ4gkVC6NrvII8umztf0Ow", "canonicalBaseUrl": "/channel/UCSJ4gkVC6NrvII8umztf0Ow"},
+                            "commandMetadata": {"webCommandMetadata": {"url": "/channel/UCSJ4gkVC6NrvII8umztf0Ow"}}
+                          }
+                        }
+                      ]
+                    },
+                    "shortBylineText": {
+                      "runs": [
+                        {
+                          "text": "Lofi Girl",
+                          "navigationEndpoint": {
+                            "browseEndpoint": {"browseId": "UCSJ4gkVC6NrvII8umztf0Ow", "canonicalBaseUrl": "/channel/UCSJ4gkVC6NrvII8umztf0Ow"},
+                            "commandMetadata": {"webCommandMetadata": {"url": "/channel/UCSJ4gkVC6NrvII8umztf0Ow"}}
+                          }
+                        }
+                      ]
+                    },
+                    "publishedTimeText": {"simpleText": "il y a 10 m."},
+                    "lengthText": {"simpleText": "3:00:04"},
+                    "viewCountText": {"simpleText": "2 267 459 vues"},
+                    "shortViewCountText": {"simpleText": "2,2 M"},
+                    "thumbnailOverlays": [
+                      {
+                        "thumbnailOverlayResumePlaybackRenderer": {"percentDurationWatched": 0, "videoPlaybackPositionToggleEntityKey": "Egs1M2dORk9xREZjRSDpAigB"}
+                      },
+                      {"thumbnailOverlayTimeStatusRenderer": {"text": {"simpleText": "3:00:04"}, "style": "DEFAULT"}},
+                      {
+                        "thumbnailOverlayToggleButtonRenderer": {
+                          "isToggled": false,
+                          "untoggledIcon": {"iconType": "WATCH_LATER"},
+                          "toggledIcon": {"iconType": "CHECK"},
+                          "untoggledTooltip": "À regarder plus tard",
+                          "toggledTooltip": "Ajoutée",
+                          "untoggledServiceEndpoint": {
+                            "playlistEditEndpoint": {"playlistId": "WL", "actions": [{"addedVideoId": "53gNFOqDFcE", "action": "ACTION_ADD_VIDEO"}]}
+                          },
+                          "toggledServiceEndpoint": {
+                            "playlistEditEndpoint": {"playlistId": "WL", "actions": [{"action": "ACTION_REMOVE_VIDEO_BY_VIDEO_ID", "removedVideoId": "53gNFOqDFcE"}]}
+                          },
+                          "untoggledAccessibility": {},
+                          "toggledAccessibility": {}
+                        }
+                      },
+                      {
+                        "thumbnailOverlayToggleButtonRenderer": {
+                          "untoggledIcon": {"iconType": "ADD_TO_QUEUE_TAIL"},
+                          "toggledIcon": {"iconType": "PLAYLIST_ADD_CHECK"},
+                          "untoggledTooltip": "Ajouter à la file d'attente",
+                          "toggledTooltip": "Ajoutée",
+                          "untoggledServiceEndpoint": {
+                            "signalServiceEndpoint": {
+                              "signal": "CLIENT_SIGNAL",
+                              "actions": [
+                                {
+                                  "addToPlaylistCommand": {
+                                    "openMiniplayer": true,
+                                    "videoId": "53gNFOqDFcE",
+                                    "listType": "PLAYLIST_EDIT_LIST_TYPE_QUEUE",
+                                    "onCreateListCommand": {"createPlaylistServiceEndpoint": {"videoIds": ["53gNFOqDFcE"], "params": "CAQ%3D"}},
+                                    "videoIds": ["53gNFOqDFcE"]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "untoggledAccessibility": {},
+                          "toggledAccessibility": {}
+                        }
+                      },
+                      {"thumbnailOverlayNowPlayingRenderer": {"text": {"runs": [{"text": "En cours de lecture"}]}}},
+                      {
+                        "thumbnailOverlayLoadingPreviewRenderer": {"text": {"runs": [{"text": "Maintenez la souris sur la vidéo pour lancer la lecture"}]}}
+                      }
+                    ]
+                  }
+                },
+                {
+                  "videoRenderer": {
+                    "videoId": "9F0Kzbni5R0",
+                    "title": {"runs": [{"text": "Lofi Zen – Nestled Above the City – Rain and Lo-fi Relaxation | Peaceful Urban Ambience | 4K"}]},
+                    "thumbnail": {
+                      "thumbnails": [
+                        {
+                          "url": "https://i.ytimg.com/vi/9F0Kzbni5R0/hq720.jpg?sqp=-oaymwE2COgCEMoBSFXyq4qpAygIARUAAIhCGAFwAcABBvABAfgB_gmAAtAFigIMCAAQARg1IF0ocjAP&rs=AOn4CLA7MkyS8HaPMb_nkuSFSVTmIAY-fA",
+                          "width": 360,
+                          "height": 202
+                        },
+                        {
+                          "url": "https://i.ytimg.com/vi/9F0Kzbni5R0/hq720.jpg?sqp=-oaymwE2CNAFEJQDSFXyq4qpAygIARUAAIhCGAFwAcABBvABAfgB_gmAAtAFigIMCAAQARg1IF0ocjAP&rs=AOn4CLBzVpD8ua26cEgrU6_LauCSj1YjVA",
+                          "width": 720,
+                          "height": 404
+                        }
+                      ]
+                    },
+                    "ownerText": {
+                      "runs": [
+                        {
+                          "text": "Lofi Zen",
+                          "navigationEndpoint": {
+                            "browseEndpoint": {"browseId": "UCWK2EvwgBDSJogxf8tAhuZQ", "canonicalBaseUrl": "/@LofiZenSpot"},
+                            "commandMetadata": {"webCommandMetadata": {"url": "/@LofiZenSpot"}}
+                          }
+                        }
+                      ]
+                    },
+                    "shortBylineText": {
+                      "runs": [
+                        {
+                          "text": "Lofi Zen",
+                          "navigationEndpoint": {
+                            "browseEndpoint": {"browseId": "UCWK2EvwgBDSJogxf8tAhuZQ", "canonicalBaseUrl": "/@LofiZenSpot"},
+                            "commandMetadata": {"webCommandMetadata": {"url": "/@LofiZenSpot"}}
+                          }
+                        }
+                      ]
+                    },
+                    "publishedTimeText": {"simpleText": "il y a 1 a"},
+                    "lengthText": {"simpleText": "3:11:41"},
+                    "viewCountText": {"simpleText": "1 562 776 vues"},
+                    "shortViewCountText": {"simpleText": "1,5 M"},
+                    "thumbnailOverlays": [
+                      {"thumbnailOverlayTimeStatusRenderer": {"text": {"simpleText": "3:11:41"}, "style": "DEFAULT"}},
+                      {
+                        "thumbnailOverlayToggleButtonRenderer": {
+                          "isToggled": false,
+                          "untoggledIcon": {"iconType": "WATCH_LATER"},
+                          "toggledIcon": {"iconType": "CHECK"},
+                          "untoggledTooltip": "À regarder plus tard",
+                          "toggledTooltip": "Ajoutée",
+                          "untoggledServiceEndpoint": {
+                            "playlistEditEndpoint": {"playlistId": "WL", "actions": [{"addedVideoId": "9F0Kzbni5R0", "action": "ACTION_ADD_VIDEO"}]}
+                          },
+                          "toggledServiceEndpoint": {
+                            "playlistEditEndpoint": {"playlistId": "WL", "actions": [{"action": "ACTION_REMOVE_VIDEO_BY_VIDEO_ID", "removedVideoId": "9F0Kzbni5R0"}]}
+                          },
+                          "untoggledAccessibility": {},
+                          "toggledAccessibility": {}
+                        }
+                      },
+                      {
+                        "thumbnailOverlayToggleButtonRenderer": {
+                          "untoggledIcon": {"iconType": "ADD_TO_QUEUE_TAIL"},
+                          "toggledIcon": {"iconType": "PLAYLIST_ADD_CHECK"},
+                          "untoggledTooltip": "Ajouter à la file d'attente",
+                          "toggledTooltip": "Ajoutée",
+                          "untoggledServiceEndpoint": {
+                            "signalServiceEndpoint": {
+                              "signal": "CLIENT_SIGNAL",
+                              "actions": [
+                                {
+                                  "addToPlaylistCommand": {
+                                    "openMiniplayer": true,
+                                    "videoId": "9F0Kzbni5R0",
+                                    "listType": "PLAYLIST_EDIT_LIST_TYPE_QUEUE",
+                                    "onCreateListCommand": {"createPlaylistServiceEndpoint": {"videoIds": ["9F0Kzbni5R0"], "params": "CAQ%3D"}},
+                                    "videoIds": ["9F0Kzbni5R0"]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "untoggledAccessibility": {},
+                          "toggledAccessibility": {}
+                        }
+                      },
+                      {"thumbnailOverlayNowPlayingRenderer": {"text": {"runs": [{"text": "En cours de lecture"}]}}},
+                      {
+                        "thumbnailOverlayLoadingPreviewRenderer": {"text": {"runs": [{"text": "Maintenez la souris sur la vidéo pour lancer la lecture"}]}}
+                      }
+                    ],
+                    "badges": [{"metadataBadgeRenderer": {"style": "BADGE_STYLE_TYPE_MEDIA", "label": "4K"}}]
+                  }
+                },
+                {
+                  "videoRenderer": {
+                    "videoId": "Yl0oqaKwxDQ",
+                    "title": {"runs": [{"text": "[SANS IA] Beats lo-fi d'automne pour se détendre 🍂 Radio lo-fi hip-hop 📚 Lo-fi esthétique"}]},
+                    "thumbnail": {
+                      "thumbnails": [
+                        {
+                          "url": "https://i.ytimg.com/vi/Yl0oqaKwxDQ/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLD6NK-gitoLrE5FzvuS0Dp5L3GFew",
+                          "width": 360,
+                          "height": 202
+                        },
+                        {
+                          "url": "https://i.ytimg.com/vi/Yl0oqaKwxDQ/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLACjYfGlRihEuMEiurSx-KoJ96n3Q",
+                          "width": 720,
+                          "height": 404
+                        }
+                      ]
+                    },
+                    "ownerText": {"runs": [{"text": "Aesthetic Lofi et SpongeBoy Lofi", "navigationEndpoint": {}}]},
+                    "shortBylineText": {"runs": [{"text": "Aesthetic Lofi et SpongeBoy Lofi", "navigationEndpoint": {}}]},
+                    "publishedTimeText": {"simpleText": "Diffusé il y a 3 m."},
+                    "lengthText": {"simpleText": "11:54:58"},
+                    "viewCountText": {"simpleText": "95 382 vues"},
+                    "shortViewCountText": {"simpleText": "95 k"},
+                    "thumbnailOverlays": [
+                      {
+                        "thumbnailOverlayResumePlaybackRenderer": {"percentDurationWatched": 0, "videoPlaybackPositionToggleEntityKey": "EgtZbDBvcWFLd3hEUSDpAigB"}
+                      },
+                      {"thumbnailOverlayTimeStatusRenderer": {"text": {"simpleText": "11:54:58"}, "style": "DEFAULT"}},
+                      {
+                        "thumbnailOverlayToggleButtonRenderer": {
+                          "isToggled": false,
+                          "untoggledIcon": {"iconType": "WATCH_LATER"},
+                          "toggledIcon": {"iconType": "CHECK"},
+                          "untoggledTooltip": "À regarder plus tard",
+                          "toggledTooltip": "Ajoutée",
+                          "untoggledServiceEndpoint": {
+                            "playlistEditEndpoint": {"playlistId": "WL", "actions": [{"addedVideoId": "Yl0oqaKwxDQ", "action": "ACTION_ADD_VIDEO"}]}
+                          },
+                          "toggledServiceEndpoint": {
+                            "playlistEditEndpoint": {"playlistId": "WL", "actions": [{"action": "ACTION_REMOVE_VIDEO_BY_VIDEO_ID", "removedVideoId": "Yl0oqaKwxDQ"}]}
+                          },
+                          "untoggledAccessibility": {},
+                          "toggledAccessibility": {}
+                        }
+                      },
+                      {
+                        "thumbnailOverlayToggleButtonRenderer": {
+                          "untoggledIcon": {"iconType": "ADD_TO_QUEUE_TAIL"},
+                          "toggledIcon": {"iconType": "PLAYLIST_ADD_CHECK"},
+                          "untoggledTooltip": "Ajouter à la file d'attente",
+                          "toggledTooltip": "Ajoutée",
+                          "untoggledServiceEndpoint": {
+                            "signalServiceEndpoint": {
+                              "signal": "CLIENT_SIGNAL",
+                              "actions": [
+                                {
+                                  "addToPlaylistCommand": {
+                                    "openMiniplayer": true,
+                                    "videoId": "Yl0oqaKwxDQ",
+                                    "listType": "PLAYLIST_EDIT_LIST_TYPE_QUEUE",
+                                    "onCreateListCommand": {"createPlaylistServiceEndpoint": {"videoIds": ["Yl0oqaKwxDQ"], "params": "CAQ%3D"}},
+                                    "videoIds": ["Yl0oqaKwxDQ"]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "untoggledAccessibility": {},
+                          "toggledAccessibility": {}
+                        }
+                      },
+                      {"thumbnailOverlayNowPlayingRenderer": {"text": {"runs": [{"text": "En cours de lecture"}]}}},
+                      {
+                        "thumbnailOverlayLoadingPreviewRenderer": {"text": {"runs": [{"text": "Maintenez la souris sur la vidéo pour lancer la lecture"}]}}
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "continuationItemRenderer": {
+              "trigger": "CONTINUATION_TRIGGER_ON_ITEM_SHOWN",
+              "continuationEndpoint": {"continuationCommand": {"token": "captured-search-page-3", "request": "CONTINUATION_REQUEST_TYPE_SEARCH"}}
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,296 @@
+import Core
+import DesignSystem
+import Foundation
+import Observation
+import Playback
+import Storage
+#if os(iOS)
+import UIKit
+#endif
+import YTData
+
+#if os(iOS)
+@MainActor
+final class OfflineDownloadAppDelegate: NSObject, UIApplicationDelegate {
+    func application(
+        _ application: UIApplication,
+        handleEventsForBackgroundURLSession identifier: String,
+        completionHandler: @escaping () -> Void
+    ) {
+        OfflineDownloads.handleBackgroundEvents(identifier: identifier, completion: completionHandler)
+    }
+}
+#endif
+
+/// Application composition root (DIP): wires concrete storage, catalog, playback, and auth implementations.
+@MainActor
+final class AppServices {
+    let catalog: any VideoCatalog
+    let musicCatalog: any MusicCatalog
+    let library: any LibraryStore & YouTubeSubscriptionStore
+    let musicLibrary: any MusicLibraryStore
+    let player: any PlayerControlling
+    let nativePlayer: PlayerController?
+    let webPlayer: WebPlayerView?
+    let settings: PlaybackSettings
+    let googleSubscriptions: YouTubeSubscriptionSync
+    let offlineDownloads: (any OfflineLibrary)?
+    let remoteTV: (any RemoteTVCasting)?
+    let requests: SharedVideoRequests
+    let useTestYouTubeBrowser: Bool
+    let isUITesting: Bool
+
+    func setOfflineForeground(_ foreground: Bool) {
+        offlineDownloads?.setForeground(foreground)
+    }
+
+    func setRemoteTVForeground(_ foreground: Bool) {
+        if foreground {
+            remoteTV?.startDiscovery()
+        } else {
+            remoteTV?.stopDiscovery()
+        }
+    }
+
+    func openSharedVideo(_ request: SharedVideoRequests.Request) async {
+        let link = request.link
+        let previousID = player.current?.id
+        var video: VideoSummary
+        if let current = player.current, current.id == link.videoID {
+            video = current
+        } else {
+            let details = try? await catalog.details(videoID: link.videoID)
+            guard !Task.isCancelled, player.current?.id == previousID else { return }
+            video = details?.summary ?? VideoSummary(id: link.videoID)
+            if video.title.isEmpty { video.title = "YouTube Video · \(link.videoID)" }
+            if video.thumbnailURL == nil {
+                video.thumbnailURL = YouTubeID.defaultThumbnailURL(videoID: link.videoID)
+            }
+        }
+        guard !Task.isCancelled, requests.pending?.id == request.id else { return }
+        player.play(video)
+        if let start = link.startSeconds { player.seek(to: start) }
+    }
+
+    func playDownload(_ saved: OfflineVideo) {
+        if saved.quality.isAudioOnly {
+            player.playDownloadedMusic([MusicTrack(video: saved.video)], shuffled: false)
+            player.presentation = .expanded
+        } else {
+            player.play(saved.video)
+        }
+    }
+
+    func handleHomeWatchLater(_ action: HomeWatchLaterAction) {
+        if !action.saved {
+            library.removeFromWatchLater(videoIDs: [action.videoID])
+            return
+        }
+        let initial = VideoSummary(
+            id: action.videoID,
+            title: action.title.isEmpty ? "YouTube Video · \(action.videoID)" : action.title,
+            channelID: action.channelID,
+            channelName: action.channelName,
+            thumbnailURL: action.thumbnailURL ?? YouTubeID.defaultThumbnailURL(videoID: action.videoID),
+            duration: action.duration
+        )
+        library.setWatchLater(true, video: initial)
+
+        let videoID = action.videoID
+        let catalog = self.catalog
+        let library = self.library
+        Task { @MainActor in
+            guard let details = try? await catalog.details(videoID: videoID) else { return }
+            guard library.isInWatchLater(videoID: videoID) else { return }
+            let fetched = details.summary
+            let enriched = VideoSummary(
+                id: videoID,
+                title: fetched.title.isEmpty ? initial.title : fetched.title,
+                channelID: fetched.channelID.isEmpty ? initial.channelID : fetched.channelID,
+                channelName: fetched.channelName.isEmpty ? initial.channelName : fetched.channelName,
+                thumbnailURL: fetched.thumbnailURL ?? initial.thumbnailURL,
+                duration: fetched.duration ?? initial.duration,
+                publishedAt: fetched.publishedAt ?? initial.publishedAt,
+                viewCount: fetched.viewCount ?? initial.viewCount
+            )
+            library.setWatchLater(true, video: enriched)
+        }
+    }
+
+    init(requests: SharedVideoRequests = .shared) throws {
+        self.requests = requests
+        #if DEBUG
+        let arguments = ProcessInfo.processInfo.arguments
+        isUITesting = arguments.contains("--ui-testing")
+        useTestYouTubeBrowser = arguments.contains("--ui-testing-youtube-browser") || isUITesting
+        if isUITesting {
+            catalog = MockCatalog(pageSize: 5)
+            musicCatalog = MockMusicCatalog()
+            let library = try SwiftDataLibraryStore(inMemory: true)
+            self.library = library
+            self.musicLibrary = library
+            googleSubscriptions = YouTubeSubscriptionSync(
+                library: library,
+                auth: FixtureYouTubeOAuthBackend(configured: arguments.contains("--ui-testing-google")),
+                client: FixtureYouTubeSubscriptions()
+            )
+            offlineDownloads = arguments.contains("--ui-testing-offline")
+                ? OfflineLibraryFixture(showProgress: arguments.contains("--ui-testing-offline-progress")) : nil
+            if arguments.contains("--ui-testing-tv") {
+                let testPlaylist = arguments.contains("--ui-testing-playlist")
+                let receiver = TVReceiverFixture(interruptPlaylist: testPlaylist)
+                if testPlaylist {
+                    let tracks = ["M7lc1UVf-VE", "dQw4w9WgXcQ", "9bZkp7q19f0"].enumerated().map {
+                        MusicTrack(id: $0.element, title: "Track \($0.offset + 1)", artist: "Artist")
+                    }
+                    library.createPlaylist(title: "Walk", initialTracks: tracks)
+                    for track in tracks.prefix(2) { offlineDownloads?.enqueue(track.videoSummary, quality: .audioOnly) }
+                }
+                let client = RemoteTVClient(defaults: nil) { try await receiver.respond($0) }
+                client.selectDevice(RemoteTVDevice.parseManualAddress("livingroom.test"))
+                remoteTV = client
+            } else {
+                remoteTV = nil
+            }
+            player = MockPlayerController()
+            nativePlayer = nil
+            webPlayer = nil
+            settings = PlaybackSettings(defaults: nil)
+            return
+        }
+        let liveVideoID = arguments.drop(while: { $0 != "--ui-testing-live-video" }).dropFirst().first
+        #else
+        isUITesting = false
+        useTestYouTubeBrowser = false
+        let liveVideoID: String? = nil
+        #endif
+
+        let settings = PlaybackSettings(defaults: liveVideoID == nil ? .standard : nil)
+        let library = try SwiftDataLibraryStore(inMemory: liveVideoID != nil)
+        let musicCatalog = YouTubeMusicCatalog()
+        let webPlayer = WebPlayerView()
+        let resolver = YouTubeKitResolver(allowRemote: { settings.allowRemote })
+        let downloads = OfflineDownloads(resolver: resolver)
+        let playback = PlayerController(
+            resolver: resolver,
+            web: webPlayer,
+            maxHeight: { settings.maxHeight },
+            forceWeb: { settings.forceWeb },
+            offlineURL: { downloads.localURL(videoID: $0) },
+            sponsorBlock: SponsorBlockClient(),
+            isSponsorBlockEnabled: { settings.sponsorBlockEnabled },
+            sponsorBlockCategories: { settings.sponsorBlockCategories },
+            isMusicSponsorBlockEnabled: { settings.musicSponsorBlockEnabled },
+            showSponsorSkipToast: { settings.showSponsorSkipToast },
+            initialSpeed: settings.defaultSpeed,
+            subtitlesEnabled: settings.subtitlesEnabled,
+            saveSubtitlesPreference: { settings.subtitlesEnabled = $0 },
+            loadPosition: { library.position(videoID: $0) },
+            savePosition: { library.savePosition($0, videoID: $1) },
+            fetchRadioQueue: { videoID in try await musicCatalog.radioQueue(for: videoID) }
+        )
+        catalog = YouTubeCatalog()
+        self.musicCatalog = musicCatalog
+        self.library = library
+        self.musicLibrary = library
+        googleSubscriptions = YouTubeSubscriptionSync(library: library, auth: AppAuthYouTubeBackend())
+        offlineDownloads = downloads
+        remoteTV = RemoteTVClient(defaults: liveVideoID == nil ? .standard : nil)
+        player = playback
+        nativePlayer = playback
+        self.webPlayer = webPlayer
+        self.settings = settings
+
+        #if DEBUG
+        if let liveVideoID {
+            settings.forceWeb = arguments.contains("--ui-testing-live-web")
+            let thumbnail = YouTubeID.defaultThumbnailURL(videoID: liveVideoID)
+            playback.play(VideoSummary(id: liveVideoID, title: "Verification Playback", thumbnailURL: thumbnail))
+        }
+        #endif
+    }
+}
+
+#if DEBUG
+@MainActor
+@Observable
+private final class OfflineLibraryFixture: OfflineLibrary {
+    private(set) var savedVideos: [OfflineVideo] = []
+    private(set) var jobs: [OfflineJob] = []
+    let errorMessage: String? = nil
+    let showProgress: Bool
+
+    init(showProgress: Bool) { self.showProgress = showProgress }
+
+    func enqueue(_ video: VideoSummary, quality: OfflineQuality) {
+        guard !savedVideos.contains(where: { $0.id == video.id }) else { return }
+        if showProgress {
+            jobs = [OfflineJob(video: video, quality: quality, state: .downloading(percent: 45))]
+        } else {
+            savedVideos.append(OfflineVideo(video: video, quality: quality, byteCount: 1_024))
+        }
+    }
+
+    func replace(_ video: VideoSummary, quality: OfflineQuality) {
+        guard let index = savedVideos.firstIndex(where: { $0.id == video.id }),
+              savedVideos[index].quality.isAudioOnly != quality.isAudioOnly else { return }
+        savedVideos[index] = OfflineVideo(video: video, quality: quality, byteCount: 1_024)
+    }
+
+    func cancel(videoID: String) { jobs.removeAll { $0.id == videoID } }
+
+    func remove(videoID: String) { savedVideos.removeAll { $0.id == videoID } }
+}
+#endif
+
+#if DEBUG
+private actor TVReceiverFixture {
+    private var status = RemoteTVStatus(deviceName: "Test TiTube TV")
+    private var interruptPlaylist: Bool
+
+    init(interruptPlaylist: Bool) { self.interruptPlaylist = interruptPlaylist }
+
+    func respond(_ request: URLRequest) throws -> (Data, URLResponse) {
+        guard let url = request.url else { throw URLError(.badURL) }
+        let data: Data
+        if url.path == "/info" {
+            data = Data(#"{"name":"Test TiTube TV"}"#.utf8)
+        } else {
+            status.queue = status.queue ?? []
+            if url.path == "/queue" || url.path == "/play" {
+                let item = try JSONDecoder().decode(RemoteQueueItem.self, from: request.httpBody ?? Data())
+                if url.path == "/queue" && status.isActive {
+                    status.queue?.append(item)
+                    status.enqueued = true
+                    if interruptPlaylist && item.title == "Track 2" {
+                        interruptPlaylist = false
+                        throw URLError(.networkConnectionLost)
+                    }
+                } else {
+                    status.title = item.title
+                    status.videoID = item.videoID
+                    status.position = 42
+                    status.duration = 180
+                    status.isPlaying = true
+                    status.state = "playing"
+                    status.enqueued = false
+                }
+            }
+            if url.path == "/stop" {
+                status.state = "idle"
+                status.isPlaying = false
+                status.videoID = nil
+                status.title = ""
+            } else if url.path == "/next", let item = status.queue?.first {
+                status.queue?.removeFirst()
+                status.state = "playing"
+                status.isPlaying = true
+                status.videoID = item.videoID
+                status.title = item.title
+            }
+            data = try JSONEncoder().encode(status)
+        }
+        return (data, HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)!)
+    }
+}
+#endif

@@ -1,0 +1,16 @@
+{
+  "channels": [
+    {"id":"UC0000000000000000000001","name":"Studio Lofi"},
+    {"id":"UC0000000000000000000002","name":"Nature Journal"}
+  ],
+  "videos": [
+    {"id":"M7lc1UVf-VE","title":"Lofi — Morning Coffee","channelID":"UC0000000000000000000001","channelName":"Studio Lofi","duration":155,"publishedAt":"2026-11-20T12:00:00Z","viewCount":12600},
+    {"id":"demoLofi002","title":"Lofi — Last Subway","channelID":"UC0000000000000000000001","channelName":"Studio Lofi","duration":295,"publishedAt":"2026-11-19T12:00:00Z","viewCount":8290},
+    {"id":"demoLofi003","title":"Lofi — Sound of Rain","channelID":"UC0000000000000000000001","channelName":"Studio Lofi","duration":680,"publishedAt":"2026-11-18T12:00:00Z","viewCount":5480},
+    {"id":"demoLofi004","title":"Lofi — Afternoon in the Park","channelID":"UC0000000000000000000001","channelName":"Studio Lofi","duration":328},
+    {"id":"demoLofi005","title":"Lofi — Along the Canal","channelID":"UC0000000000000000000001","channelName":"Studio Lofi","duration":433},
+    {"id":"demoLofi006","title":"Lofi — Dusk Over the City","channelID":"UC0000000000000000000001","channelName":"Studio Lofi","duration":279},
+    {"id":"demoLofi007","title":"Lofi — Travel Journal","channelID":"UC0000000000000000000001","channelName":"Studio Lofi","duration":410},
+    {"id":"demoNatu001","title":"Early Morning in the Park","channelID":"UC0000000000000000000002","channelName":"Nature Journal","duration":218,"publishedAt":"2026-11-21T12:00:00Z"}
+  ]
+}

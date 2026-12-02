@@ -1,0 +1,1846 @@
+{
+  "onResponseReceivedActions": [
+    {
+      "appendContinuationItemsAction": {
+        "continuationItems": [
+          {
+            "richItemRenderer": {
+              "content": {
+                "lockupViewModel": {
+                  "contentId": "S-4hwfyK-XQ",
+                  "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+                  "contentImage": {
+                    "thumbnailViewModel": {
+                      "image": {
+                        "sources": [
+                          {
+                            "url": "https://i.ytimg.com/vi/S-4hwfyK-XQ/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLADuh0M-rD6cgdKKZECnKBcteKkFw",
+                            "width": 360,
+                            "height": 202
+                          },
+                          {
+                            "url": "https://i.ytimg.com/vi/S-4hwfyK-XQ/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAXFyh4D6G_XO3rO7kCQ71cFkRLhQ",
+                            "width": 720,
+                            "height": 404
+                          }
+                        ]
+                      },
+                      "overlays": [
+                        {
+                          "thumbnailBottomOverlayViewModel": {
+                            "badges": [
+                              {
+                                "thumbnailBadgeViewModel": {"text": "3:04:25", "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT", "rendererContext": {}}
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "metadata": {
+                    "lockupMetadataViewModel": {
+                      "title": {"content": "Mix lofi d'hiver [3 heures] ❄️ Musique relaxante pour se détendre/étudier"},
+                      "metadata": {
+                        "contentMetadataViewModel": {
+                          "metadataRows": [
+                            {
+                              "metadataParts": [
+                                {
+                                  "text": {"content": "1,5 M"},
+                                  "accessibilityLabel": "1,5 million de vues",
+                                  "leadingIcon": {"name": "PLAY_ARROW_OUTLINED", "height": 12, "width": 12}
+                                },
+                                {"text": {"content": "il y a 10 m."}, "accessibilityLabel": "il y a 10 mois"}
+                              ]
+                            }
+                          ],
+                          "delimiter": " "
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "richItemRenderer": {
+              "content": {
+                "lockupViewModel": {
+                  "contentId": "kcaGFkX7rGg",
+                  "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+                  "contentImage": {
+                    "thumbnailViewModel": {
+                      "image": {
+                        "sources": [
+                          {
+                            "url": "https://i.ytimg.com/vi/kcaGFkX7rGg/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLATNukd8xJNaIzSQ5zWxjyFTNaKPw",
+                            "width": 360,
+                            "height": 202
+                          },
+                          {
+                            "url": "https://i.ytimg.com/vi/kcaGFkX7rGg/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDl_l8VOZH7jEDr4NoeBP6eTS1E7Q",
+                            "width": 720,
+                            "height": 404
+                          }
+                        ]
+                      },
+                      "overlays": [
+                        {
+                          "thumbnailBottomOverlayViewModel": {
+                            "badges": [
+                              {
+                                "thumbnailBadgeViewModel": {"text": "0:47", "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT", "rendererContext": {}}
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "metadata": {
+                    "lockupMetadataViewModel": {
+                      "title": {"content": "Merci 2025 🧡"},
+                      "metadata": {
+                        "contentMetadataViewModel": {
+                          "metadataRows": [
+                            {
+                              "metadataParts": [
+                                {
+                                  "text": {"content": "66 k"},
+                                  "accessibilityLabel": "66 mille vues",
+                                  "leadingIcon": {"name": "PLAY_ARROW_OUTLINED", "height": 12, "width": 12}
+                                },
+                                {"text": {"content": "il y a 10 m."}, "accessibilityLabel": "il y a 10 mois"}
+                              ]
+                            }
+                          ],
+                          "delimiter": " "
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "richItemRenderer": {
+              "content": {
+                "lockupViewModel": {
+                  "contentId": "7ccH8u8fj8Y",
+                  "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+                  "contentImage": {
+                    "thumbnailViewModel": {
+                      "image": {
+                        "sources": [
+                          {
+                            "url": "https://i.ytimg.com/vi/7ccH8u8fj8Y/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAlsdmCjW4l2ket23O-sAlwgk3n2Q",
+                            "width": 360,
+                            "height": 202
+                          },
+                          {
+                            "url": "https://i.ytimg.com/vi/7ccH8u8fj8Y/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAQ9ZmIprg4aua-tEiFVGP3EYbH-w",
+                            "width": 720,
+                            "height": 404
+                          }
+                        ]
+                      },
+                      "overlays": [
+                        {
+                          "thumbnailBottomOverlayViewModel": {
+                            "badges": [
+                              {
+                                "thumbnailBadgeViewModel": {"text": "2:17:10", "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT", "rendererContext": {}}
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "metadata": {
+                    "lockupMetadataViewModel": {
+                      "title": {"content": "Le meilleur du lofi hip hop 2025 🏙️ - Des beats pour se détendre/étudier"},
+                      "metadata": {
+                        "contentMetadataViewModel": {
+                          "metadataRows": [
+                            {
+                              "metadataParts": [
+                                {
+                                  "text": {"content": "500 k"},
+                                  "accessibilityLabel": "500 mille vues",
+                                  "leadingIcon": {"name": "PLAY_ARROW_OUTLINED", "height": 12, "width": 12}
+                                },
+                                {"text": {"content": "il y a 10 m."}, "accessibilityLabel": "il y a 10 mois"}
+                              ]
+                            }
+                          ],
+                          "delimiter": " "
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "richItemRenderer": {
+              "content": {
+                "lockupViewModel": {
+                  "contentId": "7O9jGGm7PlE",
+                  "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+                  "contentImage": {
+                    "thumbnailViewModel": {
+                      "image": {
+                        "sources": [
+                          {
+                            "url": "https://i.ytimg.com/vi/7O9jGGm7PlE/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDS66fR9v0xlRD4uiDtTeVgYfQyaA",
+                            "width": 360,
+                            "height": 202
+                          },
+                          {
+                            "url": "https://i.ytimg.com/vi/7O9jGGm7PlE/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCMw_RwgNisr0B6rEEsBFy5kyJMcQ",
+                            "width": 720,
+                            "height": 404
+                          }
+                        ]
+                      },
+                      "overlays": [
+                        {
+                          "thumbnailBottomOverlayViewModel": {
+                            "badges": [
+                              {
+                                "thumbnailBadgeViewModel": {"text": "1:00:00", "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT", "rendererContext": {}}
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "metadata": {
+                    "lockupMetadataViewModel": {
+                      "title": {"content": "Lofi Girl - Noël 2025 🎄"},
+                      "metadata": {
+                        "contentMetadataViewModel": {
+                          "metadataRows": [
+                            {
+                              "metadataParts": [
+                                {
+                                  "text": {"content": "400 k"},
+                                  "accessibilityLabel": "400 mille vues",
+                                  "leadingIcon": {"name": "PLAY_ARROW_OUTLINED", "height": 12, "width": 12}
+                                },
+                                {"text": {"content": "il y a 11 m."}, "accessibilityLabel": "il y a 11 mois"}
+                              ]
+                            }
+                          ],
+                          "delimiter": " "
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "richItemRenderer": {
+              "content": {
+                "lockupViewModel": {
+                  "contentId": "Z_8f5IWuTFg",
+                  "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+                  "contentImage": {
+                    "thumbnailViewModel": {
+                      "image": {
+                        "sources": [
+                          {
+                            "url": "https://i.ytimg.com/vi/Z_8f5IWuTFg/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDH-cgRyhCg_4PiCtDtsDrSClckTw",
+                            "width": 360,
+                            "height": 202
+                          },
+                          {
+                            "url": "https://i.ytimg.com/vi/Z_8f5IWuTFg/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDHAmvfTJPrTgtFZjSLcJGNvejrSw",
+                            "width": 720,
+                            "height": 404
+                          }
+                        ]
+                      },
+                      "overlays": [
+                        {
+                          "thumbnailBottomOverlayViewModel": {
+                            "badges": [
+                              {
+                                "thumbnailBadgeViewModel": {"text": "1:12:30", "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT", "rendererContext": {}}
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "metadata": {
+                    "lockupMetadataViewModel": {
+                      "title": {"content": "5 A.M Study Session 📚 [lofi hip hop]"},
+                      "metadata": {
+                        "contentMetadataViewModel": {
+                          "metadataRows": [
+                            {
+                              "metadataParts": [
+                                {
+                                  "text": {"content": "1 M"},
+                                  "accessibilityLabel": "1 million de vues",
+                                  "leadingIcon": {"name": "PLAY_ARROW_OUTLINED", "height": 12, "width": 12}
+                                },
+                                {"text": {"content": "il y a 11 m."}, "accessibilityLabel": "il y a 11 mois"}
+                              ]
+                            }
+                          ],
+                          "delimiter": " "
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "richItemRenderer": {
+              "content": {
+                "lockupViewModel": {
+                  "contentId": "qwdzIECTqn8",
+                  "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+                  "contentImage": {
+                    "thumbnailViewModel": {
+                      "image": {
+                        "sources": [
+                          {
+                            "url": "https://i.ytimg.com/vi/qwdzIECTqn8/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCCYKwOAmub9IDywtjWO2Sy9vFzyw",
+                            "width": 360,
+                            "height": 202
+                          },
+                          {
+                            "url": "https://i.ytimg.com/vi/qwdzIECTqn8/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDTajdKywnstygM7WnGkcbvDxZgsQ",
+                            "width": 720,
+                            "height": 404
+                          }
+                        ]
+                      },
+                      "overlays": [
+                        {
+                          "thumbnailBottomOverlayViewModel": {
+                            "badges": [
+                              {
+                                "thumbnailBadgeViewModel": {"text": "8:01:45", "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT", "rendererContext": {}}
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "metadata": {
+                    "lockupMetadataViewModel": {
+                      "title": {"content": "Christmas Lofi 🎄 8 hours of cozy music for the holiday season"},
+                      "metadata": {
+                        "contentMetadataViewModel": {
+                          "metadataRows": [
+                            {
+                              "metadataParts": [
+                                {
+                                  "text": {"content": "951 k"},
+                                  "accessibilityLabel": "951 mille vues",
+                                  "leadingIcon": {"name": "PLAY_ARROW_OUTLINED", "height": 12, "width": 12}
+                                },
+                                {"text": {"content": "il y a 11 m."}, "accessibilityLabel": "il y a 11 mois"}
+                              ]
+                            }
+                          ],
+                          "delimiter": " "
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "richItemRenderer": {
+              "content": {
+                "lockupViewModel": {
+                  "contentId": "3YvRSHMhNmo",
+                  "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+                  "contentImage": {
+                    "thumbnailViewModel": {
+                      "image": {
+                        "sources": [
+                          {
+                            "url": "https://i.ytimg.com/vi/3YvRSHMhNmo/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAB1H4JgDHQXnvNaA6XIRF4wgAPCA",
+                            "width": 360,
+                            "height": 202
+                          },
+                          {
+                            "url": "https://i.ytimg.com/vi/3YvRSHMhNmo/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCgZkoIn6HW5OpDuPXtt8fGvAlFkA",
+                            "width": 720,
+                            "height": 404
+                          }
+                        ]
+                      },
+                      "overlays": [
+                        {
+                          "thumbnailBottomOverlayViewModel": {
+                            "badges": [
+                              {
+                                "thumbnailBadgeViewModel": {"text": "12:00:00", "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT", "rendererContext": {}}
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "metadata": {
+                    "lockupMetadataViewModel": {
+                      "title": {"content": "12 hours of crackling fireplace 🔥 cozy ambience to chill/sleep to"},
+                      "metadata": {
+                        "contentMetadataViewModel": {
+                          "metadataRows": [
+                            {
+                              "metadataParts": [
+                                {
+                                  "text": {"content": "119 k"},
+                                  "accessibilityLabel": "119 mille vues",
+                                  "leadingIcon": {"name": "PLAY_ARROW_OUTLINED", "height": 12, "width": 12}
+                                },
+                                {"text": {"content": "il y a 11 m."}, "accessibilityLabel": "il y a 11 mois"}
+                              ]
+                            }
+                          ],
+                          "delimiter": " "
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "richItemRenderer": {
+              "content": {
+                "lockupViewModel": {
+                  "contentId": "8gJ716dhStg",
+                  "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+                  "contentImage": {
+                    "thumbnailViewModel": {
+                      "image": {
+                        "sources": [
+                          {
+                            "url": "https://i.ytimg.com/vi/8gJ716dhStg/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAawZxLguskvCx5OcDV9nGQJj8V_A",
+                            "width": 360,
+                            "height": 202
+                          },
+                          {
+                            "url": "https://i.ytimg.com/vi/8gJ716dhStg/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBmHz6_XA6xJ0m_GucsqmPBeRbc3g",
+                            "width": 720,
+                            "height": 404
+                          }
+                        ]
+                      },
+                      "overlays": [
+                        {
+                          "thumbnailBottomOverlayViewModel": {
+                            "badges": [
+                              {
+                                "thumbnailBadgeViewModel": {"text": "3:00:30", "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT", "rendererContext": {}}
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "metadata": {
+                    "lockupMetadataViewModel": {
+                      "title": {"content": "A Book, a Blanket, and the Autumn Breeze 🍂 lofi hip hop [No AI]"},
+                      "metadata": {
+                        "contentMetadataViewModel": {
+                          "metadataRows": [
+                            {
+                              "metadataParts": [
+                                {
+                                  "text": {"content": "1,4 M"},
+                                  "accessibilityLabel": "1,4 million de vues",
+                                  "leadingIcon": {"name": "PLAY_ARROW_OUTLINED", "height": 12, "width": 12}
+                                },
+                                {"text": {"content": "il y a 1 a"}, "accessibilityLabel": "il y a 1 an"}
+                              ]
+                            }
+                          ],
+                          "delimiter": " "
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "richItemRenderer": {
+              "content": {
+                "lockupViewModel": {
+                  "contentId": "A8yjETPcZeA",
+                  "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+                  "contentImage": {
+                    "thumbnailViewModel": {
+                      "image": {
+                        "sources": [
+                          {
+                            "url": "https://i.ytimg.com/vi/A8yjETPcZeA/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAjxSli69cQLkHfxtwTA2-P_21l6A",
+                            "width": 360,
+                            "height": 202
+                          },
+                          {
+                            "url": "https://i.ytimg.com/vi/A8yjETPcZeA/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDiYPG8Ry4C_wedc9g5Rgdflf4o2Q",
+                            "width": 720,
+                            "height": 404
+                          }
+                        ]
+                      },
+                      "overlays": [
+                        {
+                          "thumbnailBottomOverlayViewModel": {
+                            "badges": [
+                              {
+                                "thumbnailBadgeViewModel": {"text": "12:00:01", "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT", "rendererContext": {}}
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "metadata": {
+                    "lockupMetadataViewModel": {
+                      "title": {"content": "12 hours of gentle rain 🌧️ cozy ambience to chill/sleep to"},
+                      "metadata": {
+                        "contentMetadataViewModel": {
+                          "metadataRows": [
+                            {
+                              "metadataParts": [
+                                {
+                                  "text": {"content": "171 k"},
+                                  "accessibilityLabel": "171 mille vues",
+                                  "leadingIcon": {"name": "PLAY_ARROW_OUTLINED", "height": 12, "width": 12}
+                                },
+                                {"text": {"content": "il y a 1 a"}, "accessibilityLabel": "il y a 1 an"}
+                              ]
+                            }
+                          ],
+                          "delimiter": " "
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "richItemRenderer": {
+              "content": {
+                "lockupViewModel": {
+                  "contentId": "FEKpdb4Kkp4",
+                  "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+                  "contentImage": {
+                    "thumbnailViewModel": {
+                      "image": {
+                        "sources": [
+                          {
+                            "url": "https://i.ytimg.com/vi/FEKpdb4Kkp4/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBq24s_Z9Vzxo2U8e1Nvp_brrJejg",
+                            "width": 360,
+                            "height": 202
+                          },
+                          {
+                            "url": "https://i.ytimg.com/vi/FEKpdb4Kkp4/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDmLjLxknFkE38YZ7jb9MCqIrCzFQ",
+                            "width": 720,
+                            "height": 404
+                          }
+                        ]
+                      },
+                      "overlays": [
+                        {
+                          "thumbnailBottomOverlayViewModel": {
+                            "badges": [
+                              {
+                                "thumbnailBadgeViewModel": {"text": "43:42", "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT", "rendererContext": {}}
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "metadata": {
+                    "lockupMetadataViewModel": {
+                      "title": {"content": "Lofi Girl - Halloween 2025 🧟‍♀️"},
+                      "metadata": {
+                        "contentMetadataViewModel": {
+                          "metadataRows": [
+                            {
+                              "metadataParts": [
+                                {
+                                  "text": {"content": "304 k"},
+                                  "accessibilityLabel": "304 mille vues",
+                                  "leadingIcon": {"name": "PLAY_ARROW_OUTLINED", "height": 12, "width": 12}
+                                },
+                                {"text": {"content": "il y a 1 a"}, "accessibilityLabel": "il y a 1 an"}
+                              ]
+                            }
+                          ],
+                          "delimiter": " "
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "richItemRenderer": {
+              "content": {
+                "lockupViewModel": {
+                  "contentId": "UJs6__K7gSY",
+                  "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+                  "contentImage": {
+                    "thumbnailViewModel": {
+                      "image": {
+                        "sources": [
+                          {
+                            "url": "https://i.ytimg.com/vi/UJs6__K7gSY/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDO3SD9U9hQHoZuzDwl9bweLA_C1w",
+                            "width": 360,
+                            "height": 202
+                          },
+                          {
+                            "url": "https://i.ytimg.com/vi/UJs6__K7gSY/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDA8IrebGVz9w6NwVV6tCAQqDpKkQ",
+                            "width": 720,
+                            "height": 404
+                          }
+                        ]
+                      },
+                      "overlays": [
+                        {
+                          "thumbnailBottomOverlayViewModel": {
+                            "badges": [
+                              {
+                                "thumbnailBadgeViewModel": {"text": "8:00:28", "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT", "rendererContext": {}}
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "metadata": {
+                    "lockupMetadataViewModel": {
+                      "title": {"content": "Bedtime Lofi 💤  8 hours of relaxing beats to sleep to"},
+                      "metadata": {
+                        "contentMetadataViewModel": {
+                          "metadataRows": [
+                            {
+                              "metadataParts": [
+                                {
+                                  "text": {"content": "8,4 M"},
+                                  "accessibilityLabel": "8,4 millions de vues",
+                                  "leadingIcon": {"name": "PLAY_ARROW_OUTLINED", "height": 12, "width": 12}
+                                },
+                                {"text": {"content": "il y a 1 a"}, "accessibilityLabel": "il y a 1 an"}
+                              ]
+                            }
+                          ],
+                          "delimiter": " "
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "richItemRenderer": {
+              "content": {
+                "lockupViewModel": {
+                  "contentId": "qEN5ZHDi1Kg",
+                  "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+                  "contentImage": {
+                    "thumbnailViewModel": {
+                      "image": {
+                        "sources": [
+                          {
+                            "url": "https://i.ytimg.com/vi/qEN5ZHDi1Kg/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCwH7pqz9WzI0hgo9UE4vsA2j9u2w",
+                            "width": 360,
+                            "height": 202
+                          },
+                          {
+                            "url": "https://i.ytimg.com/vi/qEN5ZHDi1Kg/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCop5LMfPcA33QpWC5GZWj2wjtDUQ",
+                            "width": 720,
+                            "height": 404
+                          }
+                        ]
+                      },
+                      "overlays": [
+                        {
+                          "thumbnailBottomOverlayViewModel": {
+                            "badges": [
+                              {
+                                "thumbnailBadgeViewModel": {"text": "59:55", "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT", "rendererContext": {}}
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "metadata": {
+                    "lockupMetadataViewModel": {
+                      "title": {"content": "back to school 📚 [lofi hip hop]"},
+                      "metadata": {
+                        "contentMetadataViewModel": {
+                          "metadataRows": [
+                            {
+                              "metadataParts": [
+                                {
+                                  "text": {"content": "547 k"},
+                                  "accessibilityLabel": "547 mille vues",
+                                  "leadingIcon": {"name": "PLAY_ARROW_OUTLINED", "height": 12, "width": 12}
+                                },
+                                {"text": {"content": "il y a 1 a"}, "accessibilityLabel": "il y a 1 an"}
+                              ]
+                            }
+                          ],
+                          "delimiter": " "
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "richItemRenderer": {
+              "content": {
+                "lockupViewModel": {
+                  "contentId": "8b3fqIBrNW0",
+                  "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+                  "contentImage": {
+                    "thumbnailViewModel": {
+                      "image": {
+                        "sources": [
+                          {
+                            "url": "https://i.ytimg.com/vi/8b3fqIBrNW0/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCho-I9Gr6pyFumB2Jlb4Y02fH3qg",
+                            "width": 360,
+                            "height": 202
+                          },
+                          {
+                            "url": "https://i.ytimg.com/vi/8b3fqIBrNW0/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAP0jHgYBeLZp-q9Csdq_Q7OeVV3w",
+                            "width": 720,
+                            "height": 404
+                          }
+                        ]
+                      },
+                      "overlays": [
+                        {
+                          "thumbnailBottomOverlayViewModel": {
+                            "badges": [
+                              {
+                                "thumbnailBadgeViewModel": {"text": "4:05:02", "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT", "rendererContext": {}}
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "metadata": {
+                    "lockupMetadataViewModel": {
+                      "title": {"content": "lofi hip hop mix 📚 beats to relax/study to (Part 2)"},
+                      "metadata": {
+                        "contentMetadataViewModel": {
+                          "metadataRows": [
+                            {
+                              "metadataParts": [
+                                {
+                                  "text": {"content": "2 M"},
+                                  "accessibilityLabel": "2 millions de vues",
+                                  "leadingIcon": {"name": "PLAY_ARROW_OUTLINED", "height": 12, "width": 12}
+                                },
+                                {"text": {"content": "il y a 1 a"}, "accessibilityLabel": "il y a 1 an"}
+                              ]
+                            }
+                          ],
+                          "delimiter": " "
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "richItemRenderer": {
+              "content": {
+                "lockupViewModel": {
+                  "contentId": "N58JYFkZE7I",
+                  "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+                  "contentImage": {
+                    "thumbnailViewModel": {
+                      "image": {
+                        "sources": [
+                          {
+                            "url": "https://i.ytimg.com/vi/N58JYFkZE7I/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCSM4vFxVtdvEiZhHDktX1CfOaBew",
+                            "width": 360,
+                            "height": 202
+                          },
+                          {
+                            "url": "https://i.ytimg.com/vi/N58JYFkZE7I/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAC2sSMbWMsxkyUtCxqQHR_0FYpZA",
+                            "width": 720,
+                            "height": 404
+                          }
+                        ]
+                      },
+                      "overlays": [
+                        {
+                          "thumbnailBottomOverlayViewModel": {
+                            "badges": [
+                              {
+                                "thumbnailBadgeViewModel": {"text": "0:38", "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT", "rendererContext": {}}
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "metadata": {
+                    "lockupMetadataViewModel": {
+                      "title": {"content": "Osez appuyer sur play 🧟‍♀️ Halloween 2025"},
+                      "metadata": {
+                        "contentMetadataViewModel": {
+                          "metadataRows": [
+                            {
+                              "metadataParts": [
+                                {
+                                  "text": {"content": "141 k"},
+                                  "accessibilityLabel": "141 mille vues",
+                                  "leadingIcon": {"name": "PLAY_ARROW_OUTLINED", "height": 12, "width": 12}
+                                },
+                                {"text": {"content": "il y a 1 a"}, "accessibilityLabel": "il y a 1 an"}
+                              ]
+                            }
+                          ],
+                          "delimiter": " "
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "richItemRenderer": {
+              "content": {
+                "lockupViewModel": {
+                  "contentId": "JCnJPJMmMuI",
+                  "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+                  "contentImage": {
+                    "thumbnailViewModel": {
+                      "image": {
+                        "sources": [
+                          {
+                            "url": "https://i.ytimg.com/vi/JCnJPJMmMuI/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLANdHkJuGEdXOJH9VBNozru8rSS6Q",
+                            "width": 360,
+                            "height": 202
+                          },
+                          {
+                            "url": "https://i.ytimg.com/vi/JCnJPJMmMuI/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCnz0H1xubEYf3So3QyeKV36hheRg",
+                            "width": 720,
+                            "height": 404
+                          }
+                        ]
+                      },
+                      "overlays": [
+                        {
+                          "thumbnailBottomOverlayViewModel": {
+                            "badges": [
+                              {
+                                "thumbnailBadgeViewModel": {"text": "0:43", "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT", "rendererContext": {}}
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "metadata": {
+                    "lockupMetadataViewModel": {
+                      "title": {"content": "Une histoire de père et fils 🎸 Bande-annonce guitare électrique"},
+                      "metadata": {
+                        "contentMetadataViewModel": {
+                          "metadataRows": [
+                            {
+                              "metadataParts": [
+                                {
+                                  "text": {"content": "124 k"},
+                                  "accessibilityLabel": "124 mille vues",
+                                  "leadingIcon": {"name": "PLAY_ARROW_OUTLINED", "height": 12, "width": 12}
+                                },
+                                {"text": {"content": "il y a 1 a"}, "accessibilityLabel": "il y a 1 an"}
+                              ]
+                            }
+                          ],
+                          "delimiter": " "
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "richItemRenderer": {
+              "content": {
+                "lockupViewModel": {
+                  "contentId": "M8J9zHyyUYc",
+                  "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+                  "contentImage": {
+                    "thumbnailViewModel": {
+                      "image": {
+                        "sources": [
+                          {
+                            "url": "https://i.ytimg.com/vi/M8J9zHyyUYc/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAjBILka2Qee1ydpv6vOnkaQVn8Jg",
+                            "width": 360,
+                            "height": 202
+                          },
+                          {
+                            "url": "https://i.ytimg.com/vi/M8J9zHyyUYc/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAJfciUrZbBVzN2jSWlREOnGHRHbA",
+                            "width": 720,
+                            "height": 404
+                          }
+                        ]
+                      },
+                      "overlays": [
+                        {
+                          "thumbnailBottomOverlayViewModel": {
+                            "badges": [
+                              {
+                                "thumbnailBadgeViewModel": {"text": "1:01:05", "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT", "rendererContext": {}}
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "metadata": {
+                    "lockupMetadataViewModel": {
+                      "title": {"content": "lofi beats to do absolutely nothing to"},
+                      "metadata": {
+                        "contentMetadataViewModel": {
+                          "metadataRows": [
+                            {
+                              "metadataParts": [
+                                {
+                                  "text": {"content": "1,5 M"},
+                                  "accessibilityLabel": "1,5 million de vues",
+                                  "leadingIcon": {"name": "PLAY_ARROW_OUTLINED", "height": 12, "width": 12}
+                                },
+                                {"text": {"content": "il y a 1 a"}, "accessibilityLabel": "il y a 1 an"}
+                              ]
+                            }
+                          ],
+                          "delimiter": " "
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "richItemRenderer": {
+              "content": {
+                "lockupViewModel": {
+                  "contentId": "ub1EHyaj_7o",
+                  "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+                  "contentImage": {
+                    "thumbnailViewModel": {
+                      "image": {
+                        "sources": [
+                          {
+                            "url": "https://i.ytimg.com/vi/ub1EHyaj_7o/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBTrDUqQ0YZP1voZHhAoyVX4QkZ8A",
+                            "width": 360,
+                            "height": 202
+                          },
+                          {
+                            "url": "https://i.ytimg.com/vi/ub1EHyaj_7o/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDM7eP6X8b4wyTVi0qv09zUW4ixlQ",
+                            "width": 720,
+                            "height": 404
+                          }
+                        ]
+                      },
+                      "overlays": [
+                        {
+                          "thumbnailBottomOverlayViewModel": {
+                            "badges": [
+                              {
+                                "thumbnailBadgeViewModel": {"text": "1:30", "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT", "rendererContext": {}}
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "metadata": {
+                    "lockupMetadataViewModel": {
+                      "title": {"content": "Une journée à Rio ☀️ court métrage d'animation"},
+                      "metadata": {
+                        "contentMetadataViewModel": {
+                          "metadataRows": [
+                            {
+                              "metadataParts": [
+                                {
+                                  "text": {"content": "193 k"},
+                                  "accessibilityLabel": "193 mille vues",
+                                  "leadingIcon": {"name": "PLAY_ARROW_OUTLINED", "height": 12, "width": 12}
+                                },
+                                {"text": {"content": "il y a 1 a"}, "accessibilityLabel": "il y a 1 an"}
+                              ]
+                            }
+                          ],
+                          "delimiter": " "
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "richItemRenderer": {
+              "content": {
+                "lockupViewModel": {
+                  "contentId": "deRDilpdOnE",
+                  "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+                  "contentImage": {
+                    "thumbnailViewModel": {
+                      "image": {
+                        "sources": [
+                          {
+                            "url": "https://i.ytimg.com/vi/deRDilpdOnE/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBkEWeoXcC_CNwgf1n-eBYEwEW3_w",
+                            "width": 360,
+                            "height": 202
+                          },
+                          {
+                            "url": "https://i.ytimg.com/vi/deRDilpdOnE/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBXZJNvmiyaOhN9urdVB5dkim661w",
+                            "width": 720,
+                            "height": 404
+                          }
+                        ]
+                      },
+                      "overlays": [
+                        {
+                          "thumbnailBottomOverlayViewModel": {
+                            "badges": [
+                              {
+                                "thumbnailBadgeViewModel": {"text": "1:04:46", "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT", "rendererContext": {}}
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "metadata": {
+                    "lockupMetadataViewModel": {
+                      "title": {"content": "Summer in Rio 🏖️ [bossa/summer lofi]"},
+                      "metadata": {
+                        "contentMetadataViewModel": {
+                          "metadataRows": [
+                            {
+                              "metadataParts": [
+                                {
+                                  "text": {"content": "441 k"},
+                                  "accessibilityLabel": "441 mille vues",
+                                  "leadingIcon": {"name": "PLAY_ARROW_OUTLINED", "height": 12, "width": 12}
+                                },
+                                {"text": {"content": "il y a 1 a"}, "accessibilityLabel": "il y a 1 an"}
+                              ]
+                            }
+                          ],
+                          "delimiter": " "
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "richItemRenderer": {
+              "content": {
+                "lockupViewModel": {
+                  "contentId": "2bNnBSXquTU",
+                  "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+                  "contentImage": {
+                    "thumbnailViewModel": {
+                      "image": {
+                        "sources": [
+                          {
+                            "url": "https://i.ytimg.com/vi/2bNnBSXquTU/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBA-y2ZgM18bcXzBsFsL80rmBtU_Q",
+                            "width": 360,
+                            "height": 202
+                          },
+                          {
+                            "url": "https://i.ytimg.com/vi/2bNnBSXquTU/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAVGEIzNO2WV_2cjCxyrxmGSWekxw",
+                            "width": 720,
+                            "height": 404
+                          }
+                        ]
+                      },
+                      "overlays": [
+                        {
+                          "thumbnailBottomOverlayViewModel": {
+                            "badges": [
+                              {
+                                "thumbnailBadgeViewModel": {"text": "18:32", "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT", "rendererContext": {}}
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "metadata": {
+                    "lockupMetadataViewModel": {
+                      "title": {"content": "Powfu x Lofi Girl - the life of a lofi boy"},
+                      "metadata": {
+                        "contentMetadataViewModel": {
+                          "metadataRows": [
+                            {
+                              "metadataParts": [
+                                {
+                                  "text": {"content": "211 k"},
+                                  "accessibilityLabel": "211 mille vues",
+                                  "leadingIcon": {"name": "PLAY_ARROW_OUTLINED", "height": 12, "width": 12}
+                                },
+                                {"text": {"content": "il y a 1 a"}, "accessibilityLabel": "il y a 1 an"}
+                              ]
+                            }
+                          ],
+                          "delimiter": " "
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "richItemRenderer": {
+              "content": {
+                "lockupViewModel": {
+                  "contentId": "svrhLWphSo4",
+                  "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+                  "contentImage": {
+                    "thumbnailViewModel": {
+                      "image": {
+                        "sources": [
+                          {
+                            "url": "https://i.ytimg.com/vi/svrhLWphSo4/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCn-_ltDBraXrWBBEEm2Cve48PJ8g",
+                            "width": 360,
+                            "height": 202
+                          },
+                          {
+                            "url": "https://i.ytimg.com/vi/svrhLWphSo4/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDOT0pBnfTl-Z7d2U8ULfPVvK_wMQ",
+                            "width": 720,
+                            "height": 404
+                          }
+                        ]
+                      },
+                      "overlays": [
+                        {
+                          "thumbnailBottomOverlayViewModel": {
+                            "badges": [
+                              {
+                                "thumbnailBadgeViewModel": {"text": "2:41", "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT", "rendererContext": {}}
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "metadata": {
+                    "lockupMetadataViewModel": {
+                      "title": {"content": "Powfu x Lofi Girl - until i lose my hearing."},
+                      "metadata": {
+                        "contentMetadataViewModel": {
+                          "metadataRows": [
+                            {
+                              "metadataParts": [
+                                {
+                                  "text": {"content": "190 k"},
+                                  "accessibilityLabel": "190 mille vues",
+                                  "leadingIcon": {"name": "PLAY_ARROW_OUTLINED", "height": 12, "width": 12}
+                                },
+                                {"text": {"content": "il y a 1 a"}, "accessibilityLabel": "il y a 1 an"}
+                              ]
+                            }
+                          ],
+                          "delimiter": " "
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "richItemRenderer": {
+              "content": {
+                "lockupViewModel": {
+                  "contentId": "fB733naARcI",
+                  "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+                  "contentImage": {
+                    "thumbnailViewModel": {
+                      "image": {
+                        "sources": [
+                          {
+                            "url": "https://i.ytimg.com/vi/fB733naARcI/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCXgHcemR6_ITpRKZJMIsqH2ZaYTA",
+                            "width": 360,
+                            "height": 202
+                          },
+                          {
+                            "url": "https://i.ytimg.com/vi/fB733naARcI/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAXoZykOOaJQV8ssgpajqL5hnRmcw",
+                            "width": 720,
+                            "height": 404
+                          }
+                        ]
+                      },
+                      "overlays": [
+                        {
+                          "thumbnailBottomOverlayViewModel": {
+                            "badges": [
+                              {
+                                "thumbnailBadgeViewModel": {"text": "1:56", "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT", "rendererContext": {}}
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "metadata": {
+                    "lockupMetadataViewModel": {
+                      "title": {"content": "Powfu x Lofi Girl - a playful kiss"},
+                      "metadata": {
+                        "contentMetadataViewModel": {
+                          "metadataRows": [
+                            {
+                              "metadataParts": [
+                                {
+                                  "text": {"content": "83 k"},
+                                  "accessibilityLabel": "83 mille vues",
+                                  "leadingIcon": {"name": "PLAY_ARROW_OUTLINED", "height": 12, "width": 12}
+                                },
+                                {"text": {"content": "il y a 1 a"}, "accessibilityLabel": "il y a 1 an"}
+                              ]
+                            }
+                          ],
+                          "delimiter": " "
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "richItemRenderer": {
+              "content": {
+                "lockupViewModel": {
+                  "contentId": "Eh5eUKfL3HA",
+                  "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+                  "contentImage": {
+                    "thumbnailViewModel": {
+                      "image": {
+                        "sources": [
+                          {
+                            "url": "https://i.ytimg.com/vi/Eh5eUKfL3HA/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCTxwOYhNjZN2FM_K_1S3Hcc99gVA",
+                            "width": 360,
+                            "height": 202
+                          },
+                          {
+                            "url": "https://i.ytimg.com/vi/Eh5eUKfL3HA/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCXCM_0V-jNWm2EmkixXo57JtmX1A",
+                            "width": 720,
+                            "height": 404
+                          }
+                        ]
+                      },
+                      "overlays": [
+                        {
+                          "thumbnailBottomOverlayViewModel": {
+                            "badges": [
+                              {
+                                "thumbnailBadgeViewModel": {"text": "2:26", "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT", "rendererContext": {}}
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "metadata": {
+                    "lockupMetadataViewModel": {
+                      "title": {"content": "Powfu x Lofi Girl - after"},
+                      "metadata": {
+                        "contentMetadataViewModel": {
+                          "metadataRows": [
+                            {
+                              "metadataParts": [
+                                {
+                                  "text": {"content": "64 k"},
+                                  "accessibilityLabel": "64 mille vues",
+                                  "leadingIcon": {"name": "PLAY_ARROW_OUTLINED", "height": 12, "width": 12}
+                                },
+                                {"text": {"content": "il y a 1 a"}, "accessibilityLabel": "il y a 1 an"}
+                              ]
+                            }
+                          ],
+                          "delimiter": " "
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "richItemRenderer": {
+              "content": {
+                "lockupViewModel": {
+                  "contentId": "HSnK6QqICDA",
+                  "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+                  "contentImage": {
+                    "thumbnailViewModel": {
+                      "image": {
+                        "sources": [
+                          {
+                            "url": "https://i.ytimg.com/vi/HSnK6QqICDA/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDKC5emmfW-23nOruWxt6AtUj1_Qw",
+                            "width": 360,
+                            "height": 202
+                          },
+                          {
+                            "url": "https://i.ytimg.com/vi/HSnK6QqICDA/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLA-r18TcvPDpxUWekkVh6N5YCZLzg",
+                            "width": 720,
+                            "height": 404
+                          }
+                        ]
+                      },
+                      "overlays": [
+                        {
+                          "thumbnailBottomOverlayViewModel": {
+                            "badges": [
+                              {
+                                "thumbnailBadgeViewModel": {"text": "1:48", "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT", "rendererContext": {}}
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "metadata": {
+                    "lockupMetadataViewModel": {
+                      "title": {"content": "Powfu x Lofi Girl - fake my death"},
+                      "metadata": {
+                        "contentMetadataViewModel": {
+                          "metadataRows": [
+                            {
+                              "metadataParts": [
+                                {
+                                  "text": {"content": "68 k"},
+                                  "accessibilityLabel": "68 mille vues",
+                                  "leadingIcon": {"name": "PLAY_ARROW_OUTLINED", "height": 12, "width": 12}
+                                },
+                                {"text": {"content": "il y a 1 a"}, "accessibilityLabel": "il y a 1 an"}
+                              ]
+                            }
+                          ],
+                          "delimiter": " "
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "richItemRenderer": {
+              "content": {
+                "lockupViewModel": {
+                  "contentId": "drklfHf4XLg",
+                  "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+                  "contentImage": {
+                    "thumbnailViewModel": {
+                      "image": {
+                        "sources": [
+                          {
+                            "url": "https://i.ytimg.com/vi/drklfHf4XLg/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCSOWxbDeT_YvxsYHjtx6yzeGLcgg",
+                            "width": 360,
+                            "height": 202
+                          },
+                          {
+                            "url": "https://i.ytimg.com/vi/drklfHf4XLg/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDyOwY5galEYz3zG3K5rJrXRKPG6w",
+                            "width": 720,
+                            "height": 404
+                          }
+                        ]
+                      },
+                      "overlays": [
+                        {
+                          "thumbnailBottomOverlayViewModel": {
+                            "badges": [
+                              {
+                                "thumbnailBadgeViewModel": {"text": "2:32", "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT", "rendererContext": {}}
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "metadata": {
+                    "lockupMetadataViewModel": {
+                      "title": {"content": "Powfu x Lofi Girl - a garden in the shade"},
+                      "metadata": {
+                        "contentMetadataViewModel": {
+                          "metadataRows": [
+                            {
+                              "metadataParts": [
+                                {
+                                  "text": {"content": "59 k"},
+                                  "accessibilityLabel": "59 mille vues",
+                                  "leadingIcon": {"name": "PLAY_ARROW_OUTLINED", "height": 12, "width": 12}
+                                },
+                                {"text": {"content": "il y a 1 a"}, "accessibilityLabel": "il y a 1 an"}
+                              ]
+                            }
+                          ],
+                          "delimiter": " "
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "richItemRenderer": {
+              "content": {
+                "lockupViewModel": {
+                  "contentId": "ux2P_nU8aD0",
+                  "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+                  "contentImage": {
+                    "thumbnailViewModel": {
+                      "image": {
+                        "sources": [
+                          {
+                            "url": "https://i.ytimg.com/vi/ux2P_nU8aD0/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLC-S2TkF-W_Uh_7xnX6l-Xgr_Yrcw",
+                            "width": 360,
+                            "height": 202
+                          },
+                          {
+                            "url": "https://i.ytimg.com/vi/ux2P_nU8aD0/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCRZQLSBuq-ubVW_cS2I7YA_UG9JQ",
+                            "width": 720,
+                            "height": 404
+                          }
+                        ]
+                      },
+                      "overlays": [
+                        {
+                          "thumbnailBottomOverlayViewModel": {
+                            "badges": [
+                              {
+                                "thumbnailBadgeViewModel": {"text": "2:38", "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT", "rendererContext": {}}
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "metadata": {
+                    "lockupMetadataViewModel": {
+                      "title": {"content": "Powfu x Lofi Girl - bridge to my heart"},
+                      "metadata": {
+                        "contentMetadataViewModel": {
+                          "metadataRows": [
+                            {
+                              "metadataParts": [
+                                {
+                                  "text": {"content": "275 k"},
+                                  "accessibilityLabel": "275 mille vues",
+                                  "leadingIcon": {"name": "PLAY_ARROW_OUTLINED", "height": 12, "width": 12}
+                                },
+                                {"text": {"content": "il y a 1 a"}, "accessibilityLabel": "il y a 1 an"}
+                              ]
+                            }
+                          ],
+                          "delimiter": " "
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "richItemRenderer": {
+              "content": {
+                "lockupViewModel": {
+                  "contentId": "hjeC2lbckoE",
+                  "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+                  "contentImage": {
+                    "thumbnailViewModel": {
+                      "image": {
+                        "sources": [
+                          {
+                            "url": "https://i.ytimg.com/vi/hjeC2lbckoE/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBPuy7E6DGB06JlcFacRcDJ5rBCuQ",
+                            "width": 360,
+                            "height": 202
+                          },
+                          {
+                            "url": "https://i.ytimg.com/vi/hjeC2lbckoE/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBPJJlt0DKk6lAZ6V2eu86yKjHCtQ",
+                            "width": 720,
+                            "height": 404
+                          }
+                        ]
+                      },
+                      "overlays": [
+                        {
+                          "thumbnailBottomOverlayViewModel": {
+                            "badges": [
+                              {
+                                "thumbnailBadgeViewModel": {"text": "3:08", "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT", "rendererContext": {}}
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "metadata": {
+                    "lockupMetadataViewModel": {
+                      "title": {"content": "Powfu x Lofi Girl - the songbird and the bookworm"},
+                      "metadata": {
+                        "contentMetadataViewModel": {
+                          "metadataRows": [
+                            {
+                              "metadataParts": [
+                                {
+                                  "text": {"content": "79 k"},
+                                  "accessibilityLabel": "79 mille vues",
+                                  "leadingIcon": {"name": "PLAY_ARROW_OUTLINED", "height": 12, "width": 12}
+                                },
+                                {"text": {"content": "il y a 1 a"}, "accessibilityLabel": "il y a 1 an"}
+                              ]
+                            }
+                          ],
+                          "delimiter": " "
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "richItemRenderer": {
+              "content": {
+                "lockupViewModel": {
+                  "contentId": "aRHDji6E4fc",
+                  "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+                  "contentImage": {
+                    "thumbnailViewModel": {
+                      "image": {
+                        "sources": [
+                          {
+                            "url": "https://i.ytimg.com/vi/aRHDji6E4fc/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLD-cQ58jv8pCNqtYSlHrta-mCDavw",
+                            "width": 360,
+                            "height": 202
+                          },
+                          {
+                            "url": "https://i.ytimg.com/vi/aRHDji6E4fc/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCom6zXLUcyvmpd16BdUB6CnLC55w",
+                            "width": 720,
+                            "height": 404
+                          }
+                        ]
+                      },
+                      "overlays": [
+                        {
+                          "thumbnailBottomOverlayViewModel": {
+                            "badges": [
+                              {
+                                "thumbnailBadgeViewModel": {"text": "0:54", "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT", "rendererContext": {}}
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "metadata": {
+                    "lockupMetadataViewModel": {
+                      "title": {"content": "Un nouveau voyage à travers le temps commence 🏰 Bande-annonce radio médiévale"},
+                      "metadata": {
+                        "contentMetadataViewModel": {
+                          "metadataRows": [
+                            {
+                              "metadataParts": [
+                                {
+                                  "text": {"content": "193 k"},
+                                  "accessibilityLabel": "193 mille vues",
+                                  "leadingIcon": {"name": "PLAY_ARROW_OUTLINED", "height": 12, "width": 12}
+                                },
+                                {"text": {"content": "il y a 1 a"}, "accessibilityLabel": "il y a 1 an"}
+                              ]
+                            }
+                          ],
+                          "delimiter": " "
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "richItemRenderer": {
+              "content": {
+                "lockupViewModel": {
+                  "contentId": "cAbXIYrHuS8",
+                  "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+                  "contentImage": {
+                    "thumbnailViewModel": {
+                      "image": {
+                        "sources": [
+                          {
+                            "url": "https://i.ytimg.com/vi/cAbXIYrHuS8/hq720.jpg?sqp=-oaymwE2COgCEMoBSFXyq4qpAygIARUAAIhCGAFwAcABBvABAfgB_gmAAtAFigIMCAAQARh_ID4oLzAP&rs=AOn4CLApN3yQYUmO9Wpmw7H1EtwdbOCGeg",
+                            "width": 360,
+                            "height": 202
+                          },
+                          {
+                            "url": "https://i.ytimg.com/vi/cAbXIYrHuS8/hq720.jpg?sqp=-oaymwE2CNAFEJQDSFXyq4qpAygIARUAAIhCGAFwAcABBvABAfgB_gmAAtAFigIMCAAQARh_ID4oLzAP&rs=AOn4CLAQlZDkkzcdL3WA7nY7XFBWDAZlqQ",
+                            "width": 720,
+                            "height": 404
+                          }
+                        ]
+                      },
+                      "overlays": [
+                        {
+                          "thumbnailBottomOverlayViewModel": {
+                            "badges": [
+                              {
+                                "thumbnailBadgeViewModel": {"text": "0:18", "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT", "rendererContext": {}}
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "metadata": {
+                    "lockupMetadataViewModel": {
+                      "title": {"content": "🐮"},
+                      "metadata": {
+                        "contentMetadataViewModel": {
+                          "metadataRows": [
+                            {
+                              "metadataParts": [
+                                {
+                                  "text": {"content": "434 k"},
+                                  "accessibilityLabel": "434 mille vues",
+                                  "leadingIcon": {"name": "PLAY_ARROW_OUTLINED", "height": 12, "width": 12}
+                                },
+                                {"text": {"content": "il y a 1 a"}, "accessibilityLabel": "il y a 1 an"}
+                              ]
+                            }
+                          ],
+                          "delimiter": " "
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "richItemRenderer": {
+              "content": {
+                "lockupViewModel": {
+                  "contentId": "nnLO1jTKsm4",
+                  "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+                  "contentImage": {
+                    "thumbnailViewModel": {
+                      "image": {
+                        "sources": [
+                          {
+                            "url": "https://i.ytimg.com/vi/nnLO1jTKsm4/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAXYkbtVKSaICCAze-I5gqLLqRuHg",
+                            "width": 360,
+                            "height": 202
+                          },
+                          {
+                            "url": "https://i.ytimg.com/vi/nnLO1jTKsm4/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLB4c7zjUW39nGI8Efdezrslg3bk6g",
+                            "width": 720,
+                            "height": 404
+                          }
+                        ]
+                      },
+                      "overlays": [
+                        {
+                          "thumbnailBottomOverlayViewModel": {
+                            "badges": [
+                              {
+                                "thumbnailBadgeViewModel": {"text": "1:41", "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT", "rendererContext": {}}
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "metadata": {
+                    "lockupMetadataViewModel": {
+                      "title": {"content": "🎉"},
+                      "metadata": {
+                        "contentMetadataViewModel": {
+                          "metadataRows": [
+                            {
+                              "metadataParts": [
+                                {
+                                  "text": {"content": "230 k"},
+                                  "accessibilityLabel": "230 mille vues",
+                                  "leadingIcon": {"name": "PLAY_ARROW_OUTLINED", "height": 12, "width": 12}
+                                },
+                                {"text": {"content": "il y a 1 a"}, "accessibilityLabel": "il y a 1 an"}
+                              ]
+                            }
+                          ],
+                          "delimiter": " "
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "richItemRenderer": {
+              "content": {
+                "lockupViewModel": {
+                  "contentId": "rwLv6YPiGsE",
+                  "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+                  "contentImage": {
+                    "thumbnailViewModel": {
+                      "image": {
+                        "sources": [
+                          {
+                            "url": "https://i.ytimg.com/vi/rwLv6YPiGsE/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCaefTz-LWToNL7Sxr-MiT8SfU2kg",
+                            "width": 360,
+                            "height": 202
+                          },
+                          {
+                            "url": "https://i.ytimg.com/vi/rwLv6YPiGsE/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDtNxr0BSp5wUhp90na6k64qoUvQg",
+                            "width": 720,
+                            "height": 404
+                          }
+                        ]
+                      },
+                      "overlays": [
+                        {
+                          "thumbnailBottomOverlayViewModel": {
+                            "badges": [
+                              {
+                                "thumbnailBadgeViewModel": {"text": "47:38", "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT", "rendererContext": {}}
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "metadata": {
+                    "lockupMetadataViewModel": {
+                      "title": {"content": "Lofi Girl x Assassin's Creed Shadows - Stealthy beats to relax to 🌸"},
+                      "metadata": {
+                        "contentMetadataViewModel": {
+                          "metadataRows": [
+                            {
+                              "metadataParts": [
+                                {
+                                  "text": {"content": "614 k"},
+                                  "accessibilityLabel": "614 mille vues",
+                                  "leadingIcon": {"name": "PLAY_ARROW_OUTLINED", "height": 12, "width": 12}
+                                },
+                                {"text": {"content": "il y a 1 a"}, "accessibilityLabel": "il y a 1 an"}
+                              ]
+                            }
+                          ],
+                          "delimiter": " "
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "continuationItemRenderer": {
+              "trigger": "CONTINUATION_TRIGGER_ON_ITEM_SHOWN",
+              "continuationEndpoint": {"continuationCommand": {"token": "captured-browse-page-3", "request": "CONTINUATION_REQUEST_TYPE_BROWSE"}}
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

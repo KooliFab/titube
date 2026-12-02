@@ -1,0 +1,39 @@
+{
+  "contents": {
+    "twoColumnWatchNextResults": {
+      "results": {
+        "results": {
+          "contents": [
+            {
+              "videoPrimaryInfoRenderer": {
+                "title": { "runs": [{ "text": "Ancien " }, { "text": "format" }] },
+                "thumbnail": {
+                  "thumbnails": [
+                    { "url": "//i.ytimg.com/legacy-small.jpg", "width": 120 },
+                    { "url": "//i.ytimg.com/legacy-large.jpg", "width": 480 },
+                    { "url": "javascript:invalid", "width": 1024 }
+                  ]
+                }
+              }
+            },
+            {
+              "videoSecondaryInfoRenderer": {
+                "description": { "runs": [{ "text": "Description " }, { "text": "historique" }] }
+              }
+            }
+          ]
+        }
+      },
+      "secondaryResults": {
+        "secondaryResults": {
+          "results": [
+            { "compactVideoRenderer": { "videoId": "oldRelated1", "title": { "simpleText": "Sans autres champs" } } },
+            { "compactVideoRenderer": { "videoId": "oldRelated1" } },
+            { "compactVideoRenderer": { "title": { "simpleText": "Identifiant absent" } } },
+            { "compactVideoRenderer": { "videoId": "oldRelated2", "lengthText": { "simpleText": "3:21" } } }
+          ]
+        }
+      }
+    }
+  }
+}

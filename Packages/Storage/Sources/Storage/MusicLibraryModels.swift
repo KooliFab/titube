@@ -1,0 +1,37 @@
+import Core
+import Foundation
+import SwiftData
+
+@Model
+final class MusicTrackRecord {
+    @Attribute(.unique) var videoID: String
+    var metadata: Data
+    var likedAt: Date?
+    var playedAt: Date?
+    var playCount: Int
+
+    init(videoID: String, metadata: Data, likedAt: Date? = nil, playedAt: Date? = nil, playCount: Int = 0) {
+        self.videoID = videoID
+        self.metadata = metadata
+        self.likedAt = likedAt
+        self.playedAt = playedAt
+        self.playCount = playCount
+    }
+}
+
+@Model
+final class MusicPlaylistRecord {
+    @Attribute(.unique) var playlistID: String
+    var title: String
+    var tracksData: Data
+    var createdAt: Date
+    var updatedAt: Date
+
+    init(playlistID: String = UUID().uuidString, title: String, tracksData: Data, createdAt: Date = .now, updatedAt: Date = .now) {
+        self.playlistID = playlistID
+        self.title = title
+        self.tracksData = tracksData
+        self.createdAt = createdAt
+        self.updatedAt = updatedAt
+    }
+}

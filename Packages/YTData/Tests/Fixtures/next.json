@@ -1,0 +1,735 @@
+{
+  "contents": {
+    "twoColumnWatchNextResults": {
+      "results": {
+        "results": {
+          "contents": [
+            {
+              "videoPrimaryInfoRenderer": {
+                "title": {"runs": [{"text": "a rainy night 🌧️ lofi rain for deep focus"}]},
+                "viewCount": {
+                  "videoViewCountRenderer": {"viewCount": {"simpleText": "324 235 vues"}, "shortViewCount": {"simpleText": "324 k vues"}, "originalViewCount": "324235"}
+                },
+                "dateText": {"simpleText": "Sortie le 18 nov. 2026"},
+                "relativeDateText": {"simpleText": "il y a 4 j"}
+              }
+            },
+            {
+              "videoSecondaryInfoRenderer": {
+                "owner": {
+                  "videoOwnerRenderer": {
+                    "title": {
+                      "runs": [
+                        {
+                          "text": "Lofi Girl",
+                          "navigationEndpoint": {
+                            "browseEndpoint": {"browseId": "UCSJ4gkVC6NrvII8umztf0Ow", "canonicalBaseUrl": "/channel/UCSJ4gkVC6NrvII8umztf0Ow"},
+                            "commandMetadata": {"webCommandMetadata": {"url": "/channel/UCSJ4gkVC6NrvII8umztf0Ow"}}
+                          }
+                        }
+                      ]
+                    },
+                    "navigationEndpoint": {
+                      "browseEndpoint": {"browseId": "UCSJ4gkVC6NrvII8umztf0Ow", "canonicalBaseUrl": "/@LofiGirl"},
+                      "commandMetadata": {"webCommandMetadata": {"url": "/@LofiGirl"}}
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "secondaryResults": {
+        "secondaryResults": {
+          "results": [
+            {
+              "itemSectionRenderer": {
+                "contents": [
+                  {
+                    "lockupViewModel": {
+                      "contentId": "noRrKdr59eg",
+                      "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+                      "contentImage": {
+                        "thumbnailViewModel": {
+                          "image": {
+                            "sources": [
+                              {
+                                "url": "https://i.ytimg.com/vi/noRrKdr59eg/hqdefault_custom_2.jpg?sqp=CIzOjdgG-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CLB_JBLNGSv6y5RyASHT03H1OzGqmw",
+                                "width": 168,
+                                "height": 94
+                              },
+                              {
+                                "url": "https://i.ytimg.com/vi/noRrKdr59eg/hqdefault_custom_2.jpg?sqp=CIzOjdgG-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBK1FcAyYGKfAe80D4xEDzgG7uDMA",
+                                "width": 336,
+                                "height": 188
+                              }
+                            ]
+                          },
+                          "overlays": [
+                            {
+                              "thumbnailBottomOverlayViewModel": {
+                                "badges": [
+                                  {
+                                    "thumbnailBadgeViewModel": {"text": "4:00:44", "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT", "rendererContext": {}}
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "metadata": {
+                        "lockupMetadataViewModel": {
+                          "title": {"content": "4 HORAS de Música Lo-fi ☕ | Para Estudar, Trabalhar, Ler e Relaxar"},
+                          "image": {
+                            "decoratedAvatarViewModel": {
+                              "a11yLabel": "Accéder à la chaîne Quarto3AM",
+                              "rendererContext": {
+                                "commandContext": {
+                                  "onTap": {
+                                    "innertubeCommand": {
+                                      "browseEndpoint": {"browseId": "UCDrBDUFPiEYHSmQ5lOa7U8A", "canonicalBaseUrl": "/@quarto3amlofi"},
+                                      "commandMetadata": {"webCommandMetadata": {"url": "/@quarto3amlofi"}}
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "metadata": {
+                            "contentMetadataViewModel": {
+                              "metadataRows": [
+                                {"metadataParts": [{"text": {"content": "Quarto3AM"}}]},
+                                {
+                                  "metadataParts": [
+                                    {
+                                      "text": {"content": "90"},
+                                      "accessibilityLabel": "90 vues",
+                                      "leadingIcon": {"name": "PLAY_ARROW_OUTLINED", "height": 12, "width": 12, "marginEndToken": {"spacing": 2}}
+                                    },
+                                    {"text": {"content": "il y a 13 j"}, "accessibilityLabel": "il y a 13 jours"}
+                                  ]
+                                }
+                              ],
+                              "delimiter": " "
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "lockupViewModel": {
+                      "contentId": "3OFe1NI-Eiw",
+                      "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+                      "contentImage": {
+                        "thumbnailViewModel": {
+                          "image": {
+                            "sources": [
+                              {
+                                "url": "https://i.ytimg.com/vi/3OFe1NI-Eiw/hqdefault.jpg?v=6a491387&sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CLA57jcb_2xWV26T-D2zov_oPkwHWw",
+                                "width": 168,
+                                "height": 94
+                              },
+                              {
+                                "url": "https://i.ytimg.com/vi/3OFe1NI-Eiw/hqdefault.jpg?v=6a491387&sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLD9pWraVczxLJm-W_A-TTQh7mhaIg",
+                                "width": 336,
+                                "height": 188
+                              }
+                            ]
+                          },
+                          "overlays": [
+                            {
+                              "thumbnailBottomOverlayViewModel": {
+                                "badges": [{"thumbnailBadgeViewModel": {"text": "EN DIRECT", "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_LIVE"}}]
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "metadata": {
+                        "lockupMetadataViewModel": {
+                          "title": {"content": "Pokémon Lofi Night-and-Day Cafe | 24/7 Radio | Human Made Music [No AI]"},
+                          "image": {
+                            "decoratedAvatarViewModel": {
+                              "a11yLabel": "Accéder à la chaîne chill alchemist",
+                              "rendererContext": {
+                                "commandContext": {
+                                  "onTap": {
+                                    "innertubeCommand": {
+                                      "browseEndpoint": {"browseId": "UCfczN6Ioyt7bM-tALFDOWJg", "canonicalBaseUrl": "/@chillalchemist"},
+                                      "commandMetadata": {"webCommandMetadata": {"url": "/@chillalchemist"}}
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "metadata": {
+                            "contentMetadataViewModel": {
+                              "metadataRows": [
+                                {"metadataParts": [{"text": {"content": "chill alchemist"}}]},
+                                {"metadataParts": [{"text": {"content": "169 spectateurs"}, "accessibilityLabel": "169 spectateurs"}]}
+                              ],
+                              "delimiter": " "
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "lockupViewModel": {
+                      "contentId": "rFZHOHl-L8A",
+                      "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+                      "contentImage": {
+                        "thumbnailViewModel": {
+                          "image": {
+                            "sources": [
+                              {
+                                "url": "https://i.ytimg.com/vi/rFZHOHl-L8A/hqdefault.jpg?v=6ad62bed&sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CLBJLQN-UGghJhfez1ugqWgQYDnZPw",
+                                "width": 168,
+                                "height": 94
+                              },
+                              {
+                                "url": "https://i.ytimg.com/vi/rFZHOHl-L8A/hqdefault.jpg?v=6ad62bed&sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCAFjRAXe8XFF0KE7YKi9WxVujqiQ",
+                                "width": 336,
+                                "height": 188
+                              }
+                            ]
+                          },
+                          "overlays": [
+                            {
+                              "thumbnailBottomOverlayViewModel": {
+                                "badges": [{"thumbnailBadgeViewModel": {"text": "EN DIRECT", "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_LIVE"}}]
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "metadata": {
+                        "lockupMetadataViewModel": {
+                          "title": {"content": "lofi hip hop radio 📚 beats to relax/study to"},
+                          "image": {
+                            "decoratedAvatarViewModel": {
+                              "a11yLabel": "Accéder à la chaîne Lofi Girl",
+                              "rendererContext": {
+                                "commandContext": {
+                                  "onTap": {
+                                    "innertubeCommand": {
+                                      "browseEndpoint": {"browseId": "UCSJ4gkVC6NrvII8umztf0Ow"},
+                                      "commandMetadata": {"webCommandMetadata": {"url": "/channel/UCSJ4gkVC6NrvII8umztf0Ow"}}
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "metadata": {
+                            "contentMetadataViewModel": {
+                              "metadataRows": [
+                                {"metadataParts": [{"text": {"content": "Lofi Girl"}}]},
+                                {"metadataParts": [{"text": {"content": "10 k spectateurs"}, "accessibilityLabel": "10 mille spectateurs"}]}
+                              ],
+                              "delimiter": " "
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "lockupViewModel": {
+                      "contentId": "S-4hwfyK-XQ",
+                      "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+                      "contentImage": {
+                        "thumbnailViewModel": {
+                          "image": {
+                            "sources": [
+                              {
+                                "url": "https://i.ytimg.com/vi/S-4hwfyK-XQ/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CLBVBWQKfuVkxdUlQvKtyPFd7onXwg",
+                                "width": 168,
+                                "height": 94
+                              },
+                              {
+                                "url": "https://i.ytimg.com/vi/S-4hwfyK-XQ/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDlM0Hic6_TEx9gdapWhDcdwIr7-Q",
+                                "width": 336,
+                                "height": 188
+                              }
+                            ]
+                          },
+                          "overlays": [
+                            {
+                              "thumbnailBottomOverlayViewModel": {
+                                "badges": [
+                                  {
+                                    "thumbnailBadgeViewModel": {"text": "3:04:25", "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT", "rendererContext": {}}
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "metadata": {
+                        "lockupMetadataViewModel": {
+                          "title": {"content": "Mix lofi d'hiver [3 heures] ❄️ Musique relaxante pour se détendre/étudier"},
+                          "image": {
+                            "decoratedAvatarViewModel": {
+                              "a11yLabel": "Accéder à la chaîne Lofi Girl",
+                              "rendererContext": {
+                                "commandContext": {
+                                  "onTap": {
+                                    "innertubeCommand": {
+                                      "browseEndpoint": {"browseId": "UCSJ4gkVC6NrvII8umztf0Ow"},
+                                      "commandMetadata": {"webCommandMetadata": {"url": "/channel/UCSJ4gkVC6NrvII8umztf0Ow"}}
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "metadata": {
+                            "contentMetadataViewModel": {
+                              "metadataRows": [
+                                {"metadataParts": [{"text": {"content": "Lofi Girl"}}]},
+                                {
+                                  "metadataParts": [
+                                    {
+                                      "text": {"content": "1,5 M"},
+                                      "accessibilityLabel": "1,5 million de vues",
+                                      "leadingIcon": {"name": "PLAY_ARROW_OUTLINED", "height": 12, "width": 12, "marginEndToken": {"spacing": 2}}
+                                    },
+                                    {"text": {"content": "il y a 10 m."}, "accessibilityLabel": "il y a 10 mois"}
+                                  ]
+                                }
+                              ],
+                              "delimiter": " "
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "lockupViewModel": {
+                      "contentId": "Y_BCuvEcISY",
+                      "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+                      "contentImage": {
+                        "thumbnailViewModel": {
+                          "image": {
+                            "sources": [
+                              {
+                                "url": "https://i.ytimg.com/vi/Y_BCuvEcISY/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CLDikDgBt0IGUYEgFeAUt52C5pqFpw",
+                                "width": 168,
+                                "height": 94
+                              },
+                              {
+                                "url": "https://i.ytimg.com/vi/Y_BCuvEcISY/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAaN2Ufyk6xl1dsCGftH-KkVPWcCQ",
+                                "width": 336,
+                                "height": 188
+                              }
+                            ]
+                          },
+                          "overlays": [
+                            {
+                              "thumbnailBottomOverlayViewModel": {
+                                "badges": [
+                                  {
+                                    "thumbnailBadgeViewModel": {"text": "4:47:59", "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT", "rendererContext": {}}
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "metadata": {
+                        "lockupMetadataViewModel": {
+                          "title": {"content": "𝐏𝐥𝐚𝐲𝐥𝐢𝐬𝐭 | Un petit salon de thé à Kyoto, un jazz au parfum de thé noir ☕🎧"},
+                          "image": {
+                            "decoratedAvatarViewModel": {
+                              "a11yLabel": "Accéder à la chaîne 아오링고 잡화점 AORINGGO",
+                              "rendererContext": {
+                                "commandContext": {
+                                  "onTap": {
+                                    "innertubeCommand": {
+                                      "browseEndpoint": {
+                                        "browseId": "UC0RdGUE35l40N0kfbmBgGMA",
+                                        "canonicalBaseUrl": "/@%EC%95%84%EC%98%A4%EB%A7%81%EA%B3%A0%EC%9E%A1%ED%99%94%EC%A0%90"
+                                      },
+                                      "commandMetadata": {"webCommandMetadata": {"url": "/@%EC%95%84%EC%98%A4%EB%A7%81%EA%B3%A0%EC%9E%A1%ED%99%94%EC%A0%90"}}
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "metadata": {
+                            "contentMetadataViewModel": {
+                              "metadataRows": [
+                                {"metadataParts": [{"text": {"content": "아오링고 잡화점 AORINGGO"}}]},
+                                {
+                                  "metadataParts": [
+                                    {
+                                      "text": {"content": "902 k"},
+                                      "accessibilityLabel": "902 mille vues",
+                                      "leadingIcon": {"name": "PLAY_ARROW_OUTLINED", "height": 12, "width": 12, "marginEndToken": {"spacing": 2}}
+                                    },
+                                    {"text": {"content": "il y a 1 m."}, "accessibilityLabel": "il y a 1 mois"}
+                                  ]
+                                }
+                              ],
+                              "delimiter": " "
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "lockupViewModel": {
+                      "contentId": "6HuPGLKnn88",
+                      "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+                      "contentImage": {
+                        "thumbnailViewModel": {
+                          "image": {
+                            "sources": [
+                              {
+                                "url": "https://i.ytimg.com/vi/6HuPGLKnn88/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CLCo6y6me_LuKptBjRcxK5knnVEb0A",
+                                "width": 168,
+                                "height": 94
+                              },
+                              {
+                                "url": "https://i.ytimg.com/vi/6HuPGLKnn88/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDk3tQpmQRRgn2v-MSp-J09JT9s-g",
+                                "width": 336,
+                                "height": 188
+                              }
+                            ]
+                          },
+                          "overlays": [
+                            {
+                              "thumbnailBottomOverlayViewModel": {
+                                "badges": [
+                                  {
+                                    "thumbnailBadgeViewModel": {"text": "2:00:00", "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT", "rendererContext": {}}
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "metadata": {
+                        "lockupMetadataViewModel": {
+                          "title": {"content": "2 HOURS Rainy Lofi 🎧 Cozy Study Music for Deep Focus"},
+                          "image": {
+                            "decoratedAvatarViewModel": {
+                              "a11yLabel": "Accéder à la chaîne Rainy Lofi Desk",
+                              "rendererContext": {
+                                "commandContext": {
+                                  "onTap": {
+                                    "innertubeCommand": {
+                                      "browseEndpoint": {"browseId": "UCvdK6SMXFU90d1k4JsOvUDg", "canonicalBaseUrl": "/@RainyLofiDesk"},
+                                      "commandMetadata": {"webCommandMetadata": {"url": "/@RainyLofiDesk"}}
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "metadata": {
+                            "contentMetadataViewModel": {
+                              "metadataRows": [
+                                {"metadataParts": [{"text": {"content": "Rainy Lofi Desk"}}]},
+                                {
+                                  "metadataParts": [
+                                    {
+                                      "text": {"content": "129 k"},
+                                      "accessibilityLabel": "129 mille vues",
+                                      "leadingIcon": {"name": "PLAY_ARROW_OUTLINED", "height": 12, "width": 12, "marginEndToken": {"spacing": 2}}
+                                    },
+                                    {"text": {"content": "il y a 5 m."}, "accessibilityLabel": "il y a 5 mois"}
+                                  ]
+                                }
+                              ],
+                              "delimiter": " "
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "lockupViewModel": {
+                      "contentId": "bhMillPXwaQ",
+                      "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+                      "contentImage": {
+                        "thumbnailViewModel": {
+                          "image": {
+                            "sources": [
+                              {
+                                "url": "https://i.ytimg.com/vi/bhMillPXwaQ/hqdefault_custom_3.jpg?sqp=CIzOjdgG-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CLD8PZd8Eoq2l35bKl1CKTh_7FtuhQ",
+                                "width": 168,
+                                "height": 94
+                              },
+                              {
+                                "url": "https://i.ytimg.com/vi/bhMillPXwaQ/hqdefault_custom_3.jpg?sqp=CIzOjdgG-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLD5TeaN5JfxUbj0FCZyJll-eALCGw",
+                                "width": 336,
+                                "height": 188
+                              }
+                            ]
+                          },
+                          "overlays": [
+                            {
+                              "thumbnailBottomOverlayViewModel": {
+                                "badges": [
+                                  {
+                                    "thumbnailBadgeViewModel": {"text": "1:25:31", "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT", "rendererContext": {}}
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "metadata": {
+                        "lockupMetadataViewModel": {
+                          "title": {"content": "Ghibli Lighthouse Room — Cozy Lofi & Rain for Study"},
+                          "image": {
+                            "decoratedAvatarViewModel": {
+                              "a11yLabel": "Accéder à la chaîne Solara",
+                              "rendererContext": {
+                                "commandContext": {
+                                  "onTap": {
+                                    "innertubeCommand": {
+                                      "browseEndpoint": {"browseId": "UC1VuI2W6hbRVfZzoXqLVodw", "canonicalBaseUrl": "/@SolaraAIASMR"},
+                                      "commandMetadata": {"webCommandMetadata": {"url": "/@SolaraAIASMR"}}
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "metadata": {
+                            "contentMetadataViewModel": {
+                              "metadataRows": [
+                                {"metadataParts": [{"text": {"content": "Solara"}}]},
+                                {
+                                  "metadataParts": [
+                                    {
+                                      "text": {"content": "72"},
+                                      "accessibilityLabel": "72 vues",
+                                      "leadingIcon": {"name": "PLAY_ARROW_OUTLINED", "height": 12, "width": 12, "marginEndToken": {"spacing": 2}}
+                                    },
+                                    {"text": {"content": "il y a 11 j"}, "accessibilityLabel": "il y a 11 jours"}
+                                  ]
+                                }
+                              ],
+                              "delimiter": " "
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "lockupViewModel": {
+                      "contentId": "NMnKm4sHSIE",
+                      "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+                      "contentImage": {
+                        "thumbnailViewModel": {
+                          "image": {
+                            "sources": [
+                              {
+                                "url": "https://i.ytimg.com/vi/NMnKm4sHSIE/hqdefault.jpg?sqp=-oaymwE1CKgBEF5IVfKriqkDKAgBFQAAiEIYAXABwAEG8AEB-AH-CYAC0AWKAgwIABABGHIgSyhAMA8=&rs=AOn4CLDQP4R4GGiDS0NflfaHv4uw8P18Dg",
+                                "width": 168,
+                                "height": 94
+                              },
+                              {
+                                "url": "https://i.ytimg.com/vi/NMnKm4sHSIE/hqdefault.jpg?sqp=-oaymwE2CNACELwBSFXyq4qpAygIARUAAIhCGAFwAcABBvABAfgB_gmAAtAFigIMCAAQARhyIEsoQDAP&rs=AOn4CLBRMN8LcFHVH3z0aX9E6TK2dvkooA",
+                                "width": 336,
+                                "height": 188
+                              }
+                            ]
+                          },
+                          "overlays": [
+                            {
+                              "thumbnailBottomOverlayViewModel": {
+                                "badges": [
+                                  {
+                                    "thumbnailBadgeViewModel": {"text": "3:14:33", "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT", "rendererContext": {}}
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "metadata": {
+                        "lockupMetadataViewModel": {
+                          "title": {"content": "Cozy Vintage Paris Night | Fireplace, Snowy Window & Sleeping Cat  soft 1940’s jazz in a quiet night"},
+                          "image": {
+                            "decoratedAvatarViewModel": {
+                              "a11yLabel": "Accéder à la chaîne Sleepy Vintage Room",
+                              "rendererContext": {
+                                "commandContext": {
+                                  "onTap": {
+                                    "innertubeCommand": {
+                                      "browseEndpoint": {"browseId": "UCuzsiRO1FOlEO76hk_lHRIw"},
+                                      "commandMetadata": {"webCommandMetadata": {"url": "/channel/UCuzsiRO1FOlEO76hk_lHRIw"}}
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "metadata": {
+                            "contentMetadataViewModel": {
+                              "metadataRows": [
+                                {"metadataParts": [{"text": {"content": "Sleepy Vintage Room"}}]},
+                                {
+                                  "metadataParts": [
+                                    {
+                                      "text": {"content": "1,2 M"},
+                                      "accessibilityLabel": "1,2 million de vues",
+                                      "leadingIcon": {"name": "PLAY_ARROW_OUTLINED", "height": 12, "width": 12, "marginEndToken": {"spacing": 2}}
+                                    },
+                                    {"text": {"content": "il y a 8 m."}, "accessibilityLabel": "il y a 8 mois"}
+                                  ]
+                                }
+                              ],
+                              "delimiter": " "
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "engagementPanels": [
+    {
+      "engagementPanelSectionListRenderer": {
+        "content": {
+          "structuredDescriptionContentRenderer": {
+            "items": [
+              {
+                "videoDescriptionHeaderRenderer": {
+                  "channel": {"simpleText": "Lofi Girl"},
+                  "views": {"simpleText": "324 235 vues"},
+                  "publishDate": {"simpleText": "Sortie le 18 nov. 2026"},
+                  "channelNavigationEndpoint": {
+                    "commandMetadata": {"webCommandMetadata": {"url": "/@LofiGirl"}},
+                    "browseEndpoint": {"browseId": "UCSJ4gkVC6NrvII8umztf0Ow", "canonicalBaseUrl": "/@LofiGirl"}
+                  },
+                  "channelThumbnail": {
+                    "thumbnails": [
+                      {
+                        "url": "https://yt3.ggpht.com/REcZL_LGu0DaDaC-G7VIbN0uE_5l-i_dw6ZvOETRnY3pRhUmfkOq6C1MLephPZkV4VSzQAhEi_4=s88-c-k-c0x00ffffff-no-rj"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "expandableVideoDescriptionBodyRenderer": {
+                  "attributedDescriptionBodyText": {
+                    "content": "Settle in and get cozy while the rain falls outside. Listen to the soft patter of raindrops against the window, blending seamlessly with the music to create the perfect atmosphere for deep focus, whether you’re working by day or studying late into the night.\n\n🎼 | Listen on Spotify, Apple music and more\n→  https://lnk.to/lofi_rain02\n\n🌎 | Lofi Girl on all social media\n→  https://link.lofigirl.com/m/Community\n\n🌐| Our Websites\n→  https://link.lofigirl.com/m/website\n\n👕 | Lofi Girl merch\n→  https://link.lofigirlshop.com/shop\n\n🎮 | Our video games\n→ https://link.lofigirl.com/m/games\n\n🎭 | Create your lofi avatar now\n→  https://lofigirl.com/generator/\n\n🎨 | Art by Lofi Studio (full list of artists here)\nProduction: Léonore Kuszel, Camille Bougerol\nArt Direction & Supervision: Julien Maret, Laura Vuillerme\nBG : Margaux Peltat, Laura Vuillerme\nAnimation: Diego Marquina\nAssist, clean & color: Diego Marquina, Jasmine Nacer-Cherif, Léa Savinel\nVFX: Julie Cauzac\nCompositing: Maëlle Richard De Vesvrotte, Ashley Sfeir\nInitial Room & Character Design: Juan Pablo Machado\n\n\n🤗 Thank you for listening, I hope you will have a good time here\n\n🧡All visuals and music in this video are 100% crafted by talented human artists, without the use of AI. We’re committed to delivering genuine, hand-made creations for our audience to enjoy.",
+                    "commandRuns": [
+                      {
+                        "startIndex": 308,
+                        "length": 26,
+                        "onTap": {
+                          "innertubeCommand": {
+                            "commandMetadata": {
+                              "webCommandMetadata": {
+                                "url": "https://www.youtube.com/redirect?event=video_description&redir_token=QUlxb01IYnl1dEdZcE02SHZWclFlaTlKa2pjdHxBQnJ0NjlsM1huUENnNXg5cXRaQ1A2S3Rsd1NKMzNseGFnN1ZDd3hDSk44cEJRVTNkaGpZWEEteEFQM0tqLUhuUk1UMjEyM0dyMTg3U0FITGF4cm1zZno0eEVjM04tUkRiVUlf&q=https%3A%2F%2Flnk.to%2Flofi_rain02&v=nx32Ue0AAA0"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "startIndex": 374,
+                        "length": 37,
+                        "onTap": {
+                          "innertubeCommand": {
+                            "commandMetadata": {
+                              "webCommandMetadata": {
+                                "url": "https://www.youtube.com/redirect?event=video_description&redir_token=QUlxb01IYk10V3d0M1U2NUEtQ0V2UHd4NE5JTXxBQnJ0NjlrdlU3RFhlM0I0Y0IzVG9KRTl2cC03Mks2S0VCRFJTZmxkQ0xWZE9EM0J4dFA4TmxXaXpoeFhseWM1YnNuelJYUGc2Q3RaTnZZN3BLZmJKU2pibS1tTWdNN2hza2xn&q=https%3A%2F%2Flink.lofigirl.com%2Fm%2FCommunity&v=nx32Ue0AAA0"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "startIndex": 433,
+                        "length": 35,
+                        "onTap": {
+                          "innertubeCommand": {
+                            "commandMetadata": {
+                              "webCommandMetadata": {
+                                "url": "https://www.youtube.com/redirect?event=video_description&redir_token=QUlxb01IYkpGR1p4V1hFX0JaX2FYSWlrcFdWWXxBQnJ0NjlsOWpoSmxTOXhFT214ZUtkSDBSZFVocmxGbDVDdFo2SUhheXVpQ1Z2SC1QWC1IQXlDVjh2TEVYd3NlUlRFb3lybDZKajI2ZkdIX1FwQ1JCMnVVbV9QQkdITmV6WHVy&q=https%3A%2F%2Flink.lofigirl.com%2Fm%2Fwebsite&v=nx32Ue0AAA0"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "startIndex": 494,
+                        "length": 34,
+                        "onTap": {
+                          "innertubeCommand": {
+                            "commandMetadata": {
+                              "webCommandMetadata": {
+                                "url": "https://www.youtube.com/redirect?event=video_description&redir_token=QUlxb01IYTNXeXRYX3o1cnFwRC1ZN0hBTlN6dHxBQnJ0NjluM2lnWU4xbHZOX05NRnJXLWRHTjduVEJvRGs1LVJuZFpiRUtmbUlnVUs5dG1kV2xxWkY2dlZoaHE2VXFaOEpFMy1LN3hrSThFTnZCM3ljdjdSTDF4dUhNYld2T2FZ&q=https%3A%2F%2Flink.lofigirlshop.com%2Fshop&v=nx32Ue0AAA0"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "startIndex": 553,
+                        "length": 33,
+                        "onTap": {
+                          "innertubeCommand": {
+                            "commandMetadata": {
+                              "webCommandMetadata": {
+                                "url": "https://www.youtube.com/redirect?event=video_description&redir_token=QUlxb01IWkdhRWhwRzJDWGlNMnk2cW1Bak5UUXxBQnJ0NjlseENOWC0tOGVvUS14bS1XdmV3Y2FwejROVDhEdzhOZGhvRWdIRktFVlhEX0d2SzV2SGU4b2NwbGNxMGJfc1hobXFaZlY3WEZzSFZrXzk0VzA5eDJ4OGkyZmRmVTNt&q=https%3A%2F%2Flink.lofigirl.com%2Fm%2Fgames&v=nx32Ue0AAA0"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "startIndex": 624,
+                        "length": 31,
+                        "onTap": {
+                          "innertubeCommand": {
+                            "commandMetadata": {
+                              "webCommandMetadata": {
+                                "url": "https://www.youtube.com/redirect?event=video_description&redir_token=QUlxb01IWjF3N2hOSDcyWWoxUWNFZGF2VDZ3ZHxBQnJ0NjlrdWNiXzhTRzlzZFdIaHJnV2Y2dVgxVFhqYlFfRTNSclN5b1dpZ3NRcWMtMjg1OEIzdFpTRUUwOWJGbUNRMXZxTmdoLTVDaHVwVHZFbkU3aHU3TzA1YkZxdnhiU3NM&q=https%3A%2F%2Flofigirl.com%2Fgenerator%2F&v=nx32Ue0AAA0"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
