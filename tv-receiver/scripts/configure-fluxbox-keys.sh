@@ -7,19 +7,25 @@ LAUNCHER="$SCRIPT_DIR/launch-home.sh"
 KEYS_FILE="$HOME/.fluxbox/keys"
 MARKER_START="# --- TiTube TV START ---"
 MARKER_END="# --- TiTube TV END ---"
+LEGACY_START="# --- TiTube TV (Rii i4) START ---"
+LEGACY_END="# --- TiTube TV (Rii i4) END ---"
 PORT="${TITUBE_TV_PORT:-8765}"
 
 mkdir -p "$(dirname "$KEYS_FILE")"
 touch "$KEYS_FILE"
 
-if grep -qF "$MARKER_START" "$KEYS_FILE"; then
-  awk -v start="$MARKER_START" -v end="$MARKER_END" '
-    $0 == start { skip=1; next }
-    $0 == end { skip=0; next }
-    !skip { print }
-  ' "$KEYS_FILE" > "${KEYS_FILE}.tmp"
-  mv "${KEYS_FILE}.tmp" "$KEYS_FILE"
-fi
+for pair in "$MARKER_START|$MARKER_END" "$LEGACY_START|$LEGACY_END"; do
+  start_m="${pair%%|*}"
+  end_m="${pair##*|}"
+  if grep -qF "$start_m" "$KEYS_FILE"; then
+    awk -v start="$start_m" -v end="$end_m" '
+      $0 == start { skip=1; next }
+      $0 == end { skip=0; next }
+      !skip { print }
+    ' "$KEYS_FILE" > "${KEYS_FILE}.tmp"
+    mv "${KEYS_FILE}.tmp" "$KEYS_FILE"
+  fi
+done
 
 cat >> "$KEYS_FILE" <<EOF
 
