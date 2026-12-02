@@ -1,59 +1,82 @@
-# TiTube TV Receiver (Linux & Raspberry Pi)
+# TiTube TV (Raspberry Pi & Linux)
 
-A lightweight, zero-pip-dependency Python 3 LAN media streaming receiver powered by `mpv`, `yt-dlp`, GTK3, Avahi/Bonjour (`_titube._tcp`), HDMI-CEC, and Wake-on-LAN.
+**TiTube TV** turns a **Raspberry Pi**, mini-PC, or any Linux computer plugged into a TV over HDMI into a living-room media player.
 
-It runs on any Debian/Ubuntu-based Linux device connected to a TV via HDMI — including **Raspberry Pi 4 / 5**, Intel mini-PCs, and **UDOO X86**.
+You can browse and play videos or music directly on the TV with a remote/mini-keyboard, or stream straight from the **TiTube** app on your iPhone, iPad, or Mac over your home Wi-Fi.
 
-## Features
+---
 
-- **LAN discovery**: Announces `_titube._tcp` on port `8765` via Avahi so the TiTube iOS/iPadOS/macOS app finds it automatically.
-- **10-foot GTK3 interface** (`titube_tv.home_ui`): Keyboard/remote-friendly home history, video & music search, live preview, and queue management.
-- **Built-in web remote**: Open `http://<device>.local:8765/` from any browser on your local network.
-- **Hardware decoding**: Defaults to `mpv --hwdec=auto-safe` (works out of the box on Raspberry Pi and modern Linux); configurable via `~/.config/titube-tv/config.env`.
-- **HDMI-CEC & Wake-on-LAN**: Automatically wakes the TV and switches HDMI input on playback.
-- **Multilingual UI**: English by default, French built-in (`TITUBE_TV_LANG=fr` or system `LANG`).
+## What’s Included
 
-## Installation (Debian / Ubuntu / Raspberry Pi OS / MX Linux)
+- **Automatic Wi-Fi discovery**: Advertises itself via Bonjour/Avahi (`_titube._tcp` on port `8765`) so TiTube on iOS/iPadOS/macOS finds your TV automatically.
+- **10-foot TV interface** (`titube_tv.home_ui`): Fullscreen dark interface built with GTK3 for couch navigation (watch history, video & music search, live playback preview, and queue).
+- **Web remote**: Control playback or paste links from any browser on your local network at `http://<device>.local:8765/`.
+- **Smooth hardware-accelerated playback**: Uses `mpv` and `yt-dlp` under the hood with zero extra Python (`pip`) packages to install.
+- **TV automation**: Wakes your TV via HDMI-CEC or Wake-on-LAN and automatically switches audio to HDMI.
+- **English & French UI**: Defaults to English; set `TITUBE_TV_LANG=fr` for French.
+
+---
+
+## Installation
+
+Works on **Raspberry Pi OS**, **Debian**, **Ubuntu**, and **MX Linux**:
 
 ```bash
 cd tv-receiver
 sudo ./scripts/install.sh
 ```
 
-Then edit `~/.config/titube-tv/config.env` to customize optional settings:
+The installer installs `mpv`, `ffmpeg`, `yt-dlp`, GTK3, Avahi, and `v4l-utils`, sets up autostart, and creates a local config file at `~/.config/titube-tv/config.env`.
+
+---
+
+## Configuration
+
+Edit `~/.config/titube-tv/config.env` to match your hardware and preferences:
 
 ```bash
-# Language: en (default) or fr
+# Display language: en (default) or fr
 TITUBE_TV_LANG=en
 
-# Hardware decoding (default: auto-safe)
-# For Intel CherryView/Braswell/UDOO X86:
+# Hardware video decoding:
+# - Raspberry Pi 4/5 & most Linux systems: auto-safe (default)
+# - Intel CherryView/Braswell / UDOO X86:
 # TITUBE_TV_HWDEC=vaapi
 # LIBVA_DRIVER_NAME=i965
 
-# Optional Wake-on-LAN for networked TVs
+# Optional: wake a networked Smart TV via Wake-on-LAN
 # TITUBE_TV_WOL_MAC=AA:BB:CC:DD:EE:FF
 # TITUBE_TV_WOL_BROADCAST=192.168.1.255
 
-# Optional API token for LAN security
+# Optional: require a shared token for LAN API requests
 # TITUBE_TV_TOKEN=your-random-secret
 ```
 
-### Raspberry Pi Notes
+Restart the receiver after editing `config.env`:
 
-- **Embedded playback vs. Wayland**: Raspberry Pi OS Bookworm/Trixie defaults to Wayland (`labwc`/`wayfire`), where X11 window embedding (`--wid`) is not available. TiTube TV detects Wayland automatically and opens `mpv` in fullscreen mode. If you prefer embedded picture-in-picture playback inside the GTK3 interface, switch to **X11** via `sudo raspi-config` → *Advanced Options* → *Wayland* → *X11*.
-- **HDMI-CEC**: Works natively on Raspberry Pi through `/dev/cec0` (`v4l-utils` / `cec-ctl`).
-- **Audio**: Both PipeWire/PulseAudio and direct ALSA `vc4-hdmi` fallback are supported.
+```bash
+~/titube-tv/scripts/start-receiver.sh
+```
+
+---
+
+## Raspberry Pi Notes
+
+- **Wayland vs. X11**: Raspberry Pi OS Bookworm/Trixie uses Wayland by default, where `mpv` opens in its own fullscreen window automatically. If you want live video embedded inside the GTK3 TV interface, switch to **X11** via `sudo raspi-config` → *Advanced Options* → *Wayland* → *X11*.
+- **HDMI-CEC**: Works out of the box on Raspberry Pi via `/dev/cec0`.
+- **HDMI audio**: Works with both PipeWire/PulseAudio and direct ALSA `vc4-hdmi` output.
+
+---
 
 ## Running Manually & Tests
 
 ```bash
-# Start the HTTP receiver
+# Start the background receiver server
 PYTHONPATH=. python3 -m titube_tv.server
 
-# Start the 10-foot GTK3 TV interface
+# Open the fullscreen TV interface
 PYTHONPATH=. python3 -m titube_tv.home_ui
 
-# Run unit tests
+# Run tests
 python3 -m unittest discover -s tests -v
 ```

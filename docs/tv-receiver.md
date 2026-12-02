@@ -1,18 +1,18 @@
-# TV Receiver Setup Guide (Linux & Raspberry Pi)
+# TV Receiver Setup Guide (Raspberry Pi & Linux)
 
-TiTube TV turns any HDMI-capable Linux board — such as a **Raspberry Pi 4 / 5**, Intel NUC, mini-PC, or **UDOO X86** — into a remote-controlled LAN media streaming receiver for the TiTube Apple app.
+This guide explains how to set up **TiTube TV** on a Raspberry Pi, Intel mini-PC, UDOO X86, or any Linux desktop connected to a TV over HDMI.
 
-## Supported Platforms
+## Supported Hardware
 
-| Platform | Video Hardware Decoding | HDMI-CEC | Notes |
+| Device | Recommended Decoding | HDMI-CEC | Notes |
 | --- | --- | --- | --- |
-| **Raspberry Pi 4 / 5** (Raspberry Pi OS 64-bit) | `TITUBE_TV_HWDEC=auto-safe` | Native (`/dev/cec0` via `vc4`) | Switch to X11 in `raspi-config` for embedded GTK preview, or keep Wayland for fullscreen `mpv` |
-| **Intel Mini-PC / NUC / UDOO X86** | `TITUBE_TV_HWDEC=vaapi` (+ `LIBVA_DRIVER_NAME=i965` on CherryView/Braswell) | `seco-cec` (auto-detected if present) or USB-CEC | Works seamlessly under X11 (XFCE, LXDE, Fluxbox, etc.) |
-| **Generic Debian / Ubuntu Desktop** | `TITUBE_TV_HWDEC=auto-safe` | If hardware exposes `/dev/cec*` | Includes both desktop autostart and `systemd --user` unit |
+| **Raspberry Pi 4 / 5** (Raspberry Pi OS 64-bit) | `TITUBE_TV_HWDEC=auto-safe` | Built-in (`/dev/cec0`) | Works on Wayland (fullscreen `mpv`) or X11 (embedded preview inside GTK3 via `raspi-config`) |
+| **Intel Mini-PC / NUC / UDOO X86** | `TITUBE_TV_HWDEC=vaapi` (+ `LIBVA_DRIVER_NAME=i965` on CherryView/Braswell) | `seco-cec` (auto-loaded if available) or USB-CEC | Full embedded playback under X11 (XFCE, LXDE, Fluxbox, etc.) |
+| **Debian / Ubuntu Desktop** | `TITUBE_TV_HWDEC=auto-safe` | Supported if `/dev/cec*` is present | Supports both desktop autostart and `systemd --user` |
 
-## Step-by-Step Installation
+## Setup Steps
 
-1. Copy the `tv-receiver/` folder to your Linux device (or clone the repository):
+1. Clone the repository on your Linux device (or copy the `tv-receiver/` folder):
    ```bash
    git clone https://github.com/KooliFab/titube.git
    cd titube/tv-receiver
@@ -21,20 +21,20 @@ TiTube TV turns any HDMI-capable Linux board — such as a **Raspberry Pi 4 / 5*
    ```bash
    sudo ./scripts/install.sh
    ```
-3. Customize `~/.config/titube-tv/config.env` if needed:
-   - Set `TITUBE_TV_LANG=fr` for French UI (defaults to `en`).
-   - Set `TITUBE_TV_WOL_MAC` and `TITUBE_TV_WOL_BROADCAST` if your TV supports Wake-on-LAN.
+3. Optional — customize `~/.config/titube-tv/config.env`:
+   - Set `TITUBE_TV_LANG=fr` for French (English is the default).
+   - Add `TITUBE_TV_WOL_MAC` and `TITUBE_TV_WOL_BROADCAST` to wake a networked TV via Wake-on-LAN.
    - Set `TITUBE_TV_HWDEC=vaapi` and `LIBVA_DRIVER_NAME=i965` on older Intel boards (such as UDOO X86).
-   - Optionally set `TITUBE_TV_TOKEN` to require a shared secret on API requests.
-4. Verify the receiver is responding on your network:
+   - Set `TITUBE_TV_TOKEN` if you want to require an auth token on API requests.
+4. Check that the receiver is up:
    ```bash
    curl http://$(hostname).local:8765/info
    ```
-5. Open TiTube on your iPhone, iPad, or Mac — the receiver appears automatically under **Settings → TiTube TV** and via the TV cast button in the player.
+5. Open **TiTube** on your iPhone, iPad, or Mac — the TV receiver will appear automatically under **Settings → TiTube TV** and in the player’s TV menu.
 
-## Optional: Managing with systemd
+## Optional: Run with systemd
 
-On systemd-based distributions (Raspberry Pi OS, Debian, Ubuntu), `install.sh` installs a user unit at `~/.config/systemd/user/titube-tv.service`:
+On systemd-based systems (Raspberry Pi OS, Debian, Ubuntu), `install.sh` also installs `~/.config/systemd/user/titube-tv.service`:
 
 ```bash
 systemctl --user daemon-reload
@@ -42,9 +42,9 @@ systemctl --user enable --now titube-tv.service
 journalctl --user -u titube-tv.service -f
 ```
 
-## Optional: Fluxbox / Mini-Keyboard Media Keys
+## Optional: Mini-Keyboard / Remote Hotkeys (Fluxbox)
 
-If you use Fluxbox with a wireless mini-keyboard/remote (e.g., Rii i4), bind the media and Home keys automatically:
+If your TV box uses Fluxbox with a wireless mini-keyboard or remote (such as a Rii i4), bind the Home and media keys automatically:
 
 ```bash
 ~/titube-tv/scripts/configure-fluxbox-keys.sh
