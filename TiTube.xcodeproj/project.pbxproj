@@ -1,0 +1,561 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 60;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		000000000000000000000017 /* TiTubeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000001 /* TiTubeApp.swift */; };
+		000000000000000000000018 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000002 /* RootView.swift */; };
+		000000000000000000000019 /* Core in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000000000006 /* Core */; };
+		00000000000000000000001A /* YTData in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000000000008 /* YTData */; };
+		00000000000000000000001B /* Playback in Frameworks */ = {isa = PBXBuildFile; productRef = 00000000000000000000000A /* Playback */; };
+		00000000000000000000001C /* PlayerUI in Frameworks */ = {isa = PBXBuildFile; productRef = 00000000000000000000000C /* PlayerUI */; };
+		00000000000000000000001D /* Features in Frameworks */ = {isa = PBXBuildFile; productRef = 00000000000000000000000E /* Features */; };
+		00000000000000000000001E /* Storage in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000000000010 /* Storage */; };
+		00000000000000000000001F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000003 /* Assets.xcassets */; };
+		000000000000000000000020 /* TiTubeUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000004 /* TiTubeUITests.swift */; };
+		000000000000000000000037 /* GoogleSubscriptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000036 /* GoogleSubscriptions.swift */; };
+		00000000000000000000003B /* AppAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 00000000000000000000003A /* AppAuth */; };
+		00000000000000000000003F /* SharedVideoLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000003C /* SharedVideoLink.swift */; };
+		000000000000000000000040 /* OpenYouTubeLinkIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000003D /* OpenYouTubeLinkIntent.swift */; };
+		000000000000000000000041 /* SharedVideoLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000003C /* SharedVideoLink.swift */; };
+		000000000000000000000042 /* SharedVideoLinkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000003E /* SharedVideoLinkTests.swift */; };
+		000000000000000000000044 /* YouTubeBrowser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000043 /* YouTubeBrowser.swift */; };
+		000000000000000000000046 /* GoogleSubscriptionSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000045 /* GoogleSubscriptionSection.swift */; };
+		000000000000000000000049 /* DesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000000000048 /* DesignSystem */; };
+		00000000000000000000004B /* TiTubeCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000004A /* TiTubeCommands.swift */; };
+		00000000000000000000004E /* AppServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000004D /* AppServices.swift */; };
+		000000000000000000000050 /* CompactTabShell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000004F /* CompactTabShell.swift */; };
+		00000000000000000000005C /* IPadTabShell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000005B /* IPadTabShell.swift */; };
+		000000000000000000000052 /* SidebarSplitShell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000051 /* SidebarSplitShell.swift */; };
+		000000000000000000000054 /* YouTubeConnectSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000053 /* YouTubeConnectSheet.swift */; };
+		000000000000000000000056 /* YouTubeBrowserController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000055 /* YouTubeBrowserController.swift */; };
+		000000000000000000000058 /* YouTubeBrowserScripts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000057 /* YouTubeBrowserScripts.swift */; };
+		00000000000000000000005A /* YouTubeBrowserCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000059 /* YouTubeBrowserCoordinator.swift */; };
+		00000000000000000000005E /* YouTubeWatchReporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000005D /* YouTubeWatchReporter.swift */; };
+		000000000000000000000062 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000061 /* Localizable.xcstrings */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		00000000000000000000002B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 00000000000000000000002C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 00000000000000000000002A;
+			remoteInfo = TiTube;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		000000000000000000000001 /* TiTubeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TiTubeApp.swift; sourceTree = "<group>"; };
+		000000000000000000000002 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		000000000000000000000003 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		000000000000000000000004 /* TiTubeUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TiTubeUITests.swift; sourceTree = "<group>"; };
+		000000000000000000000011 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		000000000000000000000012 /* TiTube.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = TiTube.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		000000000000000000000013 /* TiTubeUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = TiTubeUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		000000000000000000000036 /* GoogleSubscriptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleSubscriptions.swift; sourceTree = "<group>"; };
+		000000000000000000000038 /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
+		00000000000000000000003C /* SharedVideoLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedVideoLink.swift; sourceTree = "<group>"; };
+		00000000000000000000003D /* OpenYouTubeLinkIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenYouTubeLinkIntent.swift; sourceTree = "<group>"; };
+		00000000000000000000003E /* SharedVideoLinkTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedVideoLinkTests.swift; sourceTree = "<group>"; };
+		000000000000000000000043 /* YouTubeBrowser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YouTubeBrowser.swift; sourceTree = "<group>"; };
+		000000000000000000000045 /* GoogleSubscriptionSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleSubscriptionSection.swift; sourceTree = "<group>"; };
+		00000000000000000000004A /* TiTubeCommands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TiTubeCommands.swift; sourceTree = "<group>"; };
+		00000000000000000000004C /* TiTube-macOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "TiTube-macOS.entitlements"; sourceTree = "<group>"; };
+		00000000000000000000004D /* AppServices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppServices.swift; sourceTree = "<group>"; };
+		00000000000000000000004F /* CompactTabShell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompactTabShell.swift; sourceTree = "<group>"; };
+		00000000000000000000005B /* IPadTabShell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IPadTabShell.swift; sourceTree = "<group>"; };
+		000000000000000000000051 /* SidebarSplitShell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarSplitShell.swift; sourceTree = "<group>"; };
+		000000000000000000000053 /* YouTubeConnectSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YouTubeConnectSheet.swift; sourceTree = "<group>"; };
+		000000000000000000000055 /* YouTubeBrowserController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YouTubeBrowserController.swift; sourceTree = "<group>"; };
+		000000000000000000000057 /* YouTubeBrowserScripts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YouTubeBrowserScripts.swift; sourceTree = "<group>"; };
+		000000000000000000000059 /* YouTubeBrowserCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YouTubeBrowserCoordinator.swift; sourceTree = "<group>"; };
+		00000000000000000000005D /* YouTubeWatchReporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YouTubeWatchReporter.swift; sourceTree = "<group>"; };
+		000000000000000000000060 /* Local.xcconfig.example */ = {isa = PBXFileReference; lastKnownFileType = text; path = Local.xcconfig.example; sourceTree = "<group>"; };
+		000000000000000000000061 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		000000000000000000000023 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				000000000000000000000019 /* Core in Frameworks */,
+				00000000000000000000001A /* YTData in Frameworks */,
+				00000000000000000000001B /* Playback in Frameworks */,
+				00000000000000000000001C /* PlayerUI in Frameworks */,
+				00000000000000000000001D /* Features in Frameworks */,
+				00000000000000000000001E /* Storage in Frameworks */,
+				000000000000000000000049 /* DesignSystem in Frameworks */,
+				00000000000000000000003B /* AppAuth in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000000000027 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		000000000000000000000014 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000063 /* Sources */,
+				000000000000000000000064 /* Resources */,
+				000000000000000000000065 /* Config */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		000000000000000000000063 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000001 /* TiTubeApp.swift */,
+				00000000000000000000004D /* AppServices.swift */,
+				000000000000000000000002 /* RootView.swift */,
+				00000000000000000000004F /* CompactTabShell.swift */,
+				00000000000000000000005B /* IPadTabShell.swift */,
+				000000000000000000000051 /* SidebarSplitShell.swift */,
+				000000000000000000000036 /* GoogleSubscriptions.swift */,
+				000000000000000000000045 /* GoogleSubscriptionSection.swift */,
+				000000000000000000000053 /* YouTubeConnectSheet.swift */,
+				00000000000000000000003C /* SharedVideoLink.swift */,
+				00000000000000000000003D /* OpenYouTubeLinkIntent.swift */,
+				000000000000000000000043 /* YouTubeBrowser.swift */,
+				000000000000000000000055 /* YouTubeBrowserController.swift */,
+				000000000000000000000057 /* YouTubeBrowserScripts.swift */,
+				000000000000000000000059 /* YouTubeBrowserCoordinator.swift */,
+				00000000000000000000005D /* YouTubeWatchReporter.swift */,
+				00000000000000000000004A /* TiTubeCommands.swift */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		000000000000000000000064 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000011 /* Info.plist */,
+				00000000000000000000004C /* TiTube-macOS.entitlements */,
+				000000000000000000000003 /* Assets.xcassets */,
+				000000000000000000000061 /* Localizable.xcstrings */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		000000000000000000000065 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000038 /* Base.xcconfig */,
+				000000000000000000000060 /* Local.xcconfig.example */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		000000000000000000000015 /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000004 /* TiTubeUITests.swift */,
+				00000000000000000000003E /* SharedVideoLinkTests.swift */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		000000000000000000000016 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000012 /* TiTube.app */,
+				000000000000000000000013 /* TiTubeUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		000000000000000000000034 = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000014 /* App */,
+				000000000000000000000015 /* Tests */,
+				000000000000000000000016 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		00000000000000000000002A /* TiTube */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 000000000000000000000021 /* Build configuration list for PBXNativeTarget "TiTube" */;
+			buildPhases = (
+				000000000000000000000022 /* Sources */,
+				000000000000000000000023 /* Frameworks */,
+				000000000000000000000024 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = TiTube;
+			packageProductDependencies = (
+				000000000000000000000006 /* Core */,
+				000000000000000000000008 /* YTData */,
+				00000000000000000000000A /* Playback */,
+				00000000000000000000000C /* PlayerUI */,
+				00000000000000000000000E /* Features */,
+				000000000000000000000010 /* Storage */,
+				000000000000000000000048 /* DesignSystem */,
+				00000000000000000000003A /* AppAuth */,
+			);
+			productName = TiTube;
+			productReference = 000000000000000000000012 /* TiTube.app */;
+			productType = "com.apple.product-type.application";
+		};
+		000000000000000000000035 /* TiTubeUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 000000000000000000000025 /* Build configuration list for PBXNativeTarget "TiTubeUITests" */;
+			buildPhases = (
+				000000000000000000000026 /* Sources */,
+				000000000000000000000027 /* Frameworks */,
+				000000000000000000000028 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				000000000000000000000029 /* PBXTargetDependency */,
+			);
+			name = TiTubeUITests;
+			productName = TiTubeUITests;
+			productReference = 000000000000000000000013 /* TiTubeUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		00000000000000000000002C /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastSwiftUpdateCheck = 2700;
+				LastUpgradeCheck = 2700;
+			};
+			buildConfigurationList = 000000000000000000000033 /* Build configuration list for PBXProject "TiTube" */;
+			compatibilityVersion = "Xcode 15.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+				fr,
+			);
+			mainGroup = 000000000000000000000034;
+			packageReferences = (
+				000000000000000000000005 /* XCLocalSwiftPackageReference "Packages/Core" */,
+				000000000000000000000007 /* XCLocalSwiftPackageReference "Packages/YTData" */,
+				000000000000000000000009 /* XCLocalSwiftPackageReference "Packages/Playback" */,
+				00000000000000000000000B /* XCLocalSwiftPackageReference "Packages/PlayerUI" */,
+				00000000000000000000000D /* XCLocalSwiftPackageReference "Packages/Features" */,
+				00000000000000000000000F /* XCLocalSwiftPackageReference "Packages/Storage" */,
+				000000000000000000000047 /* XCLocalSwiftPackageReference "Packages/DesignSystem" */,
+				000000000000000000000039 /* XCRemoteSwiftPackageReference "AppAuth-iOS" */,
+			);
+			productRefGroup = 000000000000000000000016 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				00000000000000000000002A /* TiTube */,
+				000000000000000000000035 /* TiTubeUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		000000000000000000000024 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				00000000000000000000001F /* Assets.xcassets in Resources */,
+				000000000000000000000062 /* Localizable.xcstrings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000000000028 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		000000000000000000000022 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				000000000000000000000017 /* TiTubeApp.swift in Sources */,
+				00000000000000000000004E /* AppServices.swift in Sources */,
+				000000000000000000000018 /* RootView.swift in Sources */,
+				000000000000000000000050 /* CompactTabShell.swift in Sources */,
+				00000000000000000000005C /* IPadTabShell.swift in Sources */,
+				000000000000000000000052 /* SidebarSplitShell.swift in Sources */,
+				000000000000000000000037 /* GoogleSubscriptions.swift in Sources */,
+				000000000000000000000046 /* GoogleSubscriptionSection.swift in Sources */,
+				000000000000000000000054 /* YouTubeConnectSheet.swift in Sources */,
+				00000000000000000000003F /* SharedVideoLink.swift in Sources */,
+				000000000000000000000040 /* OpenYouTubeLinkIntent.swift in Sources */,
+				000000000000000000000044 /* YouTubeBrowser.swift in Sources */,
+				000000000000000000000056 /* YouTubeBrowserController.swift in Sources */,
+				000000000000000000000058 /* YouTubeBrowserScripts.swift in Sources */,
+				00000000000000000000005A /* YouTubeBrowserCoordinator.swift in Sources */,
+				00000000000000000000005E /* YouTubeWatchReporter.swift in Sources */,
+				00000000000000000000004B /* TiTubeCommands.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000000000026 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				000000000000000000000020 /* TiTubeUITests.swift in Sources */,
+				000000000000000000000041 /* SharedVideoLink.swift in Sources */,
+				000000000000000000000042 /* SharedVideoLinkTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		000000000000000000000029 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 00000000000000000000002A /* TiTube */;
+			targetProxy = 00000000000000000000002B /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		00000000000000000000002D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = auto;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		00000000000000000000002E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = auto;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		00000000000000000000002F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 000000000000000000000038 /* Base.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "App/Resources/TiTube-macOS.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = App/Resources/Info.plist;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		000000000000000000000030 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 000000000000000000000038 /* Base.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "App/Resources/TiTube-macOS.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = App/Resources/Info.plist;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		000000000000000000000031 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = org.titube.app.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = TiTube;
+			};
+			name = Debug;
+		};
+		000000000000000000000032 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = org.titube.app.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = TiTube;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		000000000000000000000021 /* Build configuration list for PBXNativeTarget "TiTube" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				00000000000000000000002F /* Debug */,
+				000000000000000000000030 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		000000000000000000000025 /* Build configuration list for PBXNativeTarget "TiTubeUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				000000000000000000000031 /* Debug */,
+				000000000000000000000032 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		000000000000000000000033 /* Build configuration list for PBXProject "TiTube" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				00000000000000000000002D /* Debug */,
+				00000000000000000000002E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		000000000000000000000005 /* XCLocalSwiftPackageReference "Packages/Core" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/Core;
+		};
+		000000000000000000000007 /* XCLocalSwiftPackageReference "Packages/YTData" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/YTData;
+		};
+		000000000000000000000009 /* XCLocalSwiftPackageReference "Packages/Playback" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/Playback;
+		};
+		00000000000000000000000B /* XCLocalSwiftPackageReference "Packages/PlayerUI" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/PlayerUI;
+		};
+		00000000000000000000000D /* XCLocalSwiftPackageReference "Packages/Features" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/Features;
+		};
+		00000000000000000000000F /* XCLocalSwiftPackageReference "Packages/Storage" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/Storage;
+		};
+		000000000000000000000047 /* XCLocalSwiftPackageReference "Packages/DesignSystem" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/DesignSystem;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		000000000000000000000039 /* XCRemoteSwiftPackageReference "AppAuth-iOS" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/openid/AppAuth-iOS.git";
+			requirement = {
+				kind = exactVersion;
+				version = 3.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		000000000000000000000006 /* Core */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 000000000000000000000005 /* XCLocalSwiftPackageReference "Packages/Core" */;
+			productName = Core;
+		};
+		000000000000000000000008 /* YTData */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 000000000000000000000007 /* XCLocalSwiftPackageReference "Packages/YTData" */;
+			productName = YTData;
+		};
+		00000000000000000000000A /* Playback */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 000000000000000000000009 /* XCLocalSwiftPackageReference "Packages/Playback" */;
+			productName = Playback;
+		};
+		00000000000000000000000C /* PlayerUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 00000000000000000000000B /* XCLocalSwiftPackageReference "Packages/PlayerUI" */;
+			productName = PlayerUI;
+		};
+		00000000000000000000000E /* Features */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 00000000000000000000000D /* XCLocalSwiftPackageReference "Packages/Features" */;
+			productName = Features;
+		};
+		000000000000000000000010 /* Storage */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 00000000000000000000000F /* XCLocalSwiftPackageReference "Packages/Storage" */;
+			productName = Storage;
+		};
+		00000000000000000000003A /* AppAuth */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 000000000000000000000039 /* XCRemoteSwiftPackageReference "AppAuth-iOS" */;
+			productName = AppAuth;
+		};
+		000000000000000000000048 /* DesignSystem */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 000000000000000000000047 /* XCLocalSwiftPackageReference "Packages/DesignSystem" */;
+			productName = DesignSystem;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 00000000000000000000002C /* Project object */;
+}

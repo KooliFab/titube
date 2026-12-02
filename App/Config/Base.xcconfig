@@ -1,0 +1,9 @@
+// Default public build configuration for TiTube.
+// Copy Local.xcconfig.example to Local.xcconfig (gitignored) to customize
+// your Apple Development Team, bundle identifier, or optional Google OAuth key.
+
+PRODUCT_BUNDLE_IDENTIFIER = org.titube.app
+DEVELOPMENT_TEAM =
+TITUBE_GOOGLE_OAUTH_CLIENT_KEY = unconfigured
+
+#include? "Local.xcconfig"
