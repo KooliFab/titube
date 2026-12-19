@@ -25,7 +25,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -33,6 +33,7 @@ from typing import Any
 from uuid import uuid4
 
 from titube_tv import __version__
+from titube_tv.cache import Streams, extract, profile
 from titube_tv.i18n import current_language, t
 from titube_tv.surface import read_surface
 
@@ -498,10 +499,12 @@ class MpvController:
         self._generation = 0
         self._presentation_id: str | None = None
         self._stop_event = threading.Event()
+        self.streams = Streams(self._resolve_stream)
         self._monitor_thread = threading.Thread(target=self._monitor_loop, daemon=True)
         self._monitor_thread.start()
 
     def shutdown(self) -> None:
+        self.streams.disk.closed.set()
         self._stop_event.set()
         self.stop()
 
@@ -594,9 +597,40 @@ class MpvController:
         LOG.warning("Could not obtain X11 embed surface; launching standalone mpv window")
         return None
 
-    def _spawn_mpv(self, item: QueueItem) -> None:
-        self._kill_mpv()
-        Path(IPC_SOCKET).parent.mkdir(parents=True, exist_ok=True)
+    def _resolve_stream(self, item: QueueItem, cancelled: threading.Event):
+        fmt = "bestaudio[ext=m4a]/bestaudio/best" if item.audio_only else self._ytdl_format(item.max_height)
+        return extract(prefer_ytdl_path() or "yt-dlp", item, fmt, cancelled)
+
+    def _start_stream(self, item: QueueItem, generation: int) -> None:
+        try:
+            source = self.streams.open(item)
+        except Exception:
+            LOG.warning("Using mpv resolver for %s", item.video_id)
+            source = None
+        with self._lock:
+            if generation != self._generation:
+                return
+            try:
+                self._spawn_mpv(item, source)
+                if self._queue:
+                    self.streams.prepare(self._queue[0], "queue")
+            except FileNotFoundError:
+                self._state = "error"
+                self._buffering = False
+                self._error = t("api.mpv_missing")
+            except Exception as exc:
+                self._state = "error"
+                self._buffering = False
+                self._error = str(exc)
+
+    def _spawn_mpv(self, item: QueueItem, source=None) -> None:
+        ipc_parent = Path(IPC_SOCKET).parent
+        try:
+            ipc_parent.mkdir(parents=True, exist_ok=True)
+            if ipc_parent == Path.home() / ".local" / "state":
+                os.chmod(ipc_parent, 0o700)
+        except OSError:
+            pass
         if os.path.exists(IPC_SOCKET):
             try:
                 os.unlink(IPC_SOCKET)
@@ -647,7 +681,17 @@ class MpvController:
             cmd.append(f"--start={item.start_seconds:.2f}")
         if self._muted:
             cmd.append("--mute=yes")
-        cmd.append(yt_url)
+        if source:
+            tracks, resolved, title = source
+            token = uuid4().hex
+            self.streams.session = (token, item, tracks, resolved)
+            base = f"http://127.0.0.1:{PORT}/media/{token}/"
+            cmd.extend(["--no-ytdl", "--force-media-title=" + (item.title or title or self._title)])
+            if len(tracks) == 2:
+                cmd.append("--audio-file=" + base + "1")
+            cmd.append(base + "0")
+        else:
+            cmd.append(yt_url)
 
         LOG.info("Launching mpv for %s (start=%.1fs, max_h=%d)", item.video_id, item.start_seconds, item.max_height)
         self._proc = subprocess.Popen(
@@ -658,6 +702,8 @@ class MpvController:
         )
 
     def _kill_mpv(self) -> None:
+        self.streams.session = None
+        self.streams.disk.active = None
         proc = self._proc
         self._proc = None
         if proc is not None and proc.poll() is None:
@@ -697,18 +743,10 @@ class MpvController:
             self._last_sponsor_skip = None
 
             threading.Thread(target=self._wake_tv_and_audio, daemon=True).start()
-            try:
-                self._spawn_mpv(item)
-            except FileNotFoundError:
-                self._state = "error"
-                self._buffering = False
-                self._error = t("api.mpv_missing")
-                return self.status()
-            except Exception as exc:
-                self._state = "error"
-                self._buffering = False
-                self._error = str(exc)
-                return self.status()
+            self._kill_mpv()
+            self.streams.select(item)
+            self.streams.disk.active = profile(item)
+            threading.Thread(target=self._start_stream, args=(item, gen), daemon=True).start()
             save_history_entry(item.video_id, self._title, audio_only=item.audio_only)
 
         if item.sponsor_block:
@@ -740,6 +778,8 @@ class MpvController:
             if len(self._queue) >= MAX_QUEUE:
                 raise ValueError(t("api.queue_full"))
             self._queue.append(item)
+            if len(self._queue) == 1:
+                self.streams.prepare(item, "queue")
             return {**self.status(), "enqueued": True}
 
     def play_next(self) -> dict[str, Any]:
@@ -816,6 +856,7 @@ class MpvController:
     def stop(self) -> dict[str, Any]:
         with self._lock:
             self._generation += 1
+            self.streams.select(None)
             self._kill_mpv()
             self._current = None
             self._presentation_id = None
@@ -857,6 +898,21 @@ class MpvController:
                 "error": self._error,
             }
 
+    def _fallback_stream(self, session) -> None:
+        with self._lock:
+            if self.streams.session is not session:
+                return
+            item = self._current
+            self._kill_mpv()
+            if item is None:
+                return
+            try:
+                self._spawn_mpv(replace(item, start_seconds=self._position))
+            except Exception as exc:
+                self._state = "error"
+                self._error = str(exc)
+                self._buffering = False
+
     def _monitor_loop(self) -> None:
         while not self._stop_event.is_set():
             time.sleep(0.45)
@@ -878,6 +934,11 @@ class MpvController:
                             os.unlink(IPC_SOCKET)
                         except OSError:
                             pass
+                    if self.streams.session and rc != MPV_USER_EXIT and (rc != 0 or self._state == "loading"):
+                        self._fallback_stream(self.streams.session)
+                        continue
+                    self.streams.session = None
+                    self.streams.disk.active = None
                     if rc not in (0, MPV_USER_EXIT) and self._state == "loading":
                         self._state = "error"
                         self._buffering = False
@@ -1139,9 +1200,40 @@ def make_handler(controller: MpvController):
             self.send_header("Content-Length", "0")
             self.end_headers()
 
+        def _media(self, head: bool = False) -> None:
+            session = controller.streams.session
+            parts = self.path.split("/")
+            if (
+                self.client_address[0] != "127.0.0.1"
+                or not session
+                or len(parts) != 4
+                or parts[2] != session[0]
+                or parts[3] not in ("0", "1")
+                or int(parts[3]) >= len(session[2])
+            ):
+                self.send_error(404)
+                return
+            try:
+                controller.streams.serve(self, session, int(parts[3]), head)
+            except (ConnectionResetError, BrokenPipeError):
+                self.close_connection = True
+            except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
+                LOG.warning("Media unavailable for %s (%s)", session[1].video_id, type(exc).__name__)
+                self.close_connection = True
+                controller._fallback_stream(session)
+
+        def do_HEAD(self) -> None:
+            if self.path.startswith("/media/"):
+                self._media(head=True)
+            else:
+                self.send_error(404)
+
         def do_GET(self) -> None:
             parsed = urllib.parse.urlparse(self.path)
             path = parsed.path
+            if path.startswith("/media/"):
+                self._media()
+                return
             if path == "/":
                 self._send_html(render_web_remote_html())
                 return
@@ -1199,7 +1291,10 @@ def make_handler(controller: MpvController):
             path = urllib.parse.urlparse(self.path).path
             body = self._read_json()
 
-            if path in ("/play", "/queue"):
+            if path == "/prepare" and not self._is_loopback():
+                self.send_error(403)
+                return
+            if path in ("/play", "/queue", "/prepare"):
                 extracted = extract_video_link(
                     video_id=body.get("videoID") or body.get("video_id"),
                     url=body.get("url") or body.get("sharedText"),
@@ -1211,12 +1306,16 @@ def make_handler(controller: MpvController):
                 start = float(body["startSeconds"]) if "startSeconds" in body and body["startSeconds"] is not None else parsed_start
                 item = QueueItem(
                     video_id=vid,
-                    title=str(body.get("title") or ""),
+                    title=str(body.get("title") or "")[:300],
                     start_seconds=max(0.0, start),
                     max_height=int(body.get("maxHeight") or DEFAULT_MAX_HEIGHT),
                     sponsor_block=bool(body.get("sponsorBlock", True)),
                     audio_only=body.get("audioOnly") is True,
                 )
+                if path == "/prepare":
+                    controller.streams.prepare(item, "focus")
+                    self._send_json(HTTPStatus.OK, {"ok": True})
+                    return
                 try:
                     result = controller.enqueue(item) if path == "/queue" else controller.play(item)
                 except ValueError as exc:

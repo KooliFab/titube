@@ -438,6 +438,7 @@ class TiTubeTVHome(Gtk.Window):
         self.fullscreen()
 
         self.page = "home"
+        self.prepare_timer = 0
         self.page_focus: dict[str, Gtk.Widget] = {}
         self.card_menu: Gtk.Popover | None = None
         self.menu_buttons: list[Gtk.Button] = []
@@ -756,12 +757,34 @@ class TiTubeTVHome(Gtk.Window):
             self.load_recents()
 
     def on_set_focus(self, _window: Gtk.Window, widget: Gtk.Widget | None) -> None:
+        if self.prepare_timer:
+            GLib.source_remove(self.prepare_timer)
+            self.prepare_timer = 0
         if widget is None or not any(widget in row for row in self.focus_rows()):
             return
         self.page_focus[self.page] = widget
         if isinstance(widget, VideoCard):
             grid = self.recents if self.page == "home" else self.search_pages[self.page].results
             GLib.idle_add(grid.scroll_to_card, widget)
+            self.prepare_timer = GLib.timeout_add(700, self.prepare_card, widget)
+
+    def prepare_card(self, card: VideoCard) -> bool:
+        self.prepare_timer = 0
+        if self.get_focus() == card and self.is_active() and not self.play_pending:
+            payload = {
+                "videoID": card.video_id,
+                "audioOnly": card.item.get("audioOnly") is True,
+                "maxHeight": 1080,
+            }
+
+            def worker() -> None:
+                try:
+                    api_post("/prepare", payload)
+                except (OSError, ValueError):
+                    pass
+
+            threading.Thread(target=worker, daemon=True).start()
+        return False
 
     def on_key_press(self, _widget: Gtk.Widget, event: Gdk.EventKey) -> bool:
         key = Gdk.keyval_name(event.keyval) or ""
