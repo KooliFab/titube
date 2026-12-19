@@ -174,3 +174,34 @@ private actor RequestBox {
     func count(path: String) -> Int { requests.filter { $0.url?.path == path }.count }
     func first(path: String) -> URLRequest? { requests.first { $0.url?.path == path } }
 }
+
+@Suite("Bonjour address")
+struct BonjourAddressTests {
+    private func ipv4(_ text: String) -> Data {
+        var address = sockaddr_in()
+        address.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
+        address.sin_family = sa_family_t(AF_INET)
+        inet_pton(AF_INET, text, &address.sin_addr)
+        return withUnsafeBytes(of: &address) { Data($0) }
+    }
+
+    private func ipv6(_ text: String) -> Data {
+        var address = sockaddr_in6()
+        address.sin6_len = UInt8(MemoryLayout<sockaddr_in6>.size)
+        address.sin6_family = sa_family_t(AF_INET6)
+        inet_pton(AF_INET6, text, &address.sin6_addr)
+        return withUnsafeBytes(of: &address) { Data($0) }
+    }
+
+    @Test("A routable IPv4 address wins over IPv6, link-local IPv4 and the hostname")
+    func prefersRoutableIPv4() {
+        let addresses = [ipv6("fe80::1"), ipv4("169.254.3.4"), ipv4("192.168.1.50")]
+        #expect(BonjourAddress.preferred(addresses: addresses, hostName: "tv.local.") == "192.168.1.50")
+    }
+
+    @Test("Without an IPv4 address the hostname is used, without its trailing dot")
+    func fallsBackToHostname() {
+        #expect(BonjourAddress.preferred(addresses: [ipv6("fe80::1")], hostName: "tv.local.") == "tv.local")
+        #expect(BonjourAddress.preferred(addresses: [], hostName: nil) == nil)
+    }
+}

@@ -168,6 +168,57 @@ struct VideoHUDOverlay: View {
                 onPointerActivity: { hud.keepAlive(reduceMotion: reduceMotion) }
             )
 
+            if hud.showsChrome {
+                ZStack {
+                    VStack(spacing: 0) {
+                        TiTubeColors.videoTopScrim
+                            .frame(height: isFullscreen ? 92 : 68)
+                        Spacer(minLength: 0)
+                        TiTubeColors.videoBottomScrim
+                            .frame(height: isFullscreen ? 112 : 88)
+                    }
+                    .allowsHitTesting(false)
+
+                    VStack(spacing: 0) {
+                        topBarLeading
+                        Spacer(minLength: 0)
+                        centerTransport
+                        Spacer(minLength: 0)
+                        bottomBar
+                    }
+                    .padding(.top, isFullscreen ? max(12, safeInsets.top) : 8)
+                    .padding(.bottom, isFullscreen ? max(12, safeInsets.bottom) : 4)
+                    .padding(.leading, isFullscreen ? max(18, safeInsets.leading) : 10)
+                    .padding(.trailing, isFullscreen ? max(18, safeInsets.trailing) : 10)
+                }
+                .transition(.opacity)
+            } else {
+                Text(verbatim: PlaybackDurationFormat.clock(elapsed))
+                    .font(.caption2.monospacedDigit())
+                    .opacity(0.01)
+                    .allowsHitTesting(false)
+                    .accessibilityIdentifier("player.elapsed")
+            }
+
+            if !hud.showsChrome, hud.gestureSeek == nil, !isFullscreen, duration > 0 {
+                VStack {
+                    Spacer(minLength: 0)
+                    GeometryReader { geometry in
+                        ZStack(alignment: .leading) {
+                            Rectangle().fill(Color.white.opacity(0.24))
+                            Rectangle()
+                                .fill(Color.accentColor)
+                                .frame(width: geometry.size.width * progressFraction)
+                        }
+                    }
+                    .frame(height: 2.5)
+                }
+                .allowsHitTesting(false)
+                .transition(.opacity)
+            }
+
+            // Declared after the chrome layer instead of using zIndex: a zIndex let the UIKit
+            // touch surface sit above these buttons, so taps on them never arrived.
             VStack(spacing: 0) {
                 HStack(spacing: 8) {
                     Spacer(minLength: 0)
@@ -231,56 +282,6 @@ struct VideoHUDOverlay: View {
                 .padding(.leading, isFullscreen ? max(18, safeInsets.leading) : 10)
                 .padding(.trailing, isFullscreen ? max(18, safeInsets.trailing) : 10)
                 Spacer(minLength: 0)
-            }
-            .zIndex(2)
-
-            if hud.showsChrome {
-                ZStack {
-                    VStack(spacing: 0) {
-                        TiTubeColors.videoTopScrim
-                            .frame(height: isFullscreen ? 92 : 68)
-                        Spacer(minLength: 0)
-                        TiTubeColors.videoBottomScrim
-                            .frame(height: isFullscreen ? 112 : 88)
-                    }
-                    .allowsHitTesting(false)
-
-                    VStack(spacing: 0) {
-                        topBarLeading
-                        Spacer(minLength: 0)
-                        centerTransport
-                        Spacer(minLength: 0)
-                        bottomBar
-                    }
-                    .padding(.top, isFullscreen ? max(12, safeInsets.top) : 8)
-                    .padding(.bottom, isFullscreen ? max(12, safeInsets.bottom) : 4)
-                    .padding(.leading, isFullscreen ? max(18, safeInsets.leading) : 10)
-                    .padding(.trailing, isFullscreen ? max(18, safeInsets.trailing) : 10)
-                }
-                .transition(.opacity)
-            } else {
-                Text(verbatim: PlaybackDurationFormat.clock(elapsed))
-                    .font(.caption2.monospacedDigit())
-                    .opacity(0.01)
-                    .allowsHitTesting(false)
-                    .accessibilityIdentifier("player.elapsed")
-            }
-
-            if !hud.showsChrome, hud.gestureSeek == nil, !isFullscreen, duration > 0 {
-                VStack {
-                    Spacer(minLength: 0)
-                    GeometryReader { geometry in
-                        ZStack(alignment: .leading) {
-                            Rectangle().fill(Color.white.opacity(0.24))
-                            Rectangle()
-                                .fill(Color.accentColor)
-                                .frame(width: geometry.size.width * progressFraction)
-                        }
-                    }
-                    .frame(height: 2.5)
-                }
-                .allowsHitTesting(false)
-                .transition(.opacity)
             }
 
             transientIndicators

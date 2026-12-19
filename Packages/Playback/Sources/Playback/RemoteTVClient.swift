@@ -509,11 +509,40 @@ private struct ErrorPayload: Decodable {
     let error: String?
 }
 
-/// Resolve the SRV hostname instead of using a TCP path's numeric address for the HTTP request.
+/// Pick the address used for HTTP requests to a resolved Bonjour service.
+enum BonjourAddress {
+    /// Prefer a numeric IPv4 address: resolving a `.local` hostname again for every request can
+    /// stall past the request timeout, and IPv6 link-local addresses need a scope that URLs drop.
+    /// Falls back to the SRV hostname when the service has no IPv4 address.
+    static func preferred(addresses: [Data], hostName: String?) -> String? {
+        if let ipv4 = ipv4(in: addresses) { return ipv4 }
+        guard let hostName, !hostName.isEmpty else { return nil }
+        return hostName.hasSuffix(".") ? String(hostName.dropLast()) : hostName
+    }
+
+    /// The first routable (non link-local) IPv4 address, if any.
+    static func ipv4(in addresses: [Data]) -> String? {
+        for data in addresses {
+            let ipv4: String? = data.withUnsafeBytes { raw in
+                guard raw.count >= MemoryLayout<sockaddr_in>.size,
+                      raw.load(fromByteOffset: 1, as: UInt8.self) == UInt8(AF_INET) else { return nil }
+                var address = raw.loadUnaligned(as: sockaddr_in.self).sin_addr
+                var buffer = [CChar](repeating: 0, count: Int(INET_ADDRSTRLEN))
+                guard inet_ntop(AF_INET, &address, &buffer, socklen_t(buffer.count)) != nil else { return nil }
+                return String(cString: buffer)
+            }
+            if let ipv4, !ipv4.hasPrefix("169.254.") { return ipv4 }
+        }
+        return nil
+    }
+}
+
 @MainActor
 private final class BonjourHostResolver: NSObject, @preconcurrency NetServiceDelegate {
     private let service: NetService
     private var completion: ((String?, Int) -> Void)?
+    private var fallback: String?
+    private var fallbackTask: Task<Void, Never>?
 
     init(name: String, type: String, domain: String, completion: @escaping (String?, Int) -> Void) {
         service = NetService(domain: domain, type: type.hasSuffix(".") ? type : type + ".", name: name)
@@ -527,16 +556,30 @@ private final class BonjourHostResolver: NSObject, @preconcurrency NetServiceDel
 
     func cancel() {
         completion = nil
+        fallbackTask?.cancel()
+        fallbackTask = nil
         service.stop()
     }
 
     func netServiceDidResolveAddress(_ sender: NetService) {
-        let host = sender.hostName.map { $0.hasSuffix(".") ? String($0.dropLast()) : $0 }
-        finish(host: sender.port > 0 ? host : nil, port: sender.port)
+        guard sender.port > 0 else { return }
+        let addresses = sender.addresses ?? []
+        if let ipv4 = BonjourAddress.ipv4(in: addresses) {
+            finish(host: ipv4, port: sender.port)
+            return
+        }
+        // Resolution reports addresses as they arrive, often IPv6 first: give IPv4 a moment.
+        fallback = BonjourAddress.preferred(addresses: addresses, hostName: sender.hostName)
+        guard fallbackTask == nil else { return }
+        fallbackTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(3))
+            guard let self, !Task.isCancelled else { return }
+            self.finish(host: self.fallback, port: self.service.port)
+        }
     }
 
     func netService(_ sender: NetService, didNotResolve errorDict: [String: NSNumber]) {
-        finish(host: nil, port: 0)
+        finish(host: fallback, port: fallback == nil ? 0 : sender.port)
     }
 
     private func finish(host: String?, port: Int) {
