@@ -60,8 +60,11 @@ class CacheTests(unittest.TestCase):
         self.track = {"id": "a" * 64, "size": len(self.content)}
         self.resolved = ([(self.track, "https://example.invalid/media", {})], time.time() + 60, "Title")
         self.resolver = Mock(return_value=self.resolved)
-        with patch("titube_tv.cache.cache_mount", return_value=None):
-            self.streams = Streams(self.resolver)
+        # Keep the test's own cache even on a machine with a real SD card mounted.
+        mount = patch("titube_tv.cache.cache_mount", return_value=None)
+        mount.start()
+        self.addCleanup(mount.stop)
+        self.streams = Streams(self.resolver)
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name) / "cache"
