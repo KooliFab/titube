@@ -32,10 +32,11 @@ def cache_mount() -> Path | None:
         return None
     for line in mounts:
         fields = line.split()
-        if len(fields) < 2:
+        if len(fields) < 4:
             continue
         match = re.fullmatch(r"/dev/(mmcblk\d+)p\d+", fields[0])
-        if not match:
+        # Skip read-only mounts, such as the ISO partition of a live-USB card.
+        if not match or "ro" in fields[3].split(","):
             continue
         # Check each candidate on its own: one unreadable device must not hide another.
         try:

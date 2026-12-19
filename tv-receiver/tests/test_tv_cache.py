@@ -12,10 +12,41 @@ from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from titube_tv.cache import BLOCK, DiskCache, Streams, profile
+from titube_tv.cache import BLOCK, DiskCache, Streams, cache_mount, profile
 
 
 Usage = namedtuple("Usage", "total used free")
+
+
+class CacheMountTests(unittest.TestCase):
+    def find(self, mounts: str, types: dict[str, str]):
+        def read_text(path, *args, **kwargs):
+            if str(path) == "/proc/mounts":
+                return mounts
+            device = path.parts[3]
+            if device not in types:
+                raise FileNotFoundError(path)
+            return types[device] + "\n"
+
+        def stat(path, *args, **kwargs):
+            return SimpleNamespace(st_dev=1 if str(path) == "/" else hash(str(path)))
+
+        with patch.object(Path, "read_text", read_text), patch.object(Path, "stat", stat):
+            return cache_mount()
+
+    def test_skips_read_only_and_unknown_devices_and_the_system_disk(self):
+        mounts = "\n".join([
+            "/dev/mmcblk0p2 / ext4 rw,noatime 0 0",
+            "/dev/mmcblk2p1 /media/other ext4 rw 0 0",
+            "/dev/mmcblk1p1 /media/live iso9660 ro,nosuid 0 0",
+            "/dev/mmcblk1p4 /mnt/sd\\040card ext4 rw,noatime 0 0",
+        ])
+        found = self.find(mounts, {"mmcblk0": "MMC", "mmcblk1": "SD"})
+        self.assertEqual(found, Path("/mnt/sd card"))
+
+    def test_returns_none_without_a_writable_sd_partition(self):
+        mounts = "/dev/mmcblk1p1 /media/live iso9660 ro 0 0\n/dev/mmcblk1p2 /boot/efi vfat rw 0 0"
+        self.assertIsNone(self.find(mounts, {"mmcblk1": "SD"}))
 
 
 class CacheTests(unittest.TestCase):
