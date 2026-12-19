@@ -49,6 +49,9 @@ CORS_ORIGIN = os.environ.get("TITUBE_TV_CORS_ORIGIN", "").strip()
 HWDEC_MODE = os.environ.get("TITUBE_TV_HWDEC", "auto-safe").strip() or "auto-safe"
 VO_MODE = os.environ.get("TITUBE_TV_VO", "gpu,xv,x11").strip() or "gpu,xv,x11"
 DEFAULT_MAX_HEIGHT = int(os.environ.get("TITUBE_TV_MAX_HEIGHT", "1080"))
+# Low-power boards drop frames when presenting 60 fps video. Above this rate mpv shows every
+# other frame (60 -> 30, 50 -> 25), keeping full resolution. 0 disables the filter.
+MAX_FPS = max(0, int(os.environ.get("TITUBE_TV_MAX_FPS", "30") or 0))
 TV_WOL_MAC = os.environ.get("TITUBE_TV_WOL_MAC", "").strip()
 TV_WOL_BROADCAST = os.environ.get("TITUBE_TV_WOL_BROADCAST", "255.255.255.255").strip()
 HISTORY_FILE = Path.home() / ".local" / "state" / "titube-tv-history.json"
@@ -670,6 +673,9 @@ class MpvController:
             cmd.extend(["--no-video", "--ytdl-format=bestaudio[ext=m4a]/bestaudio/best"])
         else:
             cmd.append(f"--ytdl-format={self._ytdl_format(item.max_height)}")
+            if MAX_FPS:
+                rate = f"if(gt(source_fps,{MAX_FPS}),source_fps/2,source_fps)"
+                cmd.append(f"--vf=lavfi=[fps=fps='{rate}']")
         if ytdl:
             cmd.append(f"--script-opts=ytdl_hook-ytdl_path={ytdl}")
         input_conf = CONFIG_DIR / "mpv-input.conf"

@@ -76,6 +76,27 @@ class EmbeddedPlaybackTests(unittest.TestCase):
         command = launch.call_args.args[0]
         self.assertIn("--no-video", command)
         self.assertIn("--ytdl-format=bestaudio[ext=m4a]/bestaudio/best", command)
+        self.assertFalse(any(arg.startswith("--vf=") for arg in command))
+
+    def spawn_command(self, item):
+        with (
+            patch.object(self.controller, "_playback_window_id", return_value=12345),
+            patch.object(server.os.path, "exists", return_value=False),
+            patch.object(server, "ensure_hdmi_audio_if_available"),
+            patch.object(server, "hdmi_device_without_sound_server", return_value=None),
+            patch.object(server.subprocess, "Popen") as launch,
+        ):
+            self.controller._spawn_mpv(item)
+        return launch.call_args.args[0]
+
+    def test_high_frame_rate_video_is_halved_and_the_limit_can_be_disabled(self):
+        video = server.QueueItem("aqz-KE-bpKQ")
+        with patch.object(server, "MAX_FPS", 30):
+            command = self.spawn_command(video)
+        self.assertIn("--vf=lavfi=[fps=fps='if(gt(source_fps,30),source_fps/2,source_fps)']", command)
+        with patch.object(server, "MAX_FPS", 0):
+            command = self.spawn_command(video)
+        self.assertFalse(any(arg.startswith("--vf=") for arg in command))
 
     def test_stopping_preserves_the_queue_and_resuming_keeps_audio_mode(self):
         video = server.QueueItem("aqz-KE-bpKQ", sponsor_block=False)

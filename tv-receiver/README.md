@@ -44,6 +44,10 @@ TITUBE_TV_LANG=en
 # TITUBE_TV_HWDEC=vaapi
 # LIBVA_DRIVER_NAME=i965
 
+# Videos above this frame rate play at half rate (60 -> 30 fps) at full
+# resolution, which avoids dropped frames on low-power boards. 0 = no limit.
+# TITUBE_TV_MAX_FPS=30
+
 # Optional: wake a networked Smart TV via Wake-on-LAN
 # TITUBE_TV_WOL_MAC=AA:BB:CC:DD:EE:FF
 # TITUBE_TV_WOL_BROADCAST=192.168.1.255
