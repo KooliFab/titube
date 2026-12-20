@@ -29,6 +29,10 @@ final class PlayerContainer: UIViewController, UIGestureRecognizerDelegate {
     private let hudHost = UIHostingController(rootView: AnyView(EmptyView()))
     private let information = UIHostingController(rootView: AnyView(EmptyView()))
     private let sidebarInformation = UIHostingController(rootView: AnyView(EmptyView()))
+    private let tabStripHost = UIHostingController(rootView: AnyView(EmptyView()))
+    /// Height of the band above the video that holds the tab strip on iPad.
+    private static let tabStripHeight: CGFloat = 52
+    private weak var observedTabs: VideoTabs?
     private let detailsLoader = VideoDetailsLoader()
     private let pip = PictureInPicture()
     private let hudState = PlayerHUDState()
@@ -113,7 +117,8 @@ final class PlayerContainer: UIViewController, UIGestureRecognizerDelegate {
         hudHost.view.clipsToBounds = true
         hudHost.view.layer.cornerCurve = .continuous
         embed(mini, in: tray)
-        for host in [mini, hudHost, information, sidebarInformation] { host.safeAreaRegions = [] }
+        embed(tabStripHost, in: tray)
+        for host in [mini, hudHost, information, sidebarInformation, tabStripHost] { host.safeAreaRegions = [] }
 
         pan.delegate = self
         pan.maximumNumberOfTouches = 1
@@ -346,9 +351,27 @@ final class PlayerContainer: UIViewController, UIGestureRecognizerDelegate {
 
         let isTwoColumn = currentFrames.expandedMode == .theaterTwoColumn
         let isStackedWide = currentFrames.expandedMode == .theaterStacked
+        // iPad only: the tab strip runs the full width above the video, laid out by `PlayerFrames.tabStrip`.
+        if isPad, let tabs = new.player.videoTabs {
+            tabStripHost.rootView = AnyView(
+                PadVideoTabStrip(player: new.player, tabs: tabs, library: new.library)
+                    .padding(.horizontal, isRegularWidth ? 20 : 12)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                    .environment(\.pureBlackDarkMode, pureBlack)
+                    .environment(\.titubeLayoutMode, policy.layoutMode)
+                    .environment(\.platformPolicy, policy)
+            )
+            if observedTabs !== tabs {
+                observedTabs = tabs
+                observeTabCount(tabs)
+            }
+        } else {
+            tabStripHost.rootView = AnyView(EmptyView())
+        }
 
         information.rootView = AnyView(
-            PlayerInformation(
+            VStack(spacing: 0) {
+                PlayerInformation(
                 video: video,
                 player: new.player,
                 catalog: new.catalog,
@@ -360,7 +383,8 @@ final class PlayerContainer: UIViewController, UIGestureRecognizerDelegate {
                 useGridForRelated: isStackedWide,
                 inlineExpandDescription: isRegularWidth,
                 sharedLoader: detailsLoader
-            )
+                )
+            }
             .environment(\.remoteTVCaster, new.remoteTV)
             .environment(\.presentTVReceiver, new.presentTVReceiver)
             .environment(\.pureBlackDarkMode, pureBlack)
@@ -371,7 +395,8 @@ final class PlayerContainer: UIViewController, UIGestureRecognizerDelegate {
 
         if isTwoColumn {
             sidebarInformation.rootView = AnyView(
-                PlayerInformation(
+                VStack(spacing: 0) {
+                    PlayerInformation(
                     video: video,
                     player: new.player,
                     catalog: new.catalog,
@@ -383,7 +408,8 @@ final class PlayerContainer: UIViewController, UIGestureRecognizerDelegate {
                     useGridForRelated: false,
                     inlineExpandDescription: false,
                     sharedLoader: detailsLoader
-                )
+                    )
+                }
                 .environment(\.remoteTVCaster, new.remoteTV)
                 .environment(\.presentTVReceiver, new.presentTVReceiver)
                 .environment(\.pureBlackDarkMode, pureBlack)
@@ -478,8 +504,27 @@ final class PlayerContainer: UIViewController, UIGestureRecognizerDelegate {
             isRegularWidth: isRegularWidth,
             useLargeMini: isPad,
             miniCorner: model?.viewport.miniCorner ?? .bottomTrailing,
-            isFullscreen: isRegularWidth ? isRegularFullscreen : nil
+            isFullscreen: isRegularWidth ? isRegularFullscreen : nil,
+            tabStripHeight: showsTabStrip ? Self.tabStripHeight : 0
         )
+    }
+
+    /// The strip shows on iPad once more than one tab is open.
+    private var showsTabStrip: Bool {
+        isPad && (model?.player.videoTabs?.tabs.count ?? 0) > 1
+    }
+
+    /// Lays the player out again when tabs open or close, since the strip's band comes and goes with them.
+    private func observeTabCount(_ tabs: VideoTabs) {
+        withObservationTracking {
+            _ = tabs.tabs.count
+        } onChange: { [weak self, weak tabs] in
+            Task { @MainActor [weak self, weak tabs] in
+                guard let self, let tabs, self.observedTabs === tabs else { return }
+                self.view.setNeedsLayout()
+                self.observeTabCount(tabs)
+            }
+        }
     }
 
     private func layoutPlayer() {
@@ -524,6 +569,11 @@ final class PlayerContainer: UIViewController, UIGestureRecognizerDelegate {
         hudHost.view.alpha = f.detailsOpacity
         hudHost.view.isUserInteractionEnabled = progress == 0 && model.presentation == .expanded
         hudHost.view.accessibilityElementsHidden = model.presentation != .expanded
+
+        tabStripHost.view.frame = f.tabStrip
+        tabStripHost.view.alpha = f.isFullscreen ? 0 : f.detailsOpacity
+        tabStripHost.view.isUserInteractionEnabled = progress == 0 && !f.isFullscreen && !f.tabStrip.isEmpty
+        tabStripHost.view.accessibilityElementsHidden = !tabStripHost.view.isUserInteractionEnabled
 
         mini.view.frame = f.miniControls
         mini.view.alpha = f.miniOpacity
@@ -833,6 +883,18 @@ final class PlayerContainer: UIViewController, UIGestureRecognizerDelegate {
         }
         pip.attach(nil)
         surface.attach(playerLayer: nil, webView: nil, useWeb: false)
+    }
+}
+/// Shows the tab strip once more than one tab is open, so a single video keeps the plain player.
+private struct PadVideoTabStrip: View {
+    let player: any PlayerControlling
+    let tabs: VideoTabs
+    let library: (any LibraryStore)?
+
+    var body: some View {
+        if tabs.tabs.count > 1 {
+            VideoTabStrip(player: player, tabs: tabs, library: library, tabWidth: 200)
+        }
     }
 }
 #endif

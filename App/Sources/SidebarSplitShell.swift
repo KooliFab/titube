@@ -53,6 +53,9 @@ struct SidebarSplitShell: View {
                 }
 
                 Section("Library") {
+                    if let tabs = services.videoTabs {
+                        sidebarRow(.tabs, badge: tabs.tabs.isEmpty ? nil : tabs.tabs.count)
+                    }
                     if services.offlineDownloads != nil {
                         sidebarRow(.offline, badge: activeDownloads > 0 ? activeDownloads : (offlineCount > 0 ? offlineCount : nil))
                     }
@@ -261,6 +264,10 @@ struct SidebarSplitShell: View {
             if let caster = services.remoteTV {
                 TVSessionView(caster: caster, player: player, settings: settings)
                     .safeAreaPadding(.bottom, reservedHeight)
+            }
+        case .tabs:
+            if let tabs = services.videoTabs {
+                VideoTabsListView(player: player, tabs: tabs, library: library, bottomInset: reservedHeight)
             }
         case .settings:
             SettingsView(

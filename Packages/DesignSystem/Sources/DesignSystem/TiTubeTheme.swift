@@ -10,10 +10,18 @@ import AppKit
     func callAsFunction(_ videos: [VideoSummary], _ fromPlayer: Bool)
 }
 
+/// Opens videos in player tabs from any list or menu.
+@MainActor public protocol VideoTabOpening: AnyObject, Sendable {
+    /// Opens `video` in a tab: selected and playing, or added last without interrupting playback.
+    func callAsFunction(_ video: VideoSummary, inBackground: Bool)
+}
+
 public extension EnvironmentValues {
     @Entry var pureBlackDarkMode: Bool = false
     @Entry var presentTVReceiver: (any TVReceiverPresenting)? = nil
     @Entry var remoteTVCaster: (any RemoteTVCasting)? = nil
+    @Entry var openVideoTab: (any VideoTabOpening)? = nil
+    @Entry var videoCache: (any VideoCacheManaging)? = nil
 }
 
 public enum TiTubeRadius {

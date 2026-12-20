@@ -13,6 +13,8 @@ public final class SettingsViewModel {
     public var importSucceeded = true
     public var cacheBytes: Int64 = 0
     public var cacheCleared = false
+    public var videoCacheBytes: Int64 = 0
+    public var videoCacheCleared = false
     public var confirmClearHistory = false
 
     @ObservationIgnored private let measureCacheBytes: @MainActor () -> Int64
@@ -57,6 +59,18 @@ public final class SettingsViewModel {
         clearCacheAction()
         cacheBytes = measureCacheBytes()
         cacheCleared = true
+        TiTubeHaptics.success()
+    }
+
+    public func refreshVideoCacheMetrics(_ cache: (any VideoCacheManaging)?) {
+        videoCacheBytes = cache?.diskUsageBytes() ?? 0
+        videoCacheCleared = false
+    }
+
+    public func clearVideoCache(_ cache: any VideoCacheManaging) {
+        cache.clearAll()
+        videoCacheBytes = cache.diskUsageBytes()
+        videoCacheCleared = true
         TiTubeHaptics.success()
     }
 

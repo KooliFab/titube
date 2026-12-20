@@ -115,9 +115,61 @@ public final class MockPlayerController: PlayerControlling {
         return (currentQueueIndex ?? 0) + 1 < queue.count
     }
 
-    public init() {}
+    public let videoTabs: VideoTabs?
+
+    public init(videoTabs: VideoTabs? = nil) {
+        self.videoTabs = videoTabs
+    }
 
     public func play(_ video: VideoSummary) {
+        if let videoTabs {
+            if videoTabs.contains(videoID: video.id) {
+                videoTabs.select(id: video.id)
+            } else if mode == .video, let id = current?.id, videoTabs.activeID == id {
+                videoTabs.replaceActive(with: video)
+            } else {
+                videoTabs.open(video)
+            }
+        }
+        show(video)
+    }
+
+    public func openInTab(_ video: VideoSummary) {
+        guard let videoTabs else { return play(video) }
+        videoTabs.open(video)
+        show(video)
+    }
+
+    public func openInBackgroundTab(_ video: VideoSummary) {
+        videoTabs?.openInBackground(video)
+    }
+
+    public func selectTab(id: String) {
+        guard let tab = videoTabs?.select(id: id) else { return }
+        show(tab.video)
+    }
+
+    public func closeTab(id: String) {
+        guard let videoTabs, videoTabs.contains(videoID: id) else { return }
+        let closingCurrent = mode == .video && current?.id == id && videoTabs.activeID == id
+        let successor = videoTabs.close(id: id)
+        guard closingCurrent else { return }
+        if let successor { show(successor.video) } else { close() }
+    }
+
+    public func moveTabs(fromOffsets: IndexSet, toOffset: Int) {
+        videoTabs?.move(fromOffsets: fromOffsets, toOffset: toOffset)
+    }
+
+    public func nextTab() {
+        if let id = videoTabs?.nextID { selectTab(id: id) }
+    }
+
+    public func previousTab() {
+        if let id = videoTabs?.previousID { selectTab(id: id) }
+    }
+
+    private func show(_ video: VideoSummary) {
         mode = .video
         if current?.id != video.id {
             current = video

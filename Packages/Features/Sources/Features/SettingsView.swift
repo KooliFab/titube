@@ -14,6 +14,7 @@ public struct SettingsView<AccountSection: View>: View {
     @Binding private var showImporter: Bool
     @Environment(\.dismiss) private var dismiss
     @Environment(\.offlineLibrary) private var offline
+    @Environment(\.videoCache) private var videoCache
     @Environment(\.platformPolicy) private var policy
     @State private var viewModel = SettingsViewModel()
 
@@ -228,6 +229,20 @@ public struct SettingsView<AccountSection: View>: View {
                     )
                 }
 
+                if let videoCache {
+                    LabeledContent("Tab video cache", value: SettingsViewModel.formattedBytes(viewModel.videoCacheBytes))
+
+                    Button {
+                        viewModel.clearVideoCache(videoCache)
+                    } label: {
+                        Label(
+                            viewModel.videoCacheCleared ? String(localized: "Cache cleared") : String(localized: "Clear tab video cache"),
+                            systemImage: viewModel.videoCacheCleared ? "checkmark.circle" : "trash"
+                        )
+                    }
+                    .accessibilityIdentifier("settings.clearVideoCache")
+                }
+
                 if !library.watchHistory().isEmpty {
                     Button("Clear watch history", role: .destructive) {
                         viewModel.confirmClearHistory = true
@@ -278,6 +293,7 @@ public struct SettingsView<AccountSection: View>: View {
         }
         .onAppear {
             viewModel.refreshCacheMetrics()
+            viewModel.refreshVideoCacheMetrics(videoCache)
         }
     }
 }

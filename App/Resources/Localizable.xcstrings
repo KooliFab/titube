@@ -1429,6 +1429,23 @@
         }
       }
     },
+    "Clean Up": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clean Up"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faire le tri"
+          }
+        }
+      }
+    },
     "Clear": {
       "extractionState": "manual",
       "localizations": {
@@ -1531,6 +1548,23 @@
         }
       }
     },
+    "Clear tab video cache": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear tab video cache"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vider le cache vidéo des onglets"
+          }
+        }
+      }
+    },
     "Clear thumbnail cache": {
       "extractionState": "manual",
       "localizations": {
@@ -1582,6 +1616,57 @@
         }
       }
     },
+    "Close All Tabs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close All Tabs"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermer tous les onglets"
+          }
+        }
+      }
+    },
+    "Close Almost-Finished Tabs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close Almost-Finished Tabs"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermer les onglets presque terminés"
+          }
+        }
+      }
+    },
+    "Close Other Tabs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close Other Tabs"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermer les autres onglets"
+          }
+        }
+      }
+    },
     "Close Player": {
       "extractionState": "manual",
       "localizations": {
@@ -1599,6 +1684,40 @@
         }
       }
     },
+    "Close Tab": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close Tab"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermer l’onglet"
+          }
+        }
+      }
+    },
+    "Close Watched Tabs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close Watched Tabs"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermer les onglets vus"
+          }
+        }
+      }
+    },
     "Close player": {
       "extractionState": "manual",
       "localizations": {
@@ -1612,6 +1731,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fermer le lecteur"
+          }
+        }
+      }
+    },
+    "Close tab %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close tab %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermer l’onglet %@"
+          }
+        }
+      }
+    },
+    "Close the tabs you have almost finished to keep switching fast.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close the tabs you have almost finished to keep switching fast."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermez les onglets presque terminés pour que le passage de l’un à l’autre reste rapide."
           }
         }
       }
@@ -3673,6 +3826,57 @@
         }
       }
     },
+    "Many Tabs Open": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Many Tabs Open"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beaucoup d’onglets ouverts"
+          }
+        }
+      }
+    },
+    "Mark as Unwatched": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mark as Unwatched"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marquer comme non vu"
+          }
+        }
+      }
+    },
+    "Mark as Watched": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mark as Watched"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marquer comme vu"
+          }
+        }
+      }
+    },
     "Maximum quality": {
       "extractionState": "manual",
       "localizations": {
@@ -3788,6 +3992,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Plus d’options"
+          }
+        }
+      }
+    },
+    "Move to Watch Later": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move to Watch Later"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déplacer vers À regarder plus tard"
           }
         }
       }
@@ -3996,6 +4217,23 @@
         }
       }
     },
+    "Next Tab": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next Tab"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onglet suivant"
+          }
+        }
+      }
+    },
     "Next Track": {
       "extractionState": "manual",
       "localizations": {
@@ -4043,6 +4281,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aucun fichier .m4a"
+          }
+        }
+      }
+    },
+    "No Open Tabs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Open Tabs"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun onglet ouvert"
           }
         }
       }
@@ -4897,6 +5152,40 @@
         }
       }
     },
+    "Open in Background Tab": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open in Background Tab"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir en arrière-plan"
+          }
+        }
+      }
+    },
+    "Open in Tab": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open in Tab"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir dans un onglet"
+          }
+        }
+      }
+    },
     "Open this YouTube link": {
       "extractionState": "manual",
       "localizations": {
@@ -4910,6 +5199,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ouvrir ce lien YouTube"
+          }
+        }
+      }
+    },
+    "Open videos in tabs from their menu to watch them one after another.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open videos in tabs from their menu to watch them one after another."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrez des vidéos dans des onglets depuis leur menu pour les regarder à la suite."
           }
         }
       }
@@ -5573,6 +5879,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lit la vidéo YouTube du lien ou du texte partagé."
+          }
+        }
+      }
+    },
+    "Previous Tab": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previous Tab"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onglet précédent"
           }
         }
       }
@@ -6614,6 +6937,23 @@
         }
       }
     },
+    "Send All Tabs to TV…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send All Tabs to TV…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoyer tous les onglets sur la TV…"
+          }
+        }
+      }
+    },
     "Send interrupted · %lld of %lld confirmed.": {
       "extractionState": "manual",
       "localizations": {
@@ -6729,6 +7069,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lien ou texte partagé"
+          }
+        }
+      }
+    },
+    "Show All Tabs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show All Tabs"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher tous les onglets"
           }
         }
       }
@@ -8042,6 +8399,57 @@
         }
       }
     },
+    "Tab Actions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tab Actions"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actions des onglets"
+          }
+        }
+      }
+    },
+    "Tab video cache": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tab video cache"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cache vidéo des onglets"
+          }
+        }
+      }
+    },
+    "Tabs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tabs"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onglets"
+          }
+        }
+      }
+    },
     "Tap \"Audio .m4a\" on a track or playlist to listen offline.": {
       "extractionState": "manual",
       "localizations": {
@@ -9330,6 +9738,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "À regarder plus tard"
+          }
+        }
+      }
+    },
+    "Watched": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watched"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vu"
           }
         }
       }

@@ -14,6 +14,7 @@ enum SidebarDestination: String, CaseIterable, Identifiable, Hashable {
     case offline
     case settings
     case tv
+    case tabs
 
     var id: String { rawValue }
 
@@ -28,6 +29,7 @@ enum SidebarDestination: String, CaseIterable, Identifiable, Hashable {
         case .watchLater: "Watch Later"
         case .offline: "Downloads"
         case .tv: "TV"
+        case .tabs: "Tabs"
         case .settings: "Settings"
         }
     }
@@ -43,6 +45,7 @@ enum SidebarDestination: String, CaseIterable, Identifiable, Hashable {
         case .watchLater: "bookmark"
         case .offline: "arrow.down.circle"
         case .tv: "tv"
+        case .tabs: "rectangle.on.rectangle"
         case .settings: "gearshape"
         }
     }
@@ -97,6 +100,45 @@ struct TiTubeCommands: Commands {
                 navigation.showDirectLinkPrompt = true
             }
             .keyboardShortcut("l", modifiers: .command)
+
+            // Listed before the window's Close item so ⌘W closes the tab while the player is expanded.
+            if let services, let active = services.videoTabs?.activeID,
+               services.player.presentation == .expanded, services.player.mode == .video {
+                Button("Close Tab") { services.player.closeTab(id: active) }
+                    .keyboardShortcut("w", modifiers: .command)
+            }
+        }
+
+        if let services, let tabs = services.videoTabs {
+            let player = services.player
+            CommandMenu("Tabs") {
+                // "}" and "{" are ⇧] and ⇧[: these menu items read ⇧⌘] and ⇧⌘[.
+                Button("Next Tab") { player.nextTab() }
+                    .keyboardShortcut("}", modifiers: .command)
+                    .disabled(tabs.nextID == nil)
+                Button("Previous Tab") { player.previousTab() }
+                    .keyboardShortcut("{", modifiers: .command)
+                    .disabled(tabs.previousID == nil)
+                #if os(macOS)
+                Button("Show All Tabs") {
+                    if player.presentation == .expanded { player.presentation = .minimized }
+                    navigation.select(.tabs)
+                }
+                #endif
+
+                if !tabs.isEmpty {
+                    Divider()
+                    // ⌘1–⌘6 already switch sections, so tabs use ⌥⌘1–⌥⌘9.
+                    ForEach(Array(tabs.tabs.prefix(9).enumerated()), id: \.element.id) { index, tab in
+                        Button {
+                            player.selectTab(id: tab.id)
+                        } label: {
+                            Text(verbatim: tab.video.title.isEmpty ? String(localized: "Untitled video") : tab.video.title)
+                        }
+                        .keyboardShortcut(KeyEquivalent(Character(String(index + 1))), modifiers: [.command, .option])
+                    }
+                }
+            }
         }
 
         CommandMenu("Navigation") {

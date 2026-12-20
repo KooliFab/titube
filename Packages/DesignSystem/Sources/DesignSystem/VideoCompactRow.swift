@@ -12,6 +12,7 @@ public struct VideoCompactRow<ActionsMenu: View>: View {
     private let onPlay: () -> Void
     private let actionsMenu: () -> ActionsMenu
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.openVideoTab) private var openVideoTab
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.pureBlackDarkMode) private var pureBlack
 
@@ -40,8 +41,7 @@ public struct VideoCompactRow<ActionsMenu: View>: View {
     public var body: some View {
         HStack(alignment: .top, spacing: 6) {
             Button {
-                dismissPlatformKeyboard()
-                onPlay()
+                playOrOpenInBackground(video, opener: openVideoTab, play: onPlay)
             } label: {
                 let layout = typeSize.isAccessibilitySize
                     ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))

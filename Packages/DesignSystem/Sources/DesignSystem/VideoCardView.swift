@@ -11,6 +11,7 @@ public struct VideoCardView<ActionsMenu: View>: View {
     private let onPlay: () -> Void
     private let onOpenChannel: (() -> Void)?
     private let actionsMenu: () -> ActionsMenu
+    @Environment(\.openVideoTab) private var openVideoTab
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.pureBlackDarkMode) private var pureBlack
 
@@ -41,8 +42,7 @@ public struct VideoCardView<ActionsMenu: View>: View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         VStack(alignment: .leading, spacing: compact ? 7 : 11) {
             Button {
-                dismissPlatformKeyboard()
-                onPlay()
+                playOrOpenInBackground(video, opener: openVideoTab, play: onPlay)
             } label: {
                 VideoThumbnailView(
                     video: video,
@@ -85,8 +85,7 @@ public struct VideoCardView<ActionsMenu: View>: View {
             }
 
             Button {
-                dismissPlatformKeyboard()
-                onPlay()
+                playOrOpenInBackground(video, opener: openVideoTab, play: onPlay)
             } label: {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(video.title.isEmpty ? String(localized: "Untitled video") : video.title)
@@ -126,8 +125,7 @@ public struct VideoCardView<ActionsMenu: View>: View {
     private var compactDetailsRow: some View {
         HStack(alignment: .top, spacing: 4) {
             Button {
-                dismissPlatformKeyboard()
-                onPlay()
+                playOrOpenInBackground(video, opener: openVideoTab, play: onPlay)
             } label: {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(video.title.isEmpty ? String(localized: "Untitled video") : video.title)

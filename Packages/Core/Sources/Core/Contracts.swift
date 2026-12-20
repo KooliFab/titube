@@ -301,7 +301,38 @@ public protocol PlayerControlling:
     PlaybackOptionsControlling,
     AudioVolumeControlling,
     SponsorSkipControlling,
-    PlaybackQueueControlling {}
+    PlaybackQueueControlling,
+    VideoTabControlling {}
+
+/// Video tabs driven by the player: switching tabs saves the current position and resumes the selected tab.
+@MainActor
+public protocol VideoTabControlling: AnyObject {
+    /// The open video tabs, or `nil` when this player has none.
+    var videoTabs: VideoTabs? { get }
+
+    /// Opens `video` in a new tab after the active one and plays it (selects its tab when already open).
+    func openInTab(_ video: VideoSummary)
+    /// Adds `video` as the last tab without interrupting playback.
+    func openInBackgroundTab(_ video: VideoSummary)
+    /// Selects a tab and plays its video from its saved position.
+    func selectTab(id: String)
+    /// Closes a tab; closing the playing tab plays the tab that becomes active, or closes the player.
+    func closeTab(id: String)
+    func moveTabs(fromOffsets: IndexSet, toOffset: Int)
+    func nextTab()
+    func previousTab()
+}
+
+public extension VideoTabControlling {
+    var videoTabs: VideoTabs? { nil }
+    func openInTab(_ video: VideoSummary) {}
+    func openInBackgroundTab(_ video: VideoSummary) {}
+    func selectTab(id: String) {}
+    func closeTab(id: String) {}
+    func moveTabs(fromOffsets: IndexSet, toOffset: Int) {}
+    func nextTab() {}
+    func previousTab() {}
+}
 
 public extension PlaybackTransportControlling {
     var bufferedPosition: TimeInterval { 0 }
@@ -433,6 +464,19 @@ public extension WatchHistoryStore {
 public protocol PlaybackPositionStore: AnyObject {
     func savePosition(_ seconds: TimeInterval, videoID: String)
     func position(videoID: String) -> TimeInterval?
+}
+
+/// The disk cache of streamed tab videos, as Settings shows and clears it.
+public protocol VideoCacheManaging: AnyObject, Sendable {
+    func diskUsageBytes() -> Int64
+    func clearAll()
+}
+
+/// Persists the open video tabs so they come back after relaunch.
+@MainActor
+public protocol VideoTabStore: AnyObject {
+    func loadVideoTabs() -> VideoTabsSnapshot
+    func saveVideoTabs(_ snapshot: VideoTabsSnapshot)
 }
 
 @MainActor

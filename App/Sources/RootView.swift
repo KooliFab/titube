@@ -161,6 +161,8 @@ struct RootView: View {
         @Bindable var browser = navigation.browserController
         return shellWithPlayer
         .environment(\.presentTVReceiver, services.remoteTV == nil ? nil : navigation)
+        .environment(\.openVideoTab, services.tabOpener)
+        .environment(\.videoCache, services.videoCache)
         .sheet(item: $navigation.tvSheet) { selection in
             if let caster = services.remoteTV {
                 NavigationStack {
@@ -266,6 +268,18 @@ private struct FeedVideoActionsView: View {
                     Section {
                         Text(video.title).font(.headline)
                         if !video.channelName.isEmpty { Text(video.channelName).foregroundStyle(.secondary) }
+                    }
+                    if let openTab = services.tabOpener {
+                        Section {
+                            Button("Open in Tab", systemImage: "plus.rectangle.on.rectangle") {
+                                openTab(video, inBackground: false)
+                                dismiss()
+                            }
+                            Button("Open in Background Tab", systemImage: "rectangle.stack.badge.plus") {
+                                openTab(video, inBackground: true)
+                                dismiss()
+                            }
+                        }
                     }
                     Section {
                         let saved = services.library.isInWatchLater(videoID: video.id)

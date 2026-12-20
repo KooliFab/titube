@@ -31,6 +31,12 @@ final class AppServices {
     let musicLibrary: any MusicLibraryStore
     let player: any PlayerControlling
     let nativePlayer: PlayerController?
+    /// Open video tabs, shared by every scene and restored from the library at launch.
+    let videoTabs: VideoTabs?
+    /// Opens videos in tabs from lists and menus; `nil` when the player has no tabs.
+    let tabOpener: (any VideoTabOpening)?
+    /// Disk cache of streamed tab videos, shown in Settings; `nil` in UI tests.
+    let videoCache: (any VideoCacheManaging)?
     let webPlayer: WebPlayerView?
     let settings: PlaybackSettings
     let googleSubscriptions: YouTubeSubscriptionSync
@@ -152,8 +158,13 @@ final class AppServices {
             } else {
                 remoteTV = nil
             }
-            player = MockPlayerController()
+            let tabs = VideoTabs()
+            let mockPlayer = MockPlayerController(videoTabs: tabs)
+            player = mockPlayer
             nativePlayer = nil
+            videoTabs = tabs
+            tabOpener = PlayerTabOpener(player: mockPlayer)
+            videoCache = nil
             webPlayer = nil
             settings = PlaybackSettings(defaults: nil)
             return
@@ -171,6 +182,18 @@ final class AppServices {
         let webPlayer = WebPlayerView()
         let resolver = YouTubeKitResolver(allowRemote: { settings.allowRemote })
         let downloads = OfflineDownloads(resolver: resolver)
+        let videoTabs = VideoTabs(store: library)
+        // Smaller on iOS, where storage is tighter; the system can also purge it, as it lives in Caches.
+        #if os(macOS)
+        let videoCacheLimit: Int64 = 2 << 30
+        #else
+        let videoCacheLimit: Int64 = 512 << 20
+        #endif
+        // A verification run must leave nothing for the real app to restore.
+        let journal = liveVideoID == nil ? TabSessionJournal() : nil
+        let videoCache = liveVideoID == nil
+            ? MediaDiskCache(directory: MediaDiskCache.defaultDirectory(), limit: videoCacheLimit)
+            : nil
         let playback = PlayerController(
             resolver: resolver,
             web: webPlayer,
@@ -187,7 +210,10 @@ final class AppServices {
             saveSubtitlesPreference: { settings.subtitlesEnabled = $0 },
             loadPosition: { library.position(videoID: $0) },
             savePosition: { library.savePosition($0, videoID: $1) },
-            fetchRadioQueue: { videoID in try await musicCatalog.radioQueue(for: videoID) }
+            fetchRadioQueue: { videoID in try await musicCatalog.radioQueue(for: videoID) },
+            videoTabs: videoTabs,
+            mediaCache: videoCache,
+            journal: journal
         )
         catalog = YouTubeCatalog()
         self.musicCatalog = musicCatalog
@@ -198,8 +224,16 @@ final class AppServices {
         remoteTV = RemoteTVClient(defaults: liveVideoID == nil ? .standard : nil)
         player = playback
         nativePlayer = playback
+        self.videoTabs = videoTabs
+        tabOpener = PlayerTabOpener(player: playback)
+        self.videoCache = videoCache
         self.webPlayer = webPlayer
         self.settings = settings
+
+        if let journal {
+            journal.observeLifecycle()
+            if let restoredID = journal.beginRun() { playback.restoreTab(id: restoredID) }
+        }
 
         #if DEBUG
         if let liveVideoID {
@@ -208,6 +242,21 @@ final class AppServices {
             playback.play(VideoSummary(id: liveVideoID, title: "Verification Playback", thumbnailURL: thumbnail))
         }
         #endif
+    }
+}
+
+@MainActor
+private final class PlayerTabOpener: VideoTabOpening {
+    private let player: any PlayerControlling
+
+    init(player: any PlayerControlling) { self.player = player }
+
+    func callAsFunction(_ video: VideoSummary, inBackground: Bool) {
+        if inBackground {
+            player.openInBackgroundTab(video)
+        } else {
+            player.openInTab(video)
+        }
     }
 }
 

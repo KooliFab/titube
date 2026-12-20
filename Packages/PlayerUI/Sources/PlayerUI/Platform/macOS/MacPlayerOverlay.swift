@@ -151,7 +151,28 @@ struct MacPlayerOverlay: View {
                 videoStage(video: video, cornerRadius: 0)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .ignoresSafeArea()
-            } else if isTwoColumn {
+            } else {
+                VStack(spacing: 0) {
+                    if let tabs = player.videoTabs, tabs.tabs.count > 1 {
+                        VideoTabStrip(player: player, tabs: tabs, library: library)
+                            .padding(.horizontal, 20)
+                            .padding(.top, 10)
+                    }
+                    windowedContent(video: video, channel: channel, size: size, isTwoColumn: isTwoColumn)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func windowedContent(
+        video: VideoSummary,
+        channel: ChannelSummary,
+        size: CGSize,
+        isTwoColumn: Bool
+    ) -> some View {
+        Group {
+            if isTwoColumn {
                 let sidebarWidth = min(376, max(320, round(size.width * 0.29)))
                 let leftWidth = max(460, size.width - sidebarWidth - 60)
                 let maxVideoHeight = max(280, size.height * 0.68)

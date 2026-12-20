@@ -1,6 +1,9 @@
+import Core
 import SwiftUI
 #if os(iOS)
 import UIKit
+#elseif os(macOS)
+import AppKit
 #endif
 
 /// Centralizes platform-specific SwiftUI modifiers so Feature and Player views stay 100% free of `#if os(...)`.
@@ -121,6 +124,28 @@ public extension View {
         #else
         self.searchable(text: text, prompt: prompt)
         #endif
+    }
+}
+
+/// Whether the click being handled asks for a background tab (⌘-click on macOS).
+@MainActor
+public var platformOpensInBackground: Bool {
+    #if os(macOS)
+    // The click's own modifiers, which outlast the key being released before the action runs.
+    (NSApp.currentEvent?.modifierFlags ?? NSEvent.modifierFlags).contains(.command)
+    #else
+    false
+    #endif
+}
+
+/// Plays `video`, or opens it in a background tab on ⌘-click when tabs are available.
+@MainActor
+public func playOrOpenInBackground(_ video: VideoSummary, opener: (any VideoTabOpening)?, play: () -> Void) {
+    dismissPlatformKeyboard()
+    if let opener, platformOpensInBackground {
+        opener(video, inBackground: true)
+    } else {
+        play()
     }
 }
 

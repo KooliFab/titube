@@ -93,6 +93,7 @@ struct TiTubeApp: App {
                 }
                 .environment(\.offlineLibrary, services.offlineDownloads)
                 .environment(\.remoteTVCaster, services.remoteTV)
+                .environment(\.videoCache, services.videoCache)
                 .environment(\.platformPolicy, .mac)
                 .preferredColorScheme(services.settings.appearanceMode.colorScheme)
                 .environment(\.pureBlackDarkMode, services.settings.pureBlackDarkMode)

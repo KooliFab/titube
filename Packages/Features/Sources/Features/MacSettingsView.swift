@@ -11,6 +11,7 @@ public struct MacSettingsView<AccountSection: View>: View {
     @State private var showImporter = false
     @State private var viewModel = SettingsViewModel()
     @Environment(\.offlineLibrary) private var offline
+    @Environment(\.videoCache) private var videoCache
 
     public init(
         library: any LibraryStore,
@@ -34,6 +35,12 @@ public struct MacSettingsView<AccountSection: View>: View {
                 Section("Storage & Cache") {
                     if offline != nil {
                         LabeledContent("Offline videos", value: SettingsViewModel.formattedBytes(offlineBytes))
+                    }
+                    if let videoCache {
+                        LabeledContent("Tab video cache", value: SettingsViewModel.formattedBytes(viewModel.videoCacheBytes))
+                        Button(viewModel.videoCacheCleared ? String(localized: "Cache cleared") : String(localized: "Clear tab video cache")) {
+                            viewModel.clearVideoCache(videoCache)
+                        }
                     }
                     LabeledContent("Thumbnail cache", value: SettingsViewModel.formattedBytes(viewModel.cacheBytes))
                     HStack {
@@ -146,6 +153,7 @@ public struct MacSettingsView<AccountSection: View>: View {
         }
         .onAppear {
             viewModel.refreshCacheMetrics()
+            viewModel.refreshVideoCacheMetrics(videoCache)
         }
     }
 }

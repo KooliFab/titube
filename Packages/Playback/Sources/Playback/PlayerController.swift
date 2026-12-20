@@ -51,6 +51,7 @@ public final class PlayerController: PlayerControlling {
     }
 
     public var canPlayPrevious: Bool {
+        if mode == .video { return isPlayingActiveTab && videoTabs?.previousID != nil }
         guard mode == .music, !queue.isEmpty else { return false }
         if position > 3 { return true }
         if repeatMode == .all { return queue.count > 1 }
@@ -58,9 +59,19 @@ public final class PlayerController: PlayerControlling {
     }
 
     public var canPlayNext: Bool {
+        if mode == .video { return isPlayingActiveTab && videoTabs?.nextID != nil }
         guard mode == .music, !queue.isEmpty else { return false }
         if repeatMode == .all { return queue.count > 1 }
         return (currentQueueIndex ?? 0) + 1 < queue.count
+    }
+
+    /// Open video tabs; `nil` keeps the player to a single video, as before tabs existed.
+    public let videoTabs: VideoTabs?
+
+    /// Whether the video on screen is the active tab's.
+    private var isPlayingActiveTab: Bool {
+        guard mode == .video, let id = current?.id else { return false }
+        return videoTabs?.activeID == id
     }
 
     private let player: AVPlayer
@@ -113,6 +124,30 @@ public final class PlayerController: PlayerControlling {
     @ObservationIgnored private var scrubThrottleTask: Task<Void, Never>?
     private var downloadedQueue = false
     private var playingLocalFile = false
+    /// Resolves warm tabs' streams ahead of time; `nil` without tabs.
+    @ObservationIgnored private let prefetcher: StreamPrefetcher?
+    @ObservationIgnored private var memoryMonitor: MemoryPressureMonitor?
+    @ObservationIgnored private var memoryConstrainedUntil: ContinuousClock.Instant?
+    @ObservationIgnored private var usedPrefetchedURL = false
+    /// Keeps tab videos' streamed bytes on disk; `nil` disables the cache.
+    @ObservationIgnored private let mediaCache: MediaDiskCache?
+    /// How the current item reads through the disk cache, `nil` when it streams directly. Holding it keeps the
+    /// route alive: the asset only holds a progressive loader weakly, and an HLS session's routes end with it.
+    @ObservationIgnored private var cachedStream: CachedStream?
+    /// Serves HLS streams of tab videos through the disk cache.
+    @ObservationIgnored private let hlsProxy: HLSCacheProxy?
+    /// Records which tab the player shows, to bring it back after the app ends without a proper exit.
+    @ObservationIgnored private let journal: TabSessionJournal?
+    /// Set when the current video must stream directly: its cached item failed, or AirPlay took over.
+    @ObservationIgnored private var cacheBypassed = false
+    @ObservationIgnored private var nativeHeight = 0
+
+    /// How many tabs besides the active one have their stream resolved ahead of time.
+    static let warmTabLimit = 2
+    /// How many tabs keep the frame they stopped on.
+    static let tabSnapshotLimit = 8
+    /// How long tabs stay cold after the system reports memory pressure.
+    static let memoryPressureCooldown: Duration = .seconds(180)
     #if os(iOS) || os(macOS)
     @ObservationIgnored private var systemSession: SystemPlaybackSession?
     #endif
@@ -134,6 +169,9 @@ public final class PlayerController: PlayerControlling {
         loadPosition: @escaping @MainActor (String) -> TimeInterval? = { _ in nil },
         savePosition: @escaping @MainActor (TimeInterval, String) -> Void = { _, _ in },
         fetchRadioQueue: (@Sendable (String) async throws -> [Core.MusicTrack])? = nil,
+        videoTabs: VideoTabs? = nil,
+        mediaCache: MediaDiskCache? = nil,
+        journal: TabSessionJournal? = nil,
         autoResumeDelay: Duration = .milliseconds(700)
     ) {
         let player = AVPlayer()
@@ -156,17 +194,44 @@ public final class PlayerController: PlayerControlling {
         self.loadPosition = loadPosition
         self.savePosition = savePosition
         self.fetchRadioQueue = fetchRadioQueue
+        self.videoTabs = videoTabs
+        self.mediaCache = videoTabs == nil ? nil : mediaCache
+        hlsProxy = self.mediaCache.map { HLSCacheProxy(cache: $0) }
+        self.journal = videoTabs == nil ? nil : journal
+        hlsProxy?.start()
         self.autoResumeDelay = autoResumeDelay
+        prefetcher = videoTabs == nil ? nil : StreamPrefetcher(resolver: resolver)
+        if videoTabs != nil {
+            memoryMonitor = MemoryPressureMonitor { [weak self] in self?.handleMemoryPressure() }
+        }
     }
 
+    /// Plays `video`. With tabs, the video replaces the active tab's when that tab is on screen, selects its tab
+    /// when it is already open, and otherwise opens in a new tab after the active one.
     public func play(_ video: VideoSummary) {
+        if let videoTabs {
+            if videoTabs.contains(videoID: video.id) {
+                videoTabs.select(id: video.id)
+                videoTabs.updateMetadata(video)
+            } else if isPlayingActiveTab {
+                videoTabs.replaceActive(with: video)
+            } else {
+                videoTabs.open(video)
+            }
+        }
+        playVideo(video, targetPresentation: .expanded)
+    }
+
+    private func playVideo(_ video: VideoSummary, targetPresentation: PlayerPresentation, autoplay: Bool = true) {
         let local = localMedia(for: video.id, audioOnly: false)
         downloadedQueue = false
         if mode == .video, current?.id == video.id, playbackError == nil, playingLocalFile == (local != nil) {
-            presentation = .expanded
-            setPlaying(true)
+            presentation = targetPresentation
+            if autoplay { setPlaying(true) }
+            updateSystemCommands()
             return
         }
+        captureTabSnapshot()
         mode = .video
         musicVisualMode = .song
         queue = []
@@ -178,13 +243,204 @@ public final class PlayerController: PlayerControlling {
         startItem(
             video: video,
             album: nil,
-            targetPresentation: .expanded,
+            targetPresentation: targetPresentation,
             resumeAt: nil,
-            preferAudioOnly: false
+            preferAudioOnly: false,
+            autoplay: autoplay
         )
     }
 
+    // MARK: - Video tabs
+
+    public func openInTab(_ video: VideoSummary) {
+        guard let videoTabs else {
+            play(video)
+            return
+        }
+        videoTabs.open(video)
+        playVideo(video, targetPresentation: .expanded)
+    }
+
+    public func openInBackgroundTab(_ video: VideoSummary) {
+        guard let videoTabs else { return }
+        videoTabs.openInBackground(video)
+        updateSystemCommands()
+        refreshTabTiers()
+    }
+
+    public func selectTab(id: String) {
+        guard let tab = videoTabs?.select(id: id) else { return }
+        playTab(tab, autoplay: true)
+    }
+
+    /// Brings back the tab the player showed when the app last ended without a proper exit: selected, in the
+    /// minimized player, paused at its saved position.
+    public func restoreTab(id: String) {
+        guard current == nil, let tab = videoTabs?.select(id: id) else {
+            journal?.recovered()
+            return
+        }
+        playVideo(tab.video, targetPresentation: .minimized, autoplay: false)
+    }
+
+    public func closeTab(id: String) {
+        guard let videoTabs, videoTabs.contains(videoID: id) else { return }
+        let closingPlayingTab = isPlayingActiveTab && current?.id == id
+        let shouldPlay = wantsPlayback || didEnd
+        let successor = videoTabs.close(id: id)
+        guard closingPlayingTab else {
+            updateSystemCommands()
+            refreshTabTiers()
+            return
+        }
+        if let successor {
+            playTab(successor, autoplay: shouldPlay)
+        } else {
+            close()
+        }
+    }
+
+    public func moveTabs(fromOffsets: IndexSet, toOffset: Int) {
+        videoTabs?.move(fromOffsets: fromOffsets, toOffset: toOffset)
+        updateSystemCommands()
+        refreshTabTiers()
+    }
+
+    public func nextTab() {
+        guard let id = videoTabs?.nextID else { return }
+        selectTab(id: id)
+    }
+
+    public func previousTab() {
+        guard let id = videoTabs?.previousID else { return }
+        selectTab(id: id)
+    }
+
+    /// Plays a tab's video from its saved position, keeping the player's current size.
+    private func playTab(_ tab: VideoTab, autoplay: Bool) {
+        let target: PlayerPresentation = presentation == .hidden ? .expanded : presentation
+        playVideo(tab.video, targetPresentation: target, autoplay: autoplay)
+    }
+
+    /// Marks the finished tab watched and, when enabled, moves on to the next unwatched tab.
+    private func advanceTabsAfterEnd() {
+        guard let videoTabs, isPlayingActiveTab, let id = current?.id else { return }
+        videoTabs.setWatched(true, id: id)
+        guard videoTabs.autoAdvance, let nextID = videoTabs.nextUnwatchedID(after: id) else {
+            updateSystemCommands()
+            refreshTabTiers()
+            return
+        }
+        selectTab(id: nextID)
+    }
+
+    // MARK: - Tab tiers
+
+    /// Whether memory pressure was reported recently, which keeps every tab but the active one cold.
+    private var isMemoryConstrained: Bool {
+        guard let memoryConstrainedUntil else { return false }
+        return ContinuousClock.now < memoryConstrainedUntil
+    }
+
+    /// Resolves the warm tabs' streams once the active tab is playing natively, and forgets the others'.
+    private func refreshTabTiers() {
+        guard let prefetcher, let videoTabs else { return }
+        let height = max(1, maxHeight())
+        guard isPlayingActiveTab, !isMemoryConstrained, !forceWeb(),
+              !ProcessInfo.processInfo.isLowPowerModeEnabled else {
+            prefetcher.prefetch([], maxHeight: height)
+            return
+        }
+        // Wait for the active video so warming never competes with it.
+        guard nativePrepared, !usingFallback else { return }
+        let warm = videoTabs.warmIDs(limit: Self.warmTabLimit).filter { offlineURL($0) == nil }
+        prefetcher.prefetch(warm, maxHeight: height)
+        videoTabs.trimSnapshots(limit: Self.tabSnapshotLimit)
+    }
+
+    /// Makes every tab but the active one cold: drops resolved streams and snapshots, and stops warming tabs for a while.
+    func handleMemoryPressure() {
+        memoryConstrainedUntil = .now + Self.memoryPressureCooldown
+        prefetcher?.purge()
+        videoTabs?.dropSnapshots()
+    }
+
+    /// Keeps the frame the active tab's video is leaving, for its tab thumbnail.
+    private func captureTabSnapshot() {
+        guard let videoTabs, mode == .video, let id = current?.id, videoTabs.contains(videoID: id),
+              nativePrepared, !usingFallback, !isMemoryConstrained, let item = player.currentItem else { return }
+        // AVAsset is immutable once loaded; the generator only reads it.
+        nonisolated(unsafe) let asset = item.asset
+        let time = item.currentTime()
+        // A cached asset reads through its loader or proxy session, which the asset does not retain.
+        let stream = cachedStream
+        Task { [weak self] in
+            let image = await TabSnapshotter.image(of: asset, at: time)
+            withExtendedLifetime(stream) {}
+            guard let image,
+                  let self, !self.isMemoryConstrained, let videoTabs = self.videoTabs else { return }
+            videoTabs.setSnapshot(image, for: id)
+            videoTabs.trimSnapshots(limit: Self.tabSnapshotLimit)
+        }
+    }
+
+    // MARK: - Disk cache
+
+    /// A loader that plays `url` through the disk cache, for progressive streams of tab videos.
+    private func makeCachedStream(for url: URL, height: Int) -> CachedStream? {
+        guard let mediaCache, mode == .video, !cacheBypassed, !playingLocalFile, !player.isExternalPlaybackActive,
+              let id = current?.id, videoTabs?.contains(videoID: id) == true else { return nil }
+        if Self.isHLSPlaylist(url) {
+            return hlsProxy?.session(videoID: id, url: url).map(CachedStream.hls)
+        }
+        guard !Self.isStreamingPlaylist(url) else { return nil }
+        let entry = mediaCache.entry(videoID: id, streamKey: Self.streamKey(of: url, height: height))
+        return CachingResourceLoader(url: url, entry: entry).map(CachedStream.progressive)
+    }
+
+    /// Identifies the stream format within a video, so a fresh URL for the same format finds its cached bytes.
+    nonisolated static func streamKey(of url: URL, height: Int) -> String {
+        let itag = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "itag" }?.value
+        return itag.map { "itag" + $0 } ?? "h\(height)"
+    }
+
+    /// HLS playlists, which play through `HLSCacheProxy`.
+    nonisolated static func isHLSPlaylist(_ url: URL) -> Bool {
+        let path = url.path.lowercased()
+        return url.pathExtension.lowercased() == "m3u8" || path.contains("/hls_variant/") || path.contains("/hls_playlist/")
+    }
+
+    /// HLS and DASH manifests, which AVFoundation fetches piece by piece itself: a resource loader cannot cache them.
+    nonisolated static func isStreamingPlaylist(_ url: URL) -> Bool {
+        let path = url.path.lowercased()
+        return ["m3u8", "mpd"].contains(url.pathExtension.lowercased())
+            || path.contains("/manifest/") || path.contains("hls_playlist")
+            || url.host?.lowercased().hasPrefix("manifest.") == true
+    }
+
+    private func trimMediaCache() {
+        guard let mediaCache, cachedStream != nil else { return }
+        let open = Set(videoTabs?.tabs.map(\.id) ?? [])
+        hlsProxy?.setOpenVideoIDs(open)
+        Task.detached(priority: .utility) { mediaCache.trim(keepingOpen: open) }
+    }
+
+    /// AirPlay receivers fetch the stream themselves and cannot read through the app's cache: hand them the
+    /// stream's own URL, resuming where playback is.
+    fileprivate func externalPlaybackChanged(_ request: UUID) {
+        guard generation == request, player.isExternalPlaybackActive, !usingFallback, let stream = cachedStream else { return }
+        cacheBypassed = true
+        if let time = player.currentItem?.currentTime().seconds, time.isFinite { position = bounded(time) }
+        nativePrepared = false
+        isLoading = true
+        startNative(url: stream.originalURL, height: nativeHeight, request: request)
+    }
+
+    /// The URL prefetched for a warm tab, when one is ready.
+    var prefetchedVideoIDs: Set<String> { prefetcher?.resolvedIDs ?? [] }
+
     public func playMusic(_ track: Core.MusicTrack, queue incomingQueue: [Core.MusicTrack] = [], startExpanded: Bool = false) {
+        captureTabSnapshot()
         radioFetchTask?.cancel()
         downloadedQueue = false
         let resolvedQueue: [Core.MusicTrack]
@@ -305,6 +561,10 @@ public final class PlayerController: PlayerControlling {
     }
 
     public func nextTrack() {
+        if mode == .video, isPlayingActiveTab {
+            nextTab()
+            return
+        }
         guard mode == .music, !queue.isEmpty, let index = currentQueueIndex else { return }
         if repeatMode == .one {
             seek(to: 0)
@@ -322,6 +582,10 @@ public final class PlayerController: PlayerControlling {
     }
 
     public func previousTrack() {
+        if mode == .video, isPlayingActiveTab {
+            previousTab()
+            return
+        }
         guard mode == .music, !queue.isEmpty, let index = currentQueueIndex else { return }
         if position > 3 {
             seek(to: 0)
@@ -435,7 +699,10 @@ public final class PlayerController: PlayerControlling {
         playingLocalFile = useLocal
         current = video
         presentation = targetPresentation
+        journal?.showing(videoID: mode == .video && videoTabs?.contains(videoID: video.id) == true ? video.id : nil)
         duration = Self.validTime(video.duration) ?? 0
+        usedPrefetchedURL = false
+        cacheBypassed = false
         let initialPosition = explicitStart ?? loadPosition(video.id) ?? 0
         position = bounded(initialPosition)
         if duration > 0, position >= duration { position = 0 }
@@ -494,11 +761,20 @@ public final class PlayerController: PlayerControlling {
 
         let height = max(1, maxHeight())
         armWatchdog(request)
+        if !preferAudioOnly, mode == .video, let prefetched = prefetcher?.url(videoID: video.id, maxHeight: height) {
+            usedPrefetchedURL = true
+            startNative(url: prefetched, height: height, request: request)
+            return
+        }
+        resolveStream(videoID: video.id, height: height, audioOnly: preferAudioOnly, request: request)
+    }
+
+    private func resolveStream(videoID: String, height: Int, audioOnly: Bool, request: UUID) {
         resolution = Task { [weak self, resolver] in
             do {
-                let url = preferAudioOnly
-                    ? try await resolver.resolveAudioOnly(videoID: video.id)
-                    : try await resolver.resolve(videoID: video.id, maxHeight: height)
+                let url = audioOnly
+                    ? try await resolver.resolveAudioOnly(videoID: videoID)
+                    : try await resolver.resolve(videoID: videoID, maxHeight: height)
                 guard !Task.isCancelled, self?.generation == request else { return }
                 self?.startNative(url: url, height: height, request: request)
             } catch {
@@ -841,7 +1117,9 @@ public final class PlayerController: PlayerControlling {
 
     public func close() {
         persist()
+        journal?.showing(videoID: nil)
         resetMedia()
+        prefetcher?.purge()
         radioFetchTask?.cancel()
         radioFetchTask = nil
         sleepTimerTask?.cancel()
@@ -909,13 +1187,27 @@ public final class PlayerController: PlayerControlling {
         nativePrepared = false
         localAudioDuration = nil
         nativeSeek = nil
+        cachedStream = nil
         clearScrubPreviewState()
         player.pause()
         player.replaceCurrentItem(with: nil)
     }
 
     private func startNative(url: URL, height: Int, request: UUID) {
-        let item = AVPlayerItem(url: url)
+        nativeHeight = height
+        let item: AVPlayerItem
+        let stream = makeCachedStream(for: url, height: height)
+        cachedStream = stream
+        switch stream {
+        case let .progressive(loader):
+            let asset = AVURLAsset(url: loader.assetURL)
+            asset.resourceLoader.setDelegate(loader, queue: loader.queue)
+            item = AVPlayerItem(asset: asset)
+        case let .hls(session):
+            item = AVPlayerItem(url: session.playlistURL)
+        case nil:
+            item = AVPlayerItem(url: url)
+        }
         if let localAudioDuration {
             item.forwardPlaybackEndTime = CMTime(seconds: localAudioDuration, preferredTimescale: 60_000)
         }
@@ -929,10 +1221,27 @@ public final class PlayerController: PlayerControlling {
         guard generation == request, !usingFallback, let item = player.currentItem else { return }
         switch item.status {
         case .failed:
-            beginFallback(request)
+            if let stream = cachedStream {
+                // Try the stream directly before anything else, in case the cache was the problem.
+                cacheBypassed = true
+                cachedStream = nil
+                armWatchdog(request)
+                startNative(url: stream.originalURL, height: nativeHeight, request: request)
+            } else if usedPrefetchedURL, let id = current?.id {
+                // A prefetched URL can go stale before its stated expiry: resolve a fresh one before falling back.
+                usedPrefetchedURL = false
+                prefetcher?.invalidate(videoID: id)
+                armWatchdog(request)
+                resolveStream(videoID: id, height: max(1, maxHeight()), audioOnly: false, request: request)
+            } else {
+                beginFallback(request)
+            }
         case .readyToPlay:
             guard !nativePrepared else { return }
             nativePrepared = true
+            journal?.recovered()
+            refreshTabTiers()
+            trimMediaCache()
             acceptNativeDuration(item.duration.seconds)
             position = bounded(position)
             if let localAudioDuration, position >= localAudioDuration { position = 0 }
@@ -1100,6 +1409,8 @@ public final class PlayerController: PlayerControlling {
             } else if autoRadioEnabled {
                 triggerAutoRadioIfAvailable()
             }
+        } else {
+            advanceTabsAfterEnd()
         }
     }
 
@@ -1318,6 +1629,9 @@ private final class NativeObservers {
         observations.append(item.observe(\.status, options: [.initial, .new]) { [weak controller] _, _ in
             Task { @MainActor in controller?.itemChanged(request) }
         })
+        observations.append(player.observe(\.isExternalPlaybackActive, options: [.new]) { [weak controller] _, _ in
+            Task { @MainActor in controller?.externalPlaybackChanged(request) }
+        })
         observations.append(player.observe(\.timeControlStatus, options: [.new]) { [weak controller] _, _ in
             Task { @MainActor in controller?.timeChanged(request) }
         })
@@ -1339,5 +1653,20 @@ private final class NativeObservers {
     deinit {
         if let period { player.removeTimeObserver(period) }
         for notice in notices { NotificationCenter.default.removeObserver(notice) }
+    }
+}
+
+/// How an item's stream reads through the disk cache.
+private enum CachedStream {
+    /// A progressive file, read through a resource loader.
+    case progressive(CachingResourceLoader)
+    /// An HLS stream, played through the loopback proxy.
+    case hls(HLSCacheProxy.Session)
+
+    var originalURL: URL {
+        switch self {
+        case let .progressive(loader): loader.originalURL
+        case let .hls(session): session.originalURL
+        }
     }
 }

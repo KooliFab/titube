@@ -76,8 +76,13 @@ struct VideoQuickActionsMenu: View {
     let offline: (any OfflineLibrary)?
     let onOpenChannel: (() -> Void)?
     @Environment(\.presentTVReceiver) private var presentTVReceiver
+    @Environment(\.openVideoTab) private var openVideoTab
 
     var body: some View {
+        if let openVideoTab {
+            Button("Open in Tab", systemImage: "plus.rectangle.on.rectangle") { openVideoTab(video, inBackground: false) }
+            Button("Open in Background Tab", systemImage: "rectangle.stack.badge.plus") { openVideoTab(video, inBackground: true) }
+        }
         if let presentTVReceiver {
             Button("Send to TV…", systemImage: "play.tv") { presentTVReceiver([video], false) }
         }

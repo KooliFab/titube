@@ -333,7 +333,7 @@ struct IPadTabShell: View {
             selectedTab = .tv
         case .settings:
             navigation.showSettings = true
-        case .subscriptionsFeed, .channels:
+        case .subscriptionsFeed, .channels, .tabs:
             break
         }
     }

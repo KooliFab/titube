@@ -180,3 +180,33 @@ import Testing
     #expect(marks[1].seconds == 195 && marks[1].title == "iPad Setup")
     #expect(marks[2].seconds == 3725 && marks[2].title == "macOS Tips")
 }
+
+@Test func tabStripRunsFullWidthAboveTheVideo() {
+    let landscape = CGSize(width: 1194, height: 834)
+    let portrait = CGSize(width: 744, height: 1133)
+    let cases: [(CGSize, Bool, PlayerExpandedMode)] = [
+        (landscape, true, .theaterTwoColumn),
+        (portrait, true, .theaterStacked),
+        (CGSize(width: 507, height: 1133), false, .compactPortrait)
+    ]
+    for (size, regular, mode) in cases {
+        let plain = PlayerFrames(size: size, topInset: 24, bottomInset: 0, progress: 0, isRegularWidth: regular, isFullscreen: regular ? false : nil)
+        let tabbed = PlayerFrames(
+            size: size, topInset: 24, bottomInset: 0, progress: 0,
+            isRegularWidth: regular, isFullscreen: regular ? false : nil, tabStripHeight: 52
+        )
+        #expect(tabbed.expandedMode == mode)
+        #expect(plain.tabStrip == .zero)
+        #expect(tabbed.tabStrip.minX == 0 && tabbed.tabStrip.width == size.width)
+        #expect(tabbed.tabStrip.height == 52 && tabbed.tabStrip.minY >= 24)
+        #expect(tabbed.video.minY >= tabbed.tabStrip.maxY)
+        #expect(tabbed.details.minY >= tabbed.video.maxY)
+        if mode == .theaterTwoColumn { #expect(tabbed.sidebar.minY >= tabbed.tabStrip.maxY) }
+    }
+    let fullscreen = PlayerFrames(
+        size: landscape, topInset: 24, bottomInset: 0, progress: 0,
+        isRegularWidth: true, isFullscreen: true, tabStripHeight: 52
+    )
+    #expect(fullscreen.tabStrip == .zero)
+    #expect(fullscreen.video == CGRect(origin: .zero, size: landscape))
+}

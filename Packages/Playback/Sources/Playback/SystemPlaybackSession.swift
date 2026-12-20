@@ -74,8 +74,9 @@ final class SystemPlaybackSession {
         let isMusic = mode == .music
         center.skipForwardCommand.isEnabled = !isMusic
         center.skipBackwardCommand.isEnabled = !isMusic
-        center.nextTrackCommand.isEnabled = isMusic && canNext
-        center.previousTrackCommand.isEnabled = isMusic && canPrevious
+        // In video mode the controller only reports next/previous when there is a neighbouring tab.
+        center.nextTrackCommand.isEnabled = canNext
+        center.previousTrackCommand.isEnabled = canPrevious
     }
 
     func setVideo(_ video: VideoSummary, album: String? = nil, mode: PlaybackMode = .video) {

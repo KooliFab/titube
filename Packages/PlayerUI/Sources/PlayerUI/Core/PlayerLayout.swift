@@ -178,6 +178,8 @@ struct PlayerFrames {
     let video: CGRect
     let details: CGRect
     let sidebar: CGRect
+    /// The band above the video holding the tab strip, full width; empty when there is none.
+    let tabStrip: CGRect
     let miniControls: CGRect
     let detailsOpacity: CGFloat
     let miniOpacity: CGFloat
@@ -197,7 +199,8 @@ struct PlayerFrames {
         isRegularWidth: Bool = false,
         useLargeMini: Bool? = nil,
         miniCorner: MiniPlayerCorner = .bottomTrailing,
-        isFullscreen explicitFullscreen: Bool? = nil
+        isFullscreen explicitFullscreen: Bool? = nil,
+        tabStripHeight: CGFloat = 0
     ) {
         let clamped = PlayerLayout.clamp(progress)
         let overshoot = progress - clamped
@@ -243,6 +246,10 @@ struct PlayerFrames {
         let expandedVideoCornerRadius: CGFloat
         let expandedDetailsRect: CGRect
         let expandedSidebarRect: CGRect
+        // The tab strip takes a full-width band between the top inset and the video, in every mode but fullscreen.
+        let stripHeight = max(0, tabStripHeight)
+        let stripGap: CGFloat = stripHeight > 0 ? 6 : 0
+        var stripRect = CGRect.zero
 
         switch expandedMode {
         case .fullscreen:
@@ -252,8 +259,10 @@ struct PlayerFrames {
             expandedSidebarRect = .zero
 
         case .compactPortrait:
-            let videoH = min(width * 9 / 16, max(0, height - topInset))
-            expandedVideoRect = CGRect(x: 0, y: topInset, width: width, height: videoH)
+            if stripHeight > 0 { stripRect = CGRect(x: 0, y: topInset, width: width, height: stripHeight) }
+            let videoTop = topInset + stripHeight + stripGap
+            let videoH = min(width * 9 / 16, max(0, height - videoTop))
+            expandedVideoRect = CGRect(x: 0, y: videoTop, width: width, height: videoH)
             expandedVideoCornerRadius = 0
             expandedDetailsRect = CGRect(x: 0, y: expandedVideoRect.maxY, width: width, height: max(0, height - expandedVideoRect.maxY))
             expandedSidebarRect = .zero
@@ -261,8 +270,10 @@ struct PlayerFrames {
         case .theaterStacked:
             let insetX: CGFloat = 20
             let videoW = max(0, width - insetX * 2)
-            let videoH = min(videoW * 9 / 16, max(200, (height - topInset - 24) * 0.56))
-            expandedVideoRect = CGRect(x: insetX, y: topInset + 12, width: videoW, height: videoH)
+            if stripHeight > 0 { stripRect = CGRect(x: 0, y: topInset + 8, width: width, height: stripHeight) }
+            let videoTop = stripHeight > 0 ? stripRect.maxY + stripGap : topInset + 12
+            let videoH = min(videoW * 9 / 16, max(200, (height - videoTop - 12) * 0.56))
+            expandedVideoRect = CGRect(x: insetX, y: videoTop, width: videoW, height: videoH)
             expandedVideoCornerRadius = PlayerLayout.theaterVideoCornerRadius
             expandedDetailsRect = CGRect(
                 x: 0,
@@ -277,9 +288,10 @@ struct PlayerFrames {
             let gap: CGFloat = 20
             let sidebarW = min(368, max(316, round(width * 0.30)))
             let leftW = max(320, width - margin * 2 - gap - sidebarW)
-            let maxVideoH = max(240, (height - topInset - 32) * 0.68)
+            if stripHeight > 0 { stripRect = CGRect(x: 0, y: topInset + 8, width: width, height: stripHeight) }
+            let contentTop = stripHeight > 0 ? stripRect.maxY + stripGap : topInset + 14
+            let maxVideoH = max(240, (height - contentTop - 18) * 0.68)
             let videoH = min(round(leftW * 9 / 16), maxVideoH)
-            let contentTop = topInset + 14
             expandedVideoRect = CGRect(x: margin, y: contentTop, width: leftW, height: videoH)
             expandedVideoCornerRadius = PlayerLayout.theaterVideoCornerRadius
             expandedDetailsRect = CGRect(
@@ -310,6 +322,7 @@ struct PlayerFrames {
             details = expandedDetailsRect
         }
         sidebar = expandedSidebarRect
+        tabStrip = stripRect
         miniControls = video
 
         detailsOpacity = max(0, 1 - 2 * clamped)

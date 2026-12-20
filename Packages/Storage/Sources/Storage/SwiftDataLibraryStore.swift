@@ -65,9 +65,30 @@ final class LibraryVideo {
     }
 }
 
+@Model
+final class OpenTab {
+    @Attribute(.unique) var videoID: String
+    var metadata: Data
+    var order: Int
+    var addedAt: Date
+    var lastActiveAt: Date?
+    var watched: Bool
+    var isActive: Bool
+
+    init(videoID: String, metadata: Data, order: Int, addedAt: Date, lastActiveAt: Date?, watched: Bool, isActive: Bool) {
+        self.videoID = videoID
+        self.metadata = metadata
+        self.order = order
+        self.addedAt = addedAt
+        self.lastActiveAt = lastActiveAt
+        self.watched = watched
+        self.isActive = isActive
+    }
+}
+
 @MainActor
 @Observable
-public final class SwiftDataLibraryStore: LibraryStore, YouTubeSubscriptionStore, MusicLibraryStore {
+public final class SwiftDataLibraryStore: LibraryStore, YouTubeSubscriptionStore, MusicLibraryStore, VideoTabStore {
     private struct CachedVideo {
         var video: VideoSummary
         var watchedAt: Date?
@@ -116,7 +137,8 @@ public final class SwiftDataLibraryStore: LibraryStore, YouTubeSubscriptionStore
             YouTubeSubscriptions.self,
             LibraryVideo.self,
             MusicTrackRecord.self,
-            MusicPlaylistRecord.self
+            MusicPlaylistRecord.self,
+            OpenTab.self
         ])
         container = try ModelContainer(for: schema, configurations: [configuration])
         context = container.mainContext
@@ -706,5 +728,80 @@ public final class SwiftDataLibraryStore: LibraryStore, YouTubeSubscriptionStore
             duration: incoming.duration ?? existing.duration,
             isExplicit: incoming.isExplicit || existing.isExplicit
         )
+    }
+}
+
+// MARK: - VideoTabStore
+
+extension SwiftDataLibraryStore {
+    public func loadVideoTabs() -> VideoTabsSnapshot {
+        do {
+            let records = try context.fetch(FetchDescriptor<OpenTab>(sortBy: [
+                SortDescriptor(\.order),
+                SortDescriptor(\.addedAt)
+            ]))
+            let decoder = JSONDecoder()
+            var snapshot = VideoTabsSnapshot()
+            for record in records {
+                guard let video = try? decoder.decode(VideoSummary.self, from: record.metadata),
+                      video.id == record.videoID else { continue }
+                snapshot.tabs.append(VideoTab(
+                    video: video,
+                    addedAt: record.addedAt,
+                    lastActiveAt: record.lastActiveAt,
+                    isWatched: record.watched
+                ))
+                if record.isActive, snapshot.activeID == nil { snapshot.activeID = record.videoID }
+            }
+            return snapshot
+        } catch {
+            logger.error("Failed to fetch open tabs: \(error.localizedDescription)")
+            return VideoTabsSnapshot()
+        }
+    }
+
+    public func saveVideoTabs(_ snapshot: VideoTabsSnapshot) {
+        do {
+            let encoder = JSONEncoder()
+            var existing: [String: OpenTab] = [:]
+            for record in try context.fetch(FetchDescriptor<OpenTab>()) {
+                if existing[record.videoID] == nil {
+                    existing[record.videoID] = record
+                } else {
+                    context.delete(record)
+                }
+            }
+            var kept = Set<String>()
+            for (order, tab) in snapshot.tabs.enumerated() where kept.insert(tab.id).inserted {
+                let metadata = try encoder.encode(tab.video)
+                let isActive = tab.id == snapshot.activeID
+                if let record = existing[tab.id] {
+                    if record.metadata != metadata { record.metadata = metadata }
+                    if record.order != order { record.order = order }
+                    if record.addedAt != tab.addedAt { record.addedAt = tab.addedAt }
+                    if record.lastActiveAt != tab.lastActiveAt { record.lastActiveAt = tab.lastActiveAt }
+                    if record.watched != tab.isWatched { record.watched = tab.isWatched }
+                    if record.isActive != isActive { record.isActive = isActive }
+                } else {
+                    context.insert(OpenTab(
+                        videoID: tab.id,
+                        metadata: metadata,
+                        order: order,
+                        addedAt: tab.addedAt,
+                        lastActiveAt: tab.lastActiveAt,
+                        watched: tab.isWatched,
+                        isActive: isActive
+                    ))
+                }
+            }
+            for (videoID, record) in existing where !kept.contains(videoID) {
+                context.delete(record)
+            }
+            guard context.hasChanges else { return }
+            try context.save()
+        } catch {
+            context.rollback()
+            logger.error("Failed to save open tabs: \(error.localizedDescription)")
+        }
     }
 }

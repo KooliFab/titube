@@ -11,7 +11,7 @@ enum PlayerInfoSectionMode: Equatable, Sendable {
 /// Shared player metadata & related suggestions view (reuses `ChannelActionCard` from `DesignSystem` — zero `#if os`).
 struct PlayerInformation: View {
     let video: VideoSummary
-    let player: any PlaybackTransportControlling
+    let player: any PlaybackTransportControlling & VideoTabControlling
     let catalog: any VideoCatalog
     let channel: ChannelSummary
     let library: (any LibraryStore)?
@@ -387,11 +387,17 @@ struct PlayerInformation: View {
             watchProgress: watchProgress,
             isSavedOffline: savedOffline,
             isInWatchLater: savedLater,
-            showTrailingMenu: library != nil || offline != nil,
+            showTrailingMenu: library != nil || offline != nil || player.videoTabs != nil,
             accessibilityID: "player.related.\(suggestion.id)"
         ) {
             player.play(suggestion)
         } actionsMenu: {
+            if player.videoTabs != nil {
+                Button("Open in Tab", systemImage: "plus.rectangle.on.rectangle") { player.openInTab(suggestion) }
+                Button("Open in Background Tab", systemImage: "rectangle.stack.badge.plus") {
+                    player.openInBackgroundTab(suggestion)
+                }
+            }
             if let presentTVReceiver {
                 Button("Stream to TV…", systemImage: "tv") { presentTVReceiver([suggestion], false) }
             }
