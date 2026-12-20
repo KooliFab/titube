@@ -106,33 +106,9 @@ struct MusicPlaylistDetailView: View {
                         .buttonStyle(TiTubePressStyle(scale: 0.96))
                         .opacity(tracks.isEmpty ? 0.45 : 1)
                         .disabled(tracks.isEmpty)
-
-                        if let offline, !tracks.isEmpty {
-                            let allSaved = tracks.allSatisfy { offlineIDs.contains($0.id) }
-                            Button {
-                                TiTubeHaptics.medium()
-                                for track in tracks where !offlineIDs.contains(track.id) {
-                                    offline.enqueue(track.videoSummary, quality: .audioOnly)
-                                }
-                            } label: {
-                                Image(systemName: allSaved ? "checkmark.circle.fill" : "arrow.down.circle")
-                                    .font(.system(size: 18, weight: .semibold))
-                                    .foregroundStyle(allSaved ? TiTubeColors.accent(colorScheme: colorScheme) : Color.primary)
-                                    .frame(width: 44, height: 44)
-                                    .background(
-                                        TiTubeColors.secondarySurface(colorScheme: colorScheme, pureBlack: false),
-                                        in: Circle()
-                                    )
-                                    .overlay(
-                                        Circle()
-                                            .strokeBorder(TiTubeColors.hairline(colorScheme: colorScheme), lineWidth: 0.75)
-                                    )
-                            }
-                            .buttonStyle(TiTubePressStyle(scale: 0.94))
-                            .disabled(allSaved)
-                            .accessibilityLabel(allSaved ? String(localized: "Playlist downloaded") : String(localized: "Download missing tracks"))
-                        }
                     }
+
+                    MusicDownloadButton(tracks: tracks)
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 8)
@@ -433,6 +409,7 @@ struct MusicAlbumDetailView: View {
                             }
                             .buttonStyle(TiTubePressStyle(scale: 0.96))
                         }
+                        MusicDownloadButton(tracks: active.tracks)
                     }
                 }
                 .padding(.top, 10)

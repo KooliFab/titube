@@ -16,6 +16,7 @@ struct MusicLibraryView: View {
 
     let musicLibrary: any MusicLibraryStore
     let player: any PlayerControlling
+    let settings: PlaybackSettings
     let bottomInset: CGFloat
     let onOpenPlaylist: (MusicPlaylist) -> Void
     let onAddTrackToPlaylist: (MusicTrack) -> Void
@@ -61,6 +62,8 @@ struct MusicLibraryView: View {
 
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
+                MusicDownloadsSection(jobs: (offline?.jobs ?? []).filter { $0.quality.isAudioOnly })
+
                 if filter == .all || filter == .playlists {
                     playlistsSection(playlists: playlists)
                 }
@@ -144,7 +147,8 @@ struct MusicLibraryView: View {
                         emptySymbol: "heart",
                         emptyMessage: String(localized: "Tap the heart on your favorite tracks to find them here right away."),
                         tracks: liked,
-                        showEmpty: filter == .liked
+                        showEmpty: filter == .liked,
+                        accessory: AnyView(likedDownloadControls(liked))
                     )
                 }
 
@@ -332,13 +336,8 @@ struct MusicLibraryView: View {
                                     VStack(alignment: .leading, spacing: 8) { offlineButtons(downloaded) }
                                 }
                             }
-                            if let offline, downloaded.count < playlist.tracks.count {
-                                let missing = playlist.tracks.count - downloaded.count
-                                Button(missing == 1 ? String(localized: "Download remaining track") : String(localized: "Download \(missing) remaining"), systemImage: "arrow.down.circle") {
-                                    for track in playlist.tracks where !offlineIDs.contains(track.id) {
-                                        offline.enqueue(track.videoSummary, quality: .audioOnly)
-                                    }
-                                }.font(.subheadline)
+                            if downloaded.count < playlist.tracks.count {
+                                MusicDownloadButton(tracks: playlist.tracks)
                             }
                         }
                         .padding(12)
@@ -348,6 +347,34 @@ struct MusicLibraryView: View {
                 }
                 .padding(.horizontal, 16)
             }
+        }
+    }
+
+    /// Download all liked tracks now, or keep them downloaded on Wi-Fi as they are liked.
+    @ViewBuilder private func likedDownloadControls(_ liked: [MusicTrack]) -> some View {
+        if offline != nil {
+            @Bindable var settings = settings
+            VStack(alignment: .leading, spacing: 10) {
+                Toggle(isOn: $settings.downloadLikedMusicOnWiFi) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Download on Wi-Fi automatically")
+                            .font(.subheadline.weight(.semibold))
+                        Text("Each song you like is saved, never over cellular data.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .tint(TiTubeColors.accent(colorScheme: colorScheme))
+                .accessibilityIdentifier("music.liked.autoDownload")
+                if !liked.isEmpty && !settings.downloadLikedMusicOnWiFi {
+                    MusicDownloadButton(tracks: liked)
+                }
+            }
+            .padding(12)
+            .background(
+                TiTubeColors.surface(colorScheme: colorScheme, pureBlack: pureBlack),
+                in: RoundedRectangle(cornerRadius: 14, style: .continuous)
+            )
         }
     }
 
@@ -367,7 +394,8 @@ struct MusicLibraryView: View {
         emptySymbol: String,
         emptyMessage: String,
         tracks: [MusicTrack],
-        showEmpty: Bool
+        showEmpty: Bool,
+        accessory: AnyView? = nil
     ) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
@@ -384,6 +412,11 @@ struct MusicLibraryView: View {
                 }
             }
             .padding(.horizontal, 16)
+
+            if let accessory {
+                accessory
+                    .padding(.horizontal, 16)
+            }
 
             if tracks.isEmpty {
                 if showEmpty {

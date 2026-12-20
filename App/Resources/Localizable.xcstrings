@@ -1191,6 +1191,23 @@
         }
       }
     },
+    "Cancel all downloads": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel all downloads"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuler tous les téléchargements"
+          }
+        }
+      }
+    },
     "Cancel download": {
       "extractionState": "manual",
       "localizations": {
@@ -2415,6 +2432,40 @@
         }
       }
     },
+    "Download on Wi-Fi automatically": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download on Wi-Fi automatically"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Télécharger automatiquement en Wi-Fi"
+          }
+        }
+      }
+    },
+    "Download options": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download options"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Options de téléchargement"
+          }
+        }
+      }
+    },
     "Download progress": {
       "extractionState": "manual",
       "localizations": {
@@ -2449,6 +2500,23 @@
         }
       }
     },
+    "Downloaded": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloaded"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disponible hors ligne"
+          }
+        }
+      }
+    },
     "Downloaded · preparing on reopen": {
       "extractionState": "manual",
       "localizations": {
@@ -2462,6 +2530,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Téléchargée · préparation à la réouverture"
+          }
+        }
+      }
+    },
+    "Downloading %lld/%lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloading %lld/%lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Téléchargement %lld/%lld"
           }
         }
       }
@@ -2530,6 +2615,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enregistrements en cours"
+          }
+        }
+      }
+    },
+    "Each song you like is saved, never over cellular data.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each song you like is saved, never over cellular data."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque titre aimé est enregistré, jamais avec les données mobiles."
           }
         }
       }
@@ -6903,6 +7005,23 @@
         }
       }
     },
+    "Retry failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retry failed"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relancer les échecs"
+          }
+        }
+      }
+    },
     "Return to app": {
       "extractionState": "manual",
       "localizations": {
@@ -7409,6 +7528,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Notification avec « Annuler »"
+          }
+        }
+      }
+    },
+    "Show all %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show all %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout afficher (%lld)"
           }
         }
       }
@@ -10350,6 +10486,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "YouTube a refusé la demande. Réessayez plus tard."
+          }
+        }
+      }
+    },
+    "YouTube refused to play this video.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube refused to play this video."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube a refusé de lire cette vidéo."
+          }
+        }
+      }
+    },
+    "YouTube refused to play this video: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube refused to play this video: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube a refusé de lire cette vidéo : %@"
           }
         }
       }

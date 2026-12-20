@@ -69,6 +69,7 @@ public struct MusicRootView: View {
                 MusicLibraryView(
                     musicLibrary: musicLibrary,
                     player: player,
+                    settings: settings,
                     bottomInset: bottomInset,
                     onOpenPlaylist: { selectedPlaylist = $0 },
                     onAddTrackToPlaylist: { trackForPlaylistPicker = $0 }
