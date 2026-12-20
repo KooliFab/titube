@@ -11,6 +11,7 @@
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleShortVersionString</key><string>$(MARKETING_VERSION)</string>
     <key>CFBundleVersion</key><string>$(CURRENT_PROJECT_VERSION)</string>
+    <key>TiTubeBuildCommit</key><string>$(TITUBE_BUILD_COMMIT)</string>
     <key>NSAccentColorName</key><string>AccentColor</string>
     <key>TiTubeGoogleOAuthClientID</key><string>$(TITUBE_GOOGLE_OAUTH_CLIENT_KEY).apps.googleusercontent.com</string>
     <key>CFBundleURLTypes</key>

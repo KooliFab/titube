@@ -5,5 +5,7 @@
 PRODUCT_BUNDLE_IDENTIFIER = org.titube.app
 DEVELOPMENT_TEAM =
 TITUBE_GOOGLE_OAUTH_CLIENT_KEY = unconfigured
+// Commit shown next to the version in Settings; command-line builds pass the real one.
+TITUBE_BUILD_COMMIT = local
 
 #include? "Local.xcconfig"

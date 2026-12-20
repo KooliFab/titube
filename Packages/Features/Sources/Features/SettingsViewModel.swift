@@ -31,7 +31,8 @@ public final class SettingsViewModel {
     public static var appVersion: String {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"
         let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "1"
-        return "\(version) (\(build))"
+        let commit = Bundle.main.object(forInfoDictionaryKey: "TiTubeBuildCommit") as? String ?? ""
+        return commit.isEmpty ? "\(version) (\(build))" : "\(version) (\(build)) · \(commit)"
     }
 
     public static func formattedBytes(_ bytes: Int64) -> String {
