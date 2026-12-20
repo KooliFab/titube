@@ -45,3 +45,53 @@ import Testing
     reopened.deletePlaylist(id: created.id)
     #expect(reopened.playlists().isEmpty)
 }
+
+@MainActor
+@Test func importedMusicLibraryFillsPlaylistsInsteadOfDuplicatingThem() throws {
+    let url = FileManager.default.temporaryDirectory.appending(path: "titube-music-import-\(UUID()).store")
+    defer {
+        try? FileManager.default.removeItem(at: url)
+        try? FileManager.default.removeItem(at: URL(fileURLWithPath: url.path + "-wal"))
+        try? FileManager.default.removeItem(at: URL(fileURLWithPath: url.path + "-shm"))
+    }
+    let trackA = MusicTrack(id: "M7lc1UVf-VE", title: "A")
+    let trackB = MusicTrack(id: "dQw4w9WgXcQ", title: "B")
+    let trackC = MusicTrack(id: "9bZkp7q19f0", title: "C")
+
+    let store = try SwiftDataLibraryStore(url: url)
+    store.setLiked(true, track: trackA)
+    let first = store.importMusicLibrary(
+        likedTracks: [trackB, trackC, trackA, trackB],
+        playlists: [ImportedMusicPlaylist(sourceID: "youtube:PLA", title: "Road Trip", tracks: [trackA, trackB, trackA])]
+    )
+    #expect(first == MusicLibraryImportResult(likedAdded: 2, playlistsCreated: 1, tracksAdded: 2))
+    // Imported likes keep YouTube's newest-first order; the like made in TiTube keeps its own date.
+    #expect(store.likedTracks().map(\.id) == [trackB.id, trackC.id, trackA.id])
+    #expect(store.playlists().map(\.title) == ["Road Trip"])
+    #expect(store.playlists().first?.tracks.map(\.id) == [trackA.id, trackB.id])
+
+    let playlistID = try #require(store.playlists().first?.id)
+    store.renamePlaylist(id: playlistID, title: "Summer")
+
+    let reopened = try SwiftDataLibraryStore(url: url)
+    let second = reopened.importMusicLibrary(
+        likedTracks: [trackB],
+        playlists: [ImportedMusicPlaylist(sourceID: "youtube:PLA", title: "Road Trip", tracks: [trackC, trackA])]
+    )
+    #expect(second == MusicLibraryImportResult(playlistsUpdated: 1, tracksAdded: 1))
+    #expect(reopened.playlists().count == 1)
+    #expect(reopened.playlists().first?.title == "Summer")
+    #expect(reopened.playlists().first?.tracks.map(\.id) == [trackA.id, trackB.id, trackC.id])
+
+    let unchanged = reopened.importMusicLibrary(
+        likedTracks: [], playlists: [ImportedMusicPlaylist(sourceID: "youtube:PLA", title: "Road Trip", tracks: [trackA])]
+    )
+    #expect(unchanged == MusicLibraryImportResult())
+
+    reopened.deletePlaylist(id: playlistID)
+    let recreated = reopened.importMusicLibrary(
+        likedTracks: [], playlists: [ImportedMusicPlaylist(sourceID: "youtube:PLA", title: "Road Trip", tracks: [trackA])]
+    )
+    #expect(recreated == MusicLibraryImportResult(playlistsCreated: 1, tracksAdded: 1))
+    #expect(reopened.playlists().map(\.title) == ["Road Trip"])
+}

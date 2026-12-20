@@ -279,7 +279,7 @@ struct SidebarSplitShell: View {
                 isEmbeddedTab: true,
                 showImporter: $navigation.showImporter
             ) {
-                GoogleSubscriptionSection(sync: google) {
+                GoogleSubscriptionSection(sync: google, musicImport: services.youTubeMusicImport) {
                     navigation.showYouTubeConnect = true
                 }
             }

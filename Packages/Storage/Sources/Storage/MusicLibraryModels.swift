@@ -26,12 +26,18 @@ final class MusicPlaylistRecord {
     var tracksData: Data
     var createdAt: Date
     var updatedAt: Date
+    /// The playlist this one was imported from, so a later import fills it instead of duplicating it.
+    var sourceID: String?
 
-    init(playlistID: String = UUID().uuidString, title: String, tracksData: Data, createdAt: Date = .now, updatedAt: Date = .now) {
+    init(
+        playlistID: String = UUID().uuidString, title: String, tracksData: Data,
+        createdAt: Date = .now, updatedAt: Date = .now, sourceID: String? = nil
+    ) {
         self.playlistID = playlistID
         self.title = title
         self.tracksData = tracksData
         self.createdAt = createdAt
         self.updatedAt = updatedAt
+        self.sourceID = sourceID
     }
 }

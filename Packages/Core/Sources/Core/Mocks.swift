@@ -498,6 +498,7 @@ public final class InMemoryMusicLibraryStore: MusicLibraryStore {
     private var liked: [MusicTrack] = []
     private var history: [MusicTrack] = []
     private var userPlaylists: [MusicPlaylist] = []
+    private var importedPlaylistIDs: [String: String] = [:]
 
     public init(seedSampleData: Bool = false) {
         if seedSampleData {
@@ -596,5 +597,32 @@ public final class InMemoryMusicLibraryStore: MusicLibraryStore {
         userPlaylists[index].tracks = tracks
         userPlaylists[index].artworkURL = tracks.first?.artworkURL
         userPlaylists[index].updatedAt = .now
+    }
+
+    @discardableResult
+    public func importMusicLibrary(likedTracks: [MusicTrack], playlists: [ImportedMusicPlaylist]) -> MusicLibraryImportResult {
+        var result = MusicLibraryImportResult()
+        let newLikes = likedTracks.filter { !$0.id.isEmpty && !isTrackLiked(videoID: $0.id) }
+        var seen = Set<String>()
+        let uniqueLikes = newLikes.filter { seen.insert($0.id).inserted }
+        liked.insert(contentsOf: uniqueLikes, at: 0)
+        result.likedAdded = uniqueLikes.count
+        for imported in playlists {
+            if let localID = importedPlaylistIDs[imported.sourceID],
+               let index = userPlaylists.firstIndex(where: { $0.id == localID }) {
+                let before = userPlaylists[index].tracks.count
+                for track in imported.tracks { addTrack(track, toPlaylistID: localID) }
+                let added = userPlaylists[index].tracks.count - before
+                if added > 0 { result.playlistsUpdated += 1 }
+                result.tracksAdded += added
+            } else {
+                let playlist = createPlaylist(title: imported.title, initialTracks: [])
+                for track in imported.tracks { addTrack(track, toPlaylistID: playlist.id) }
+                importedPlaylistIDs[imported.sourceID] = playlist.id
+                result.playlistsCreated += 1
+                result.tracksAdded += userPlaylists.first { $0.id == playlist.id }?.tracks.count ?? 0
+            }
+        }
+        return result
     }
 }

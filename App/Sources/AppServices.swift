@@ -40,6 +40,8 @@ final class AppServices {
     let webPlayer: WebPlayerView?
     let settings: PlaybackSettings
     let googleSubscriptions: YouTubeSubscriptionSync
+    /// Copies the connected channel's playlists and liked music into the music library.
+    let youTubeMusicImport: YouTubeMusicImport
     let offlineDownloads: (any OfflineLibrary)?
     let remoteTV: (any RemoteTVCasting)?
     let requests: SharedVideoRequests
@@ -140,6 +142,9 @@ final class AppServices {
                 auth: FixtureYouTubeOAuthBackend(configured: arguments.contains("--ui-testing-google")),
                 client: FixtureYouTubeSubscriptions()
             )
+            youTubeMusicImport = YouTubeMusicImport(
+                sync: googleSubscriptions, library: library, client: FixtureYouTubeMusicLibrary()
+            )
             offlineDownloads = arguments.contains("--ui-testing-offline")
                 ? OfflineLibraryFixture(showProgress: arguments.contains("--ui-testing-offline-progress")) : nil
             if arguments.contains("--ui-testing-tv") {
@@ -220,6 +225,7 @@ final class AppServices {
         self.library = library
         self.musicLibrary = library
         googleSubscriptions = YouTubeSubscriptionSync(library: library, auth: AppAuthYouTubeBackend())
+        youTubeMusicImport = YouTubeMusicImport(sync: googleSubscriptions, library: library)
         offlineDownloads = downloads
         remoteTV = RemoteTVClient(defaults: liveVideoID == nil ? .standard : nil)
         player = playback

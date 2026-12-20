@@ -87,7 +87,7 @@ struct TiTubeApp: App {
         Settings {
             if let services = activeServices {
                 MacSettingsView(library: services.library, settings: services.settings) {
-                    GoogleSubscriptionSection(sync: services.googleSubscriptions) {
+                    GoogleSubscriptionSection(sync: services.googleSubscriptions, musicImport: services.youTubeMusicImport) {
                         showSettingsYouTubeConnect = true
                     }
                 }

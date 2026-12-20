@@ -86,6 +86,23 @@
         }
       }
     },
+    "%lld items": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld items"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld éléments"
+          }
+        }
+      }
+    },
     "%lld min": {
       "extractionState": "manual",
       "localizations": {
@@ -2857,6 +2874,23 @@
         }
       }
     },
+    "Find them in Music, under Library.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Find them in Music, under Library."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retrouvez-les dans Musique, sous Bibliothèque."
+          }
+        }
+      }
+    },
     "Find tracks, albums, artists, and playlists.": {
       "extractionState": "manual",
       "localizations": {
@@ -3146,6 +3180,23 @@
         }
       }
     },
+    "Import": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importer"
+          }
+        }
+      }
+    },
     "Import Failed": {
       "extractionState": "manual",
       "localizations": {
@@ -3159,6 +3210,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Importation impossible"
+          }
+        }
+      }
+    },
+    "Import YouTube Music Library…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import YouTube Music Library…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importer la bibliothèque YouTube Music…"
+          }
+        }
+      }
+    },
+    "Import complete": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import complete"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import terminé"
           }
         }
       }
@@ -3180,6 +3265,23 @@
         }
       }
     },
+    "Import from YouTube": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import from YouTube"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importer depuis YouTube"
+          }
+        }
+      }
+    },
     "Import subscriptions": {
       "extractionState": "manual",
       "localizations": {
@@ -3193,6 +3295,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Importer mes abonnements"
+          }
+        }
+      }
+    },
+    "Imported %lld of %lld…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imported %lld of %lld…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld sur %lld importés…"
           }
         }
       }
@@ -3486,6 +3605,40 @@
         }
       }
     },
+    "Liked Music": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liked Music"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titres aimés"
+          }
+        }
+      }
+    },
+    "Liked songs added": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liked songs added"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titres aimés ajoutés"
+          }
+        }
+      }
+    },
     "Liked tracks": {
       "extractionState": "manual",
       "localizations": {
@@ -3669,6 +3822,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Chargement de votre espace musical…"
+          }
+        }
+      }
+    },
+    "Loading your playlists…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading your playlists…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chargement de vos playlists…"
           }
         }
       }
@@ -4965,6 +5135,23 @@
         }
       }
     },
+    "Only playlists created by this channel are listed. Importing again adds new tracks to playlists imported before.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only playlists created by this channel are listed. Importing again adds new tracks to playlists imported before."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seules les playlists créées par cette chaîne sont listées. Un nouvel import ajoute les nouveaux titres aux playlists déjà importées."
+          }
+        }
+      }
+    },
     "Open": {
       "extractionState": "manual",
       "localizations": {
@@ -5866,6 +6053,40 @@
         }
       }
     },
+    "Playlists created": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Playlists created"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Playlists créées"
+          }
+        }
+      }
+    },
+    "Playlists updated": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Playlists updated"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Playlists mises à jour"
+          }
+        }
+      }
+    },
     "Plays the YouTube video from the shared link or text.": {
       "extractionState": "manual",
       "localizations": {
@@ -6117,6 +6338,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reconnecter votre chaîne YouTube"
+          }
+        }
+      }
+    },
+    "Reconnect your YouTube channel, then try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reconnect your YouTube channel, then try again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reconnectez votre chaîne YouTube, puis réessayez."
           }
         }
       }
@@ -6899,6 +7137,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Saut rapide"
+          }
+        }
+      }
+    },
+    "Select All": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select All"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout sélectionner"
+          }
+        }
+      }
+    },
+    "Select None": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select None"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout désélectionner"
           }
         }
       }
@@ -8688,6 +8960,23 @@
         }
       }
     },
+    "This channel has no playlists of its own.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This channel has no playlists of its own."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette chaîne n’a créé aucune playlist."
+          }
+        }
+      }
+    },
     "This file does not match a Google Takeout subscriptions export.": {
       "extractionState": "manual",
       "localizations": {
@@ -9028,6 +9317,23 @@
         }
       }
     },
+    "Tracks added": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tracks added"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titres ajoutés"
+          }
+        }
+      }
+    },
     "Tracks played from the Music tab will appear here.": {
       "extractionState": "manual",
       "localizations": {
@@ -9194,6 +9500,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Connexion à la TV impossible"
+          }
+        }
+      }
+    },
+    "Unable to import from YouTube. Please try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unable to import from YouTube. Please try again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d’importer depuis YouTube. Réessayez."
           }
         }
       }
@@ -9657,6 +9980,23 @@
         }
       }
     },
+    "Videos you liked on YouTube or YouTube Music that YouTube files under Music.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videos you liked on YouTube or YouTube Music that YouTube files under Music."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les vidéos aimées sur YouTube ou YouTube Music que YouTube classe dans la catégorie Musique."
+          }
+        }
+      }
+    },
     "Videos you play will appear here automatically.": {
       "extractionState": "manual",
       "localizations": {
@@ -9959,6 +10299,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "YouTube ne peut pas lire cette vidéo dans le lecteur de secours."
+          }
+        }
+      }
+    },
+    "YouTube refused the request. Try again later.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube refused the request. Try again later."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube a refusé la demande. Réessayez plus tard."
           }
         }
       }

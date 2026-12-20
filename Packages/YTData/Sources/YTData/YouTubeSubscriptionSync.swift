@@ -111,6 +111,17 @@ public final class YouTubeSubscriptionSync {
         }
     }
 
+    /// A current token for the connected channel, for other read-only YouTube requests.
+    public func accessToken() async throws -> String {
+        guard isConnected, !requiresSignIn, let authorization else { throw CatalogError.httpStatus(401) }
+        do {
+            return try await authorization.freshAccessToken()
+        } catch {
+            if !authorization.isAuthorized { requiresSignIn = true }
+            throw error
+        }
+    }
+
     public func signOut() {
         guard !isWorking else { return }
         do {

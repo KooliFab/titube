@@ -178,7 +178,9 @@ struct RootView: View {
             Group {
                 SettingsView(catalog: catalog, library: library, settings: settings, onPlay: player.play,
                              bottomInset: 0, isEmbeddedTab: false, showImporter: $navigation.showImporter) {
-                    GoogleSubscriptionSection(sync: google) { navigation.showYouTubeConnect = true }
+                    GoogleSubscriptionSection(sync: google, musicImport: services.youTubeMusicImport) {
+                        navigation.showYouTubeConnect = true
+                    }
                 }
                 .sheet(isPresented: $navigation.showYouTubeConnect) {
                     YouTubeConnectSheet(sync: google, onConnected: { channel in

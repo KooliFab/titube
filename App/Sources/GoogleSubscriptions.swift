@@ -245,4 +245,19 @@ struct FixtureYouTubeSubscriptions: YouTubeSubscriptionsFetching {
         accessToken == "personal-initial" ? [Self.lofi] : [Self.nature]
     }
 }
+
+struct FixtureYouTubeMusicLibrary: YouTubeMusicLibraryFetching {
+    func playlists(accessToken: String) async throws -> [YouTubeAccountPlaylist] {
+        [YouTubeAccountPlaylist(id: "PL0000000000000000000000000000001", title: "Road Trip", itemCount: 2)]
+    }
+
+    func tracks(accessToken: String, playlistID: String) async throws -> [MusicTrack] {
+        [MusicTrack(id: "M7lc1UVf-VE", title: "Track 1", artist: "Artist"),
+         MusicTrack(id: "9bZkp7q19f0", title: "Track 2", artist: "Artist")]
+    }
+
+    func likedMusic(accessToken: String) async throws -> [MusicTrack] {
+        [MusicTrack(id: "dQw4w9WgXcQ", title: "Liked Track", artist: "Artist")]
+    }
+}
 #endif

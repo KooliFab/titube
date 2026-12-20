@@ -634,6 +634,91 @@ public final class SwiftDataLibraryStore: LibraryStore, YouTubeSubscriptionStore
         }
     }
 
+    @discardableResult
+    public func importMusicLibrary(likedTracks: [MusicTrack], playlists: [ImportedMusicPlaylist]) -> MusicLibraryImportResult {
+        var result = MusicLibraryImportResult()
+        let now = Date.now
+        let encoder = JSONEncoder()
+        let decoder = JSONDecoder()
+        var likedUpdates: [String: (track: MusicTrack, likedAt: Date)] = [:]
+        var playlistUpdates: [MusicPlaylist] = []
+        do {
+            // The first track is the most recent like: give it the latest date so the list keeps that order.
+            var newLikes: [MusicTrack] = []
+            var seen = Set<String>()
+            for track in likedTracks where !track.id.isEmpty && !isTrackLiked(videoID: track.id) && seen.insert(track.id).inserted {
+                newLikes.append(track)
+            }
+            for (offset, track) in newLikes.enumerated() {
+                let likedAt = now.addingTimeInterval(-Double(offset) / 1000)
+                let resolved = Self.mergedTrackMetadata(incoming: track, existing: cachedMusicTracks[track.id]?.track)
+                let data = try encoder.encode(resolved)
+                if let existing = try fetchMusicTrack(track.id) {
+                    existing.metadata = data
+                    existing.likedAt = likedAt
+                } else {
+                    context.insert(MusicTrackRecord(videoID: track.id, metadata: data, likedAt: likedAt))
+                }
+                likedUpdates[track.id] = (resolved, likedAt)
+            }
+            result.likedAdded = newLikes.count
+
+            for imported in playlists {
+                let sourceID = imported.sourceID
+                var query = FetchDescriptor<MusicPlaylistRecord>(predicate: #Predicate { $0.sourceID == sourceID })
+                query.fetchLimit = 1
+                let record: MusicPlaylistRecord
+                var tracks: [MusicTrack]
+                let isNew: Bool
+                if let existing = try context.fetch(query).first {
+                    record = existing
+                    tracks = (try? decoder.decode([MusicTrack].self, from: existing.tracksData)) ?? []
+                    isNew = false
+                } else {
+                    let title = imported.title.trimmingCharacters(in: .whitespacesAndNewlines)
+                    record = MusicPlaylistRecord(
+                        title: title.isEmpty ? String(localized: "New playlist") : title,
+                        tracksData: Data(), createdAt: now, updatedAt: now, sourceID: sourceID
+                    )
+                    context.insert(record)
+                    tracks = []
+                    isNew = true
+                    result.playlistsCreated += 1
+                }
+                var known = Set(tracks.map(\.id))
+                let missing = imported.tracks.filter { !$0.id.isEmpty && known.insert($0.id).inserted }
+                if missing.isEmpty && !isNew { continue }
+                if !isNew { result.playlistsUpdated += 1 }
+                tracks.append(contentsOf: missing)
+                result.tracksAdded += missing.count
+                record.tracksData = try encoder.encode(tracks)
+                record.updatedAt = now
+                playlistUpdates.append(MusicPlaylist(
+                    id: record.playlistID, title: record.title, subtitle: String(localized: "Local playlist"),
+                    artworkURL: tracks.first?.artworkURL, tracks: tracks, isLocal: true, updatedAt: now
+                ))
+            }
+            try context.save()
+        } catch {
+            context.rollback()
+            logger.error("Failed to import music library: \(error.localizedDescription)")
+            return MusicLibraryImportResult()
+        }
+        for (id, update) in likedUpdates {
+            var cached = cachedMusicTracks[id] ?? CachedMusicTrack(track: update.track, likedAt: nil, playedAt: nil, playCount: 0)
+            cached.track = update.track
+            cached.likedAt = update.likedAt
+            cachedMusicTracks[id] = cached
+        }
+        if !likedUpdates.isEmpty { rebuildMusicLists() }
+        for playlist in playlistUpdates {
+            localPlaylists.removeAll { $0.id == playlist.id }
+            localPlaylists.append(playlist)
+        }
+        if !playlistUpdates.isEmpty { localPlaylists.sort { $0.updatedAt > $1.updatedAt } }
+        return result
+    }
+
     private func mutatePlaylist(id: String, transform: (MusicPlaylistRecord, inout [MusicTrack]) -> Void) {
         do {
             guard let record = try fetchMusicPlaylist(id) else { return }

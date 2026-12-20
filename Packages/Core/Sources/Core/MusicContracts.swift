@@ -403,6 +403,37 @@ public protocol MusicLibraryStore: AnyObject, Observable {
     func addTrack(_ track: MusicTrack, toPlaylistID: String)
     func removeTrack(videoID: String, fromPlaylistID: String)
     func moveTrack(inPlaylistID: String, fromOffsets: IndexSet, toOffset: Int)
+    /// Copies liked tracks and playlists from another library in one pass.
+    /// Tracks already liked keep their date; a playlist imported before only gains the tracks it lacks.
+    @discardableResult
+    func importMusicLibrary(likedTracks: [MusicTrack], playlists: [ImportedMusicPlaylist]) -> MusicLibraryImportResult
+}
+
+/// A playlist read from another service. `sourceID` links later imports to the same local playlist.
+public struct ImportedMusicPlaylist: Hashable, Sendable {
+    public let sourceID: String
+    public var title: String
+    public var tracks: [MusicTrack]
+
+    public init(sourceID: String, title: String, tracks: [MusicTrack]) {
+        self.sourceID = sourceID
+        self.title = title
+        self.tracks = tracks
+    }
+}
+
+public struct MusicLibraryImportResult: Equatable, Sendable {
+    public var likedAdded = 0
+    public var playlistsCreated = 0
+    public var playlistsUpdated = 0
+    public var tracksAdded = 0
+
+    public init(likedAdded: Int = 0, playlistsCreated: Int = 0, playlistsUpdated: Int = 0, tracksAdded: Int = 0) {
+        self.likedAdded = likedAdded
+        self.playlistsCreated = playlistsCreated
+        self.playlistsUpdated = playlistsUpdated
+        self.tracksAdded = tracksAdded
+    }
 }
 
 public extension MusicLibraryStore {
