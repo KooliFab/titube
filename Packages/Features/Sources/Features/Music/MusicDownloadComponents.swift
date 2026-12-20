@@ -95,77 +95,39 @@ struct MusicDownloadButton: View {
     }
 }
 
-/// The audio downloads waiting, running or failed, so they can be followed from the Music tab.
-struct MusicDownloadsSection: View {
+/// Failed downloads that share the same error, shown as one line instead of one per track.
+struct MusicDownloadFailureGroup: Identifiable, Equatable {
+    let message: String
     let jobs: [OfflineJob]
-    @Environment(\.offlineLibrary) private var offline
-    @Environment(\.colorScheme) private var colorScheme
-    @Environment(\.pureBlackDarkMode) private var pureBlack
-    @State private var showAll = false
 
-    private static let previewCount = 5
+    var id: String { message }
 
-    var body: some View {
-        if let offline, !jobs.isEmpty {
-            let failed = jobs.filter(\.state.canRetry)
-            VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    Text("Downloads")
-                        .font(.title3.weight(.bold))
-                    Text(verbatim: "\(jobs.count)")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                    Spacer()
-                    if !failed.isEmpty {
-                        Button("Retry failed") {
-                            TiTubeHaptics.light()
-                            for job in failed { offline.retry(job) }
-                        }
-                        .font(.caption.weight(.semibold))
-                    }
-                    Menu {
-                        Button("Cancel all downloads", systemImage: "xmark.circle", role: .destructive) {
-                            TiTubeHaptics.warning()
-                            for job in jobs { offline.cancel(videoID: job.id) }
-                        }
-                    } label: {
-                        Image(systemName: "ellipsis")
-                            .foregroundStyle(.secondary)
-                            .frame(width: 44, height: 32)
-                    }
-                    .accessibilityLabel("Download options")
-                }
-                .padding(.horizontal, 16)
-
-                VStack(spacing: 0) {
-                    let visible = showAll ? jobs : Array(jobs.prefix(Self.previewCount))
-                    ForEach(visible) { job in
-                        row(job, offline: offline)
-                        if job.id != visible.last?.id {
-                            Divider().padding(.leading, 60)
-                        }
-                    }
-                    if jobs.count > Self.previewCount {
-                        Divider()
-                        Button(showAll ? String(localized: "Show less") : String(localized: "Show all \(jobs.count)")) {
-                            withAnimation(.snappy) { showAll.toggle() }
-                        }
-                        .font(.subheadline.weight(.semibold))
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                    }
-                }
-                .padding(.vertical, 4)
-                .background(
-                    TiTubeColors.surface(colorScheme: colorScheme, pureBlack: pureBlack),
-                    in: RoundedRectangle(cornerRadius: TiTubeRadius.card, style: .continuous)
-                )
-                .padding(.horizontal, 16)
-            }
-            .accessibilityIdentifier("music.downloads")
-        }
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.message == rhs.message && lhs.jobs.map(\.id) == rhs.jobs.map(\.id)
     }
 
-    private func row(_ job: OfflineJob, offline: any OfflineLibrary) -> some View {
+    /// Groups the failed jobs by error, the most common error first.
+    static func groups(_ jobs: [OfflineJob]) -> [MusicDownloadFailureGroup] {
+        var order: [String] = []
+        var byMessage: [String: [OfflineJob]] = [:]
+        for job in jobs {
+            guard case let .failed(message) = job.state else { continue }
+            if byMessage[message] == nil { order.append(message) }
+            byMessage[message, default: []].append(job)
+        }
+        return order
+            .map { MusicDownloadFailureGroup(message: $0, jobs: byMessage[$0] ?? []) }
+            .sorted { $0.jobs.count > $1.jobs.count }
+    }
+}
+
+/// One audio download waiting or running, with its progress and a cancel button.
+struct MusicDownloadJobRow: View {
+    let job: OfflineJob
+    let offline: any OfflineLibrary
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
         HStack(spacing: 12) {
             MusicArtworkView(url: job.video.thumbnailURL, seed: job.id, cornerRadius: 8)
                 .frame(width: 36, height: 36)
@@ -199,10 +161,62 @@ struct MusicDownloadsSection: View {
                     .foregroundStyle(.secondary)
                     .frame(width: 36, height: 36)
             }
-            .accessibilityLabel("Cancel download")
+            .accessibilityLabel(job.state.canRetry ? "Remove" : "Cancel download")
         }
         .buttonStyle(.plain)
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
+    }
+}
+
+/// A one-line summary of the audio downloads at the top of the library, shown only while something is
+/// downloading or has failed. It opens the Downloads screen.
+struct MusicDownloadsBanner: View {
+    let jobs: [OfflineJob]
+    let onOpen: () -> Void
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        let failed = jobs.filter(\.state.canRetry).count
+        let active = jobs.count - failed
+        if !jobs.isEmpty {
+            Button {
+                TiTubeHaptics.light()
+                onOpen()
+            } label: {
+                HStack(spacing: 10) {
+                    if active > 0 {
+                        ProgressView().controlSize(.small)
+                    } else {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                    }
+                    Text(Self.title(active: active, failed: failed))
+                        .font(.subheadline.weight(.semibold))
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
+                    Spacer(minLength: 4)
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.bold))
+                }
+                .foregroundStyle(active > 0 ? TiTubeColors.accent(colorScheme: colorScheme) : Color.red)
+                .padding(.horizontal, 14)
+                .frame(minHeight: 44)
+                .background(
+                    (active > 0 ? TiTubeColors.accentTint(colorScheme: colorScheme) : Color.red.opacity(0.12)),
+                    in: RoundedRectangle(cornerRadius: 12, style: .continuous)
+                )
+            }
+            .buttonStyle(TiTubePressStyle(scale: 0.98))
+            .accessibilityIdentifier("music.downloads.banner")
+        }
+    }
+
+    static func title(active: Int, failed: Int) -> String {
+        switch (active, failed) {
+        case (0, 1): String(localized: "1 download failed")
+        case (0, _): String(localized: "\(failed) downloads failed")
+        case (_, 0): active == 1 ? String(localized: "Downloading 1 track") : String(localized: "Downloading \(active) tracks")
+        default: String(localized: "Downloading \(active) · \(failed) failed")
+        }
     }
 }

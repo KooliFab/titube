@@ -86,6 +86,23 @@
         }
       }
     },
+    "%lld downloads failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld downloads failed"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld téléchargements en échec"
+          }
+        }
+      }
+    },
     "%lld items": {
       "extractionState": "manual",
       "localizations": {
@@ -150,6 +167,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld sur %lld reçus."
+          }
+        }
+      }
+    },
+    "%lld offline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld offline"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld hors ligne"
+          }
+        }
+      }
+    },
+    "%lld playlists": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld playlists"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld playlists"
           }
         }
       }
@@ -273,6 +324,23 @@
         }
       }
     },
+    "1 download failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 download failed"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 téléchargement en échec"
+          }
+        }
+      }
+    },
     "1 hr": {
       "extractionState": "manual",
       "localizations": {
@@ -286,6 +354,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "1 h"
+          }
+        }
+      }
+    },
+    "1 playlist": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 playlist"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 playlist"
           }
         }
       }
@@ -936,6 +1021,23 @@
         }
       }
     },
+    "Auto on Wi-Fi": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto on Wi-Fi"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto en Wi-Fi"
+          }
+        }
+      }
+    },
     "Auto subtitles": {
       "extractionState": "manual",
       "localizations": {
@@ -1187,6 +1289,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Annuler"
+          }
+        }
+      }
+    },
+    "Cancel all": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel all"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout annuler"
           }
         }
       }
@@ -2534,6 +2653,40 @@
         }
       }
     },
+    "Downloading %lld tracks": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloading %lld tracks"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Téléchargement de %lld titres"
+          }
+        }
+      }
+    },
+    "Downloading %lld · %lld failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloading %lld · %lld failed"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Téléchargement de %lld · %lld en échec"
+          }
+        }
+      }
+    },
     "Downloading %lld/%lld": {
       "extractionState": "manual",
       "localizations": {
@@ -2547,6 +2700,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Téléchargement %lld/%lld"
+          }
+        }
+      }
+    },
+    "Downloading 1 track": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloading 1 track"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Téléchargement d'1 titre"
           }
         }
       }
@@ -2908,6 +3078,23 @@
         }
       }
     },
+    "Failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Échecs"
+          }
+        }
+      }
+    },
     "Fast speed (2×)": {
       "extractionState": "manual",
       "localizations": {
@@ -3231,6 +3418,23 @@
         }
       }
     },
+    "Hide tracks": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide tracks"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masquer les titres"
+          }
+        }
+      }
+    },
     "History": {
       "extractionState": "manual",
       "localizations": {
@@ -3465,6 +3669,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dans YouTube, connectez-vous au même compte Google et sélectionnez « %@ »."
+          }
+        }
+      }
+    },
+    "In progress": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In progress"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En cours"
           }
         }
       }
@@ -4659,6 +4880,23 @@
         }
       }
     },
+    "No downloads yet": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No downloads yet"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun téléchargement"
+          }
+        }
+      }
+    },
     "No items queued.": {
       "extractionState": "manual",
       "localizations": {
@@ -4774,6 +5012,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aucune autre piste disponible"
+          }
+        }
+      }
+    },
+    "No playlist is downloaded yet.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No playlist is downloaded yet."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune playlist n'est encore téléchargée."
           }
         }
       }
@@ -5203,6 +5458,23 @@
         }
       }
     },
+    "On this device": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On this device"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur cet appareil"
+          }
+        }
+      }
+    },
     "On this iPad": {
       "extractionState": "manual",
       "localizations": {
@@ -5539,6 +5811,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ouverture de la vidéo…"
+          }
+        }
+      }
+    },
+    "Opens downloads": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens downloads"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvre les téléchargements"
           }
         }
       }
@@ -6648,6 +6937,23 @@
         }
       }
     },
+    "Remove downloads": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove downloads"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer les téléchargements"
+          }
+        }
+      }
+    },
     "Remove from Watch Later": {
       "extractionState": "manual",
       "localizations": {
@@ -7001,6 +7307,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Réessayer"
+          }
+        }
+      }
+    },
+    "Retry all": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retry all"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout relancer"
           }
         }
       }
@@ -7498,6 +7821,23 @@
         }
       }
     },
+    "Show": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher"
+          }
+        }
+      }
+    },
     "Show All Tabs": {
       "extractionState": "manual",
       "localizations": {
@@ -7528,6 +7868,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Notification avec « Annuler »"
+          }
+        }
+      }
+    },
+    "Show all": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show all"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout afficher"
           }
         }
       }
@@ -7630,6 +7987,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Afficher plus"
+          }
+        }
+      }
+    },
+    "Show tracks": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show tracks"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voir les titres"
           }
         }
       }

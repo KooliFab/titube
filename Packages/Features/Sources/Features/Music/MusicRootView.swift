@@ -22,6 +22,7 @@ public struct MusicRootView: View {
     @State private var selectedPlaylist: MusicPlaylist?
     @State private var selectedArtist: MusicArtist?
     @State private var selectedAlbum: MusicAlbum?
+    @State private var libraryDestination: MusicLibraryDestination?
     @State private var trackForPlaylistPicker: MusicTrack?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.titubeLayoutMode) private var layoutMode
@@ -63,6 +64,7 @@ public struct MusicRootView: View {
                     onSwitchToOfflineLibrary: {
                         TiTubeHaptics.selection()
                         section = .library
+                        libraryDestination = .downloads
                     }
                 )
             case .library:
@@ -72,7 +74,8 @@ public struct MusicRootView: View {
                     settings: settings,
                     bottomInset: bottomInset,
                     onOpenPlaylist: { selectedPlaylist = $0 },
-                    onAddTrackToPlaylist: { trackForPlaylistPicker = $0 }
+                    onAddTrackToPlaylist: { trackForPlaylistPicker = $0 },
+                    onOpen: { libraryDestination = $0 }
                 )
             }
         }
@@ -111,6 +114,9 @@ public struct MusicRootView: View {
                 onOpenAlbum: { selectedAlbum = $0 },
                 onAddTrackToPlaylist: { trackForPlaylistPicker = $0 }
             )
+        }
+        .navigationDestination(item: $libraryDestination) { destination in
+            libraryScreen(destination)
         }
         .navigationDestination(item: $selectedPlaylist) { playlist in
             MusicPlaylistDetailView(
@@ -156,9 +162,40 @@ public struct MusicRootView: View {
             selectedPlaylist = nil
             selectedArtist = nil
             selectedAlbum = nil
+            libraryDestination = nil
             section = .library
         }
     }
+    @ViewBuilder private func libraryScreen(_ destination: MusicLibraryDestination) -> some View {
+        switch destination {
+        case .liked, .recent:
+            MusicTrackListScreen(
+                kind: destination == .liked ? .liked : .recent,
+                musicLibrary: musicLibrary,
+                player: player,
+                settings: settings,
+                bottomInset: bottomInset,
+                onAddTrackToPlaylist: { trackForPlaylistPicker = $0 },
+                onOpenDownloads: { libraryDestination = .downloads }
+            )
+        case .playlists:
+            MusicPlaylistsScreen(
+                musicLibrary: musicLibrary,
+                bottomInset: bottomInset,
+                onOpenPlaylist: { selectedPlaylist = $0 }
+            )
+        case .downloads:
+            MusicDownloadsView(
+                musicLibrary: musicLibrary,
+                player: player,
+                settings: settings,
+                bottomInset: bottomInset,
+                onOpenPlaylist: { selectedPlaylist = $0 },
+                onAddTrackToPlaylist: { trackForPlaylistPicker = $0 }
+            )
+        }
+    }
+
     private var showsSectionInContent: Bool { !layoutMode.isWide || dynamicTypeSize.isAccessibilitySize }
 
     private var sectionPicker: some View {

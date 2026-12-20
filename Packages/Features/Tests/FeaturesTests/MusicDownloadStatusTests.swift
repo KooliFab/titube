@@ -25,3 +25,22 @@ import Testing
     let done = MusicDownloadStatus(tracks: tracks, savedIDs: Set(ids), jobs: [])
     #expect(done.isComplete)
 }
+
+@MainActor
+@Test func failedDownloadsAreGroupedByCauseMostCommonFirst() {
+    func job(_ id: String, _ state: OfflineJob.State) -> OfflineJob {
+        OfflineJob(video: VideoSummary(id: id, title: id), quality: .audioOnly, state: state)
+    }
+    let jobs = [
+        job("a", .failed("Interrupted")),
+        job("b", .failed("Blocked")),
+        job("c", .downloading(percent: 10)),
+        job("d", .failed("Blocked")),
+        job("e", .queued),
+    ]
+    let groups = MusicDownloadFailureGroup.groups(jobs)
+    #expect(groups.map(\.message) == ["Blocked", "Interrupted"])
+    #expect(groups.map { $0.jobs.map(\.id) } == [["b", "d"], ["a"]])
+    #expect(MusicDownloadsBanner.title(active: 2, failed: 0) == String(localized: "Downloading 2 tracks"))
+    #expect(MusicDownloadsBanner.title(active: 0, failed: 3) == String(localized: "3 downloads failed"))
+}
