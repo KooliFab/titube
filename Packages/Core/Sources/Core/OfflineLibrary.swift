@@ -106,6 +106,8 @@ public protocol OfflineLibrary: AnyObject, Observable, Sendable {
     var jobs: [OfflineJob] { get }
     var errorMessage: String? { get }
     func enqueue(_ video: VideoSummary, quality: OfflineQuality)
+    /// Queues a download that, when `wifiOnly`, waits for Wi-Fi instead of using cellular data.
+    func enqueue(_ video: VideoSummary, quality: OfflineQuality, wifiOnly: Bool)
     func replace(_ video: VideoSummary, quality: OfflineQuality)
     func cancel(videoID: String)
     func remove(videoID: String)
@@ -114,6 +116,10 @@ public protocol OfflineLibrary: AnyObject, Observable, Sendable {
 
 public extension OfflineLibrary {
     func setForeground(_ foreground: Bool) {}
+
+    func enqueue(_ video: VideoSummary, quality: OfflineQuality, wifiOnly: Bool) {
+        enqueue(video, quality: quality)
+    }
 
     func retry(_ job: OfflineJob) {
         if job.replacesExisting {

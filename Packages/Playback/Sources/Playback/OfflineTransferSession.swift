@@ -91,8 +91,12 @@ final class OfflineTransferSession: NSObject, URLSessionDownloadDelegate, @unche
 
     @MainActor func connect() { _ = session }
 
-    @MainActor func makeTask(_ url: URL, key: OfflineTransferKey) -> URLSessionDownloadTask {
-        let task = session.downloadTask(with: url)
+    /// A `wifiOnly` task never uses cellular or Low Data Mode networks: it waits for one that is allowed.
+    @MainActor func makeTask(_ url: URL, key: OfflineTransferKey, wifiOnly: Bool = false) -> URLSessionDownloadTask {
+        var request = URLRequest(url: url)
+        request.allowsExpensiveNetworkAccess = !wifiOnly
+        request.allowsConstrainedNetworkAccess = !wifiOnly
+        let task = session.downloadTask(with: request)
         task.taskDescription = key.description
         return task
     }

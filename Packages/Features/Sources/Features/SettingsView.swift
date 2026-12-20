@@ -201,6 +201,19 @@ public struct SettingsView<AccountSection: View>: View {
                 }
 
                 if offline != nil {
+                    Toggle(isOn: $settings.downloadLikedMusicOnWiFi) {
+                        HStack(spacing: 12) {
+                            SettingsRowIcon(symbol: "heart.circle.fill", color: .pink)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Download liked songs on Wi-Fi")
+                                Text("Saves the audio of each song you like, never over cellular data.")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                    .accessibilityIdentifier("settings.downloadLikedMusic")
+
                     if let onPlay {
                         NavigationLink {
                             MyVideosView(

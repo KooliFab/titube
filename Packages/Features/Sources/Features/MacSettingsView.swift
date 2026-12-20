@@ -71,6 +71,9 @@ public struct MacSettingsView<AccountSection: View>: View {
                             Text(quality.shortLabel).tag(quality)
                         }
                     }
+                    if offline != nil {
+                        Toggle("Download liked songs on Wi-Fi", isOn: $settings.downloadLikedMusicOnWiFi)
+                    }
                 }
                 RemoteTVSettingsSection(showIcons: false)
             }

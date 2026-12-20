@@ -254,6 +254,11 @@ public final class PlaybackSettings {
         didSet { defaults?.set(syncYouTubeWatchHistory, forKey: "youtube.syncWatchHistory") }
     }
 
+    /// Saves the audio of every liked song for offline listening, only over Wi-Fi.
+    public var downloadLikedMusicOnWiFi: Bool {
+        didSet { defaults?.set(downloadLikedMusicOnWiFi, forKey: "music.downloadLikedOnWiFi") }
+    }
+
     public init(defaults: UserDefaults? = nil) {
         self.defaults = defaults
         maxHeight = defaults?.object(forKey: "playback.maxHeight") as? Int ?? 720
@@ -284,6 +289,7 @@ public final class PlaybackSettings {
         recentMusicSearches = defaults?.stringArray(forKey: "music.recentQueries") ?? []
         musicSponsorBlockEnabled = defaults?.object(forKey: "music.sponsorBlockEnabled") as? Bool ?? true
         syncYouTubeWatchHistory = defaults?.object(forKey: "youtube.syncWatchHistory") as? Bool ?? true
+        downloadLikedMusicOnWiFi = defaults?.bool(forKey: "music.downloadLikedOnWiFi") ?? false
     }
 
     public func isSponsorCategoryEnabled(_ category: SponsorBlockCategory) -> Bool {

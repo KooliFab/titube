@@ -57,6 +57,8 @@ struct PendingOfflineVideo: Codable {
     let quality: OfflineQuality
     var attempt = UUID()
     var replacesExisting: Bool?
+    /// Downloads started automatically wait for Wi-Fi instead of using cellular data.
+    var wifiOnly: Bool?
     var needsAudio: Bool?
     var failure: String?
     var videoTaskID: Int?
@@ -200,8 +202,12 @@ public final class OfflineDownloads: OfflineLibrary {
     }
 
     public func enqueue(_ video: VideoSummary, quality: OfflineQuality) {
+        enqueue(video, quality: quality, wifiOnly: false)
+    }
+
+    public func enqueue(_ video: VideoSummary, quality: OfflineQuality, wifiOnly: Bool) {
         guard localURL(videoID: video.id) == nil else { return }
-        queue(video, quality: quality, replacing: false)
+        queue(video, quality: quality, replacing: false, wifiOnly: wifiOnly)
     }
 
     public func replace(_ video: VideoSummary, quality: OfflineQuality) {
@@ -210,10 +216,12 @@ public final class OfflineDownloads: OfflineLibrary {
         queue(saved.video, quality: quality, replacing: true)
     }
 
-    private func queue(_ video: VideoSummary, quality: OfflineQuality, replacing: Bool) {
+    private func queue(_ video: VideoSummary, quality: OfflineQuality, replacing: Bool, wifiOnly: Bool = false) {
         guard YouTubeID.isValidVideo(video.id),
               !pending.contains(where: { $0.id == video.id && $0.failure == nil }) else { return }
-        let record = PendingOfflineVideo(video: video, quality: quality, replacesExisting: replacing ? true : nil)
+        let record = PendingOfflineVideo(
+            video: video, quality: quality, replacesExisting: replacing ? true : nil, wifiOnly: wifiOnly ? true : nil
+        )
         do {
             try commit(pending.filter { $0.id != video.id } + [record])
             jobs.removeAll { $0.id == video.id }
@@ -407,7 +415,7 @@ public final class OfflineDownloads: OfflineLibrary {
                 let chunkURL = Self.rangeURL(from: source.url, start: start, end: end)
                 let key = OfflineTransferKey(attempt: record.attempt, track: track, part: index)
                 keys.append(key)
-                tasks.append(transfer.makeTask(chunkURL, key: key))
+                tasks.append(transfer.makeTask(chunkURL, key: key, wifiOnly: record.wifiOnly == true))
             }
             return TrackTaskPlan(keys: keys, tasks: tasks, partCount: count, expectedBytes: total)
         }
@@ -420,7 +428,7 @@ public final class OfflineDownloads: OfflineLibrary {
         }
         return TrackTaskPlan(
             keys: [key],
-            tasks: [transfer.makeTask(requestURL, key: key)],
+            tasks: [transfer.makeTask(requestURL, key: key, wifiOnly: record.wifiOnly == true)],
             partCount: nil,
             expectedBytes: source.expectedBytes
         )

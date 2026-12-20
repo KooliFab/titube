@@ -43,6 +43,8 @@ final class AppServices {
     /// Copies the connected channel's playlists and liked music into the music library.
     let youTubeMusicImport: YouTubeMusicImport
     let offlineDownloads: (any OfflineLibrary)?
+    /// Saves liked songs for offline listening over Wi-Fi when Settings allows it; `nil` in UI tests.
+    let likedMusicSync: LikedMusicOfflineSync?
     let remoteTV: (any RemoteTVCasting)?
     let requests: SharedVideoRequests
     let useTestYouTubeBrowser: Bool
@@ -145,6 +147,7 @@ final class AppServices {
             youTubeMusicImport = YouTubeMusicImport(
                 sync: googleSubscriptions, library: library, client: FixtureYouTubeMusicLibrary()
             )
+            likedMusicSync = nil
             offlineDownloads = arguments.contains("--ui-testing-offline")
                 ? OfflineLibraryFixture(showProgress: arguments.contains("--ui-testing-offline-progress")) : nil
             if arguments.contains("--ui-testing-tv") {
@@ -227,6 +230,10 @@ final class AppServices {
         googleSubscriptions = YouTubeSubscriptionSync(library: library, auth: AppAuthYouTubeBackend())
         youTubeMusicImport = YouTubeMusicImport(sync: googleSubscriptions, library: library)
         offlineDownloads = downloads
+        likedMusicSync = LikedMusicOfflineSync(
+            music: library, offline: downloads, network: UnmeteredNetworkMonitor(),
+            isEnabled: { settings.downloadLikedMusicOnWiFi }
+        )
         remoteTV = RemoteTVClient(defaults: liveVideoID == nil ? .standard : nil)
         player = playback
         nativePlayer = playback

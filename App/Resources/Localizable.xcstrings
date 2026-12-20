@@ -2381,6 +2381,23 @@
         }
       }
     },
+    "Download liked songs on Wi-Fi": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download liked songs on Wi-Fi"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Télécharger les titres aimés en Wi-Fi"
+          }
+        }
+      }
+    },
     "Download missing tracks": {
       "extractionState": "manual",
       "localizations": {
@@ -6950,6 +6967,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enregistrée hors ligne"
+          }
+        }
+      }
+    },
+    "Saves the audio of each song you like, never over cellular data.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saves the audio of each song you like, never over cellular data."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistre l’audio de chaque titre aimé, jamais avec les données mobiles."
           }
         }
       }
