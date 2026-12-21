@@ -74,9 +74,13 @@ final class TiTubeUITests: XCTestCase {
         app.launch()
         let music = app.buttons["ipad.tab.music"].exists ? app.buttons["ipad.tab.music"] : app.tabBars.buttons["Music"]
         music.tap()
-        XCTAssertTrue(app.buttons["Play 2 tracks"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["Download remaining track"].exists)
-        app.buttons.containing(.staticText, identifier: "Walk").firstMatch.tap()
+        let playlist = app.buttons.containing(.staticText, identifier: "Walk").firstMatch
+        XCTAssertTrue(playlist.waitForExistence(timeout: 5))
+        playlist.tap()
+        let download = app.buttons["music.download"]
+        XCTAssertTrue(download.waitForExistence(timeout: 5))
+        XCTAssertEqual(download.label, "Download 1 remaining")
+        XCTAssertTrue(app.buttons["Play offline (2)"].exists)
         let send = app.buttons["Send playlist to TV…"]
         scrollToElement(send, in: app)
         send.tap()
@@ -188,8 +192,11 @@ final class TiTubeUITests: XCTestCase {
         app.launch()
         let pad = app.buttons["ipad.tab.music"]
         (pad.exists ? pad : app.tabBars.buttons["Music"]).tap()
-        let play = app.buttons["Play 2 tracks"]
-        XCTAssertTrue(play.waitForExistence(timeout: 8))
+        let playlist = app.buttons.containing(.staticText, identifier: "Walk").firstMatch
+        XCTAssertTrue(playlist.waitForExistence(timeout: 8))
+        playlist.tap()
+        let play = app.buttons["Play offline (2)"]
+        XCTAssertTrue(play.waitForExistence(timeout: 5))
         play.tap()
         app.buttons["music.miniExpand"].tap()
         let videoMode = app.buttons["music.player.mode.video"]
@@ -619,8 +626,8 @@ final class TiTubeUITests: XCTestCase {
 
         settings.tap()
         app.buttons["Subtitles"].tap()
-        app.buttons["Automatic"].tap()
-        XCTAssertTrue((settings.value as? String)?.contains("Automatic subtitles") == true)
+        app.buttons["Auto"].tap()
+        XCTAssertTrue((settings.value as? String)?.contains("Auto subtitles") == true)
     }
 
     @MainActor

@@ -127,7 +127,7 @@ struct YouTubeConnectSheet: View {
         .interactiveDismissDisabled(isSigningIn)
     }
 
-    private func stepCard(number: String, title: String, detail: String) -> some View {
+    private func stepCard(number: String, title: LocalizedStringKey, detail: LocalizedStringKey) -> some View {
         let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
         return HStack(alignment: .top, spacing: 12) {
             Text(verbatim: number)

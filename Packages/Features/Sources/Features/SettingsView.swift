@@ -344,14 +344,6 @@ private struct AdvancedSettingsView: View {
         @Bindable var settings = settings
         List {
             Section {
-                Toggle("Allow remote server", isOn: $settings.allowRemote)
-            } header: {
-                Text("Stream extraction")
-            } footer: {
-                Text("If local extraction fails, YouTubeKit's remote server may receive the video ID to resolve the stream.")
-            }
-
-            Section {
                 Toggle("Force web player", isOn: $settings.forceWeb)
             } header: {
                 Text("Troubleshooting")

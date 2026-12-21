@@ -26,6 +26,8 @@ This guide explains how to set up **TiTube TV** on a Raspberry Pi, Intel mini-PC
    - Add `TITUBE_TV_WOL_MAC` and `TITUBE_TV_WOL_BROADCAST` to wake a networked TV via Wake-on-LAN.
    - Set `TITUBE_TV_HWDEC=vaapi` and `LIBVA_DRIVER_NAME=i965` on older Intel boards (such as UDOO X86).
    - Set `TITUBE_TV_TOKEN` if you want to require an auth token on API requests.
+     Enter the same token in TiTube under Settings → TiTube TV → Access token; the web remote asks for it once per browser session.
+   - Set `TITUBE_TV_ALLOWED_HOSTS` (comma-separated) if you reach the receiver through a name other than an IP address, `localhost`, its hostname or a `*.local` name (for example a VPN DNS name); requests addressed to any other name are refused.
    - `TITUBE_TV_MAX_FPS` (default `30`): videos above this frame rate play at half rate (60 → 30 fps, 50 → 25 fps) at full resolution, which keeps playback smooth on low-power boards. Set `0` on hardware that handles 60 fps.
 4. Check that the receiver is up:
    ```bash

@@ -20,17 +20,17 @@ enum SidebarDestination: String, CaseIterable, Identifiable, Hashable {
 
     var title: String {
         switch self {
-        case .home: "Videos"
-        case .music: "Music"
-        case .subscriptionsFeed: "Subscriptions Feed"
-        case .channels: "Channels"
-        case .search: "Search"
-        case .history: "History"
-        case .watchLater: "Watch Later"
-        case .offline: "Downloads"
-        case .tv: "TV"
-        case .tabs: "Tabs"
-        case .settings: "Settings"
+        case .home: String(localized: "Videos")
+        case .music: String(localized: "Music")
+        case .subscriptionsFeed: String(localized: "Subscriptions Feed")
+        case .channels: String(localized: "Channels")
+        case .search: String(localized: "Search")
+        case .history: String(localized: "History")
+        case .watchLater: String(localized: "Watch Later")
+        case .offline: String(localized: "Downloads")
+        case .tv: String(localized: "TV")
+        case .tabs: String(localized: "Tabs")
+        case .settings: String(localized: "Settings")
         }
     }
 
@@ -151,8 +151,9 @@ struct TiTubeCommands: Commands {
         CommandMenu("Navigation") {
             Button("Videos") { navigation.select(.home) }
                 .keyboardShortcut("1", modifiers: .command)
+            // Not ⌘M: macOS reserves it for Minimize in the Window menu.
             Button("Music") { navigation.select(.music) }
-                .keyboardShortcut("m", modifiers: .command)
+                .keyboardShortcut("7", modifiers: .command)
             Button("Subscriptions Feed") { navigation.select(.subscriptionsFeed) }
                 .keyboardShortcut("2", modifiers: .command)
             Button("Channels") { navigation.select(.channels) }

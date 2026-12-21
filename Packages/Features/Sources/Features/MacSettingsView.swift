@@ -136,7 +136,6 @@ public struct MacSettingsView<AccountSection: View>: View {
 
             Form {
                 Section("Extraction & Troubleshooting") {
-                    Toggle("Allow remote server (YouTubeKit)", isOn: $settings.allowRemote)
                     Toggle("Force web player fallback", isOn: $settings.forceWeb)
                 }
                 Section("About TiTube") {

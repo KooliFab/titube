@@ -184,10 +184,6 @@ public final class PlaybackSettings {
         didSet { defaults?.set(maxHeight, forKey: "playback.maxHeight") }
     }
 
-    public var allowRemote: Bool {
-        didSet { defaults?.set(allowRemote, forKey: "playback.allowRemote") }
-    }
-
     public var forceWeb: Bool {
         didSet { defaults?.set(forceWeb, forKey: "playback.forceWeb") }
     }
@@ -262,7 +258,7 @@ public final class PlaybackSettings {
     public init(defaults: UserDefaults? = nil) {
         self.defaults = defaults
         maxHeight = defaults?.object(forKey: "playback.maxHeight") as? Int ?? 720
-        allowRemote = defaults?.bool(forKey: "playback.allowRemote") ?? false
+        defaults?.removeObject(forKey: "playback.allowRemote") // Retired setting.
         forceWeb = defaults?.bool(forKey: "playback.forceWeb") ?? false
         sponsorBlockEnabled = defaults?.object(forKey: "playback.sponsorBlockEnabled") as? Bool ?? true
         if let savedCategories = defaults?.stringArray(forKey: "playback.sponsorBlockCategories") {

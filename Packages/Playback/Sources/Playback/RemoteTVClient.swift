@@ -25,9 +25,11 @@ public final class RemoteTVClient: RemoteTVCasting {
     public private(set) var isSending = false
     public private(set) var lastError: String?
     public private(set) var manualAddressError: String?
+    public private(set) var accessToken: String
 
     @ObservationIgnored private let defaults: UserDefaults?
     @ObservationIgnored private let fetch: Fetch
+    @ObservationIgnored private let tokenStore: (any RemoteTVTokenStore)?
     @ObservationIgnored private var discoveredDevices: [String: RemoteTVDevice] = [:]
     @ObservationIgnored private var discoveredEndpoints: [String: (name: String, endpoint: NWEndpoint)] = [:]
     @ObservationIgnored private var manualDevice: RemoteTVDevice?
@@ -39,10 +41,13 @@ public final class RemoteTVClient: RemoteTVCasting {
 
     public init(
         defaults: UserDefaults? = .standard,
+        tokenStore: (any RemoteTVTokenStore)? = RemoteTVKeychainTokenStore(),
         fetch: @escaping Fetch = RemoteTVClient.defaultFetch
     ) {
         self.defaults = defaults
         self.fetch = fetch
+        self.tokenStore = tokenStore
+        self.accessToken = tokenStore?.load() ?? ""
         let storedAddress = defaults?.string(forKey: Self.manualAddressKey) ?? ""
         self.manualAddress = storedAddress
         self.savedSelectedID = defaults?.string(forKey: Self.selectedDeviceIDKey)
@@ -180,10 +185,23 @@ public final class RemoteTVClient: RemoteTVCasting {
             applyStatus(decoded, for: device)
             startPollingIfNeeded()
             return true
+        } catch RemoteTVClientError.needsAccessToken {
+            manualAddressError = Self.needsTokenMessage
+            return false
         } catch {
             manualAddressError = String(localized: "Unable to validate address \"\(trimmed)\".")
             return false
         }
+    }
+
+    /// Saves the receiver's access token and checks the connection again with it.
+    public func setAccessToken(_ token: String) async {
+        let trimmed = token.trimmingCharacters(in: .whitespacesAndNewlines)
+        accessToken = trimmed
+        tokenStore?.save(trimmed)
+        statusEpoch += 1
+        refreshingStatus = nil
+        await refreshStatus()
     }
 
     public func retryConnection() async {
@@ -214,6 +232,10 @@ public final class RemoteTVClient: RemoteTVCasting {
         } catch {
             guard epoch == statusEpoch, device.id == selectedDevice?.id else { return }
             isReachable = false
+            if case RemoteTVClientError.needsAccessToken = error {
+                lastError = Self.needsTokenMessage
+                return
+            }
             lastError = String(localized: "Unable to read status from \(device.name).")
             if !device.isManual { reResolveBonjourDevice(id: device.id) }
         }
@@ -221,7 +243,8 @@ public final class RemoteTVClient: RemoteTVCasting {
 
     private func readStatus(from device: RemoteTVDevice) async throws -> RemoteTVStatus {
         guard let url = device.baseURL else { throw URLError(.badURL) }
-        let (data, response) = try await fetch(URLRequest(url: url.appendingPathComponent("status")))
+        let (data, response) = try await fetch(authorized(URLRequest(url: url.appendingPathComponent("status"))))
+        if (response as? HTTPURLResponse)?.statusCode == 401 { throw RemoteTVClientError.needsAccessToken }
         guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
             throw URLError(.badServerResponse)
         }
@@ -317,6 +340,17 @@ public final class RemoteTVClient: RemoteTVCasting {
 
     // MARK: - Private Networking
 
+    private static var needsTokenMessage: String {
+        String(localized: "The TV receiver needs its access token. Enter it in Settings.")
+    }
+
+    private func authorized(_ request: URLRequest) -> URLRequest {
+        guard !accessToken.isEmpty else { return request }
+        var request = request
+        request.setValue(accessToken, forHTTPHeaderField: "X-TiTube-Token")
+        return request
+    }
+
     private func postCommand<Body: Encodable>(path: String, body: Body) async -> Bool {
         guard let device = selectedDevice ?? devices.first, let base = device.baseURL else {
             lastError = String(localized: "No TV receiver selected.")
@@ -334,11 +368,15 @@ public final class RemoteTVClient: RemoteTVCasting {
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         do {
             req.httpBody = try JSONEncoder().encode(body)
-            let (data, response) = try await fetch(req)
+            let (data, response) = try await fetch(authorized(req))
             guard selectedDevice?.id == device.id, epoch == statusEpoch else { return false }
             guard let http = response as? HTTPURLResponse else {
                 lastError = String(localized: "Invalid response from the TV receiver.")
                 isReachable = false
+                return false
+            }
+            guard http.statusCode != 401 else {
+                lastError = Self.needsTokenMessage
                 return false
             }
             guard (200..<300).contains(http.statusCode) else {
@@ -587,4 +625,9 @@ private final class BonjourHostResolver: NSObject, @preconcurrency NetServiceDel
         cancel()
         callback?(host, port)
     }
+}
+
+enum RemoteTVClientError: Error {
+    /// The receiver answered 401: it has `TITUBE_TV_TOKEN` set and the token is missing or wrong.
+    case needsAccessToken
 }

@@ -2,12 +2,10 @@ import Core
 import Foundation
 import YouTubeKit
 
+/// Resolves streams on this device only. YouTubeKit's remote extraction is never used: its server can make the
+/// device fetch any URL, including addresses on the local network.
 public struct YouTubeKitResolver: StreamResolver {
-    private let allowRemote: @MainActor @Sendable () -> Bool
-
-    public init(allowRemote: @escaping @MainActor @Sendable () -> Bool = { false }) {
-        self.allowRemote = allowRemote
-    }
+    public init() {}
 
     public func resolve(videoID: String, maxHeight: Int) async throws -> URL {
         let video = await sourceVideo(id: videoID)
@@ -73,7 +71,6 @@ public struct YouTubeKitResolver: StreamResolver {
     }
 
     private func sourceVideo(id: String) async -> YouTube {
-        let methods: [YouTube.ExtractionMethod] = await allowRemote() ? [.local, .remote] : [.local]
-        return YouTube(videoID: id, methods: methods)
+        YouTube(videoID: id, methods: [.local])
     }
 }

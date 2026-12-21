@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import ipaddress
 import json
 import logging
 import math
@@ -25,6 +26,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from collections import deque
 from dataclasses import dataclass, replace
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -46,6 +48,11 @@ DISPLAY = os.environ.get("DISPLAY", ":0")
 IPC_SOCKET = os.environ.get("TITUBE_TV_IPC", str(Path.home() / ".local" / "state" / "titube-tv-mpv.sock"))
 API_TOKEN = os.environ.get("TITUBE_TV_TOKEN", "").strip()
 CORS_ORIGIN = os.environ.get("TITUBE_TV_CORS_ORIGIN", "").strip()
+# Extra names this receiver answers to besides IP addresses, `localhost`, its hostname and `*.local`
+# (e.g. a Tailscale MagicDNS name), comma-separated.
+ALLOWED_HOSTS = frozenset(
+    h.strip().lower().rstrip(".") for h in os.environ.get("TITUBE_TV_ALLOWED_HOSTS", "").split(",") if h.strip()
+)
 HWDEC_MODE = os.environ.get("TITUBE_TV_HWDEC", "auto-safe").strip() or "auto-safe"
 VO_MODE = os.environ.get("TITUBE_TV_VO", "gpu,xv,x11").strip() or "gpu,xv,x11"
 DEFAULT_MAX_HEIGHT = int(os.environ.get("TITUBE_TV_MAX_HEIGHT", "1080"))
@@ -479,10 +486,48 @@ def save_history_entry(video_id: str, title: str, duration: float = 0.0, *, audi
         LOG.warning("Failed to save history: %s", exc)
 
 
+class StderrTail:
+    """Reads a child process's stderr until it closes, keeping only the last lines.
+
+    mpv blocks on write once an unread pipe holds 64 KiB, so its stderr must be drained for as long as it runs.
+    """
+
+    def __init__(self, stream: Any, max_lines: int = 40) -> None:
+        self._lines: deque[str] = deque(maxlen=max_lines)
+        self._lines_lock = threading.Lock()
+        self._thread = threading.Thread(target=self._drain, args=(stream,), daemon=True)
+        self._thread.start()
+
+    def _drain(self, stream: Any) -> None:
+        try:
+            while True:
+                raw = stream.readline()
+                if not isinstance(raw, bytes) or not raw:
+                    break
+                line = raw.decode("utf-8", errors="replace").rstrip()
+                if line:
+                    with self._lines_lock:
+                        self._lines.append(line)
+        except (OSError, ValueError):
+            pass
+        finally:
+            try:
+                stream.close()
+            except Exception:
+                pass
+
+    def text(self, wait: float = 0.5) -> str:
+        """The last lines read; waits up to `wait` seconds for the stream to finish first."""
+        self._thread.join(wait)
+        with self._lines_lock:
+            return "\n".join(self._lines)
+
+
 class MpvController:
     def __init__(self) -> None:
         self._lock = threading.RLock()
         self._proc: subprocess.Popen[bytes] | None = None
+        self._mpv_stderr: StderrTail | None = None
         self._req_id = 1
         self._state = "idle"
         self._current: QueueItem | None = None
@@ -706,6 +751,7 @@ class MpvController:
             stdout=subprocess.DEVNULL,
             stderr=subprocess.PIPE,
         )
+        self._mpv_stderr = StderrTail(self._proc.stderr) if self._proc.stderr is not None else None
 
     def _kill_mpv(self) -> None:
         self.streams.session = None
@@ -725,6 +771,10 @@ class MpvController:
                     proc.wait(timeout=1.5)
                 except subprocess.TimeoutExpired:
                     proc.kill()
+                    try:
+                        proc.wait(timeout=1.0)
+                    except subprocess.TimeoutExpired:
+                        LOG.warning("mpv did not exit after SIGKILL")
         if os.path.exists(IPC_SOCKET):
             try:
                 os.unlink(IPC_SOCKET)
@@ -922,112 +972,116 @@ class MpvController:
     def _monitor_loop(self) -> None:
         while not self._stop_event.is_set():
             time.sleep(0.45)
-            with self._lock:
-                proc = self._proc
-                if proc is None:
-                    continue
-                rc = proc.poll()
-                if rc is not None:
-                    stderr_text = ""
-                    if proc.stderr:
-                        try:
-                            stderr_text = proc.stderr.read().decode("utf-8", errors="replace").strip()
-                        except Exception:
-                            pass
-                    self._proc = None
-                    if os.path.exists(IPC_SOCKET):
-                        try:
-                            os.unlink(IPC_SOCKET)
-                        except OSError:
-                            pass
-                    if self.streams.session and rc != MPV_USER_EXIT and (rc != 0 or self._state == "loading"):
-                        self._fallback_stream(self.streams.session)
-                        continue
-                    self.streams.session = None
-                    self.streams.disk.active = None
-                    if rc not in (0, MPV_USER_EXIT) and self._state == "loading":
-                        self._state = "error"
-                        self._buffering = False
-                        self._error = stderr_text.splitlines()[-1] if stderr_text else f"mpv exited ({rc})"
-                        LOG.warning("mpv failed: %s", self._error)
-                    elif rc != MPV_USER_EXIT and self._queue:
-                        next_item = self._queue.pop(0)
-                        self.play(next_item, show_player=False)
-                    else:
-                        self._current = None
-                        self._presentation_id = None
-                        self._title = ""
-                        self._position = 0.0
-                        self._duration = 0.0
-                        self._paused = False
-                        self._buffering = False
-                        self._state = "idle"
-                        self._error = None
-                    continue
+            try:
+                self._monitor_tick()
+            except Exception:
+                # A failed tick must not end this thread: it drives auto-advance, SponsorBlock and the status.
+                LOG.exception("Playback monitor tick failed")
 
-                if not os.path.exists(IPC_SOCKET):
-                    continue
-
-                pos = self._get_prop("time-pos")
-                dur = self._get_prop("duration")
-                paused = self._get_prop("pause")
-                buffering = self._get_prop("paused-for-cache")
-                vol = self._get_prop("volume")
-                muted = self._get_prop("mute")
-                speed = self._get_prop("speed")
-                media_title = self._get_prop("media-title")
-
-                if isinstance(pos, (int, float)):
-                    self._position = float(pos)
-                if isinstance(dur, (int, float)) and dur > 0:
-                    self._duration = float(dur)
-                if isinstance(paused, bool):
-                    self._paused = paused
-                if isinstance(buffering, bool):
-                    self._buffering = buffering
-                elif isinstance(pos, (int, float)) or self._duration > 0:
+    def _monitor_tick(self) -> None:
+        with self._lock:
+            proc = self._proc
+            if proc is None:
+                return
+            rc = proc.poll()
+            if rc is not None:
+                tail = self._mpv_stderr
+                self._mpv_stderr = None
+                stderr_text = tail.text() if tail else ""
+                self._proc = None
+                if os.path.exists(IPC_SOCKET):
+                    try:
+                        os.unlink(IPC_SOCKET)
+                    except OSError:
+                        pass
+                if self.streams.session and rc != MPV_USER_EXIT and (rc != 0 or self._state == "loading"):
+                    self._fallback_stream(self.streams.session)
+                    return
+                self.streams.session = None
+                self.streams.disk.active = None
+                if rc not in (0, MPV_USER_EXIT) and self._state == "loading":
+                    self._state = "error"
                     self._buffering = False
-                if isinstance(vol, (int, float)):
-                    self._volume = float(vol)
-                if isinstance(muted, bool):
-                    self._muted = muted
-                if isinstance(speed, (int, float)):
-                    self._speed = float(speed)
-                if isinstance(media_title, str) and media_title and not media_title.startswith("watch?v="):
-                    if not self._current or not self._current.title:
-                        if self._title != media_title:
-                            self._title = media_title
-                            if self._current:
-                                save_history_entry(
-                                    self._current.video_id,
-                                    media_title,
-                                    self._duration,
-                                    audio_only=self._current.audio_only,
-                                )
+                    self._error = stderr_text.splitlines()[-1] if stderr_text else f"mpv exited ({rc})"
+                    LOG.warning("mpv failed: %s", self._error)
+                elif rc != MPV_USER_EXIT and self._queue:
+                    next_item = self._queue.pop(0)
+                    self.play(next_item, show_player=False)
+                else:
+                    self._current = None
+                    self._presentation_id = None
+                    self._title = ""
+                    self._position = 0.0
+                    self._duration = 0.0
+                    self._paused = False
+                    self._buffering = False
+                    self._state = "idle"
+                    self._error = None
+                return
 
-                if isinstance(pos, (int, float)) or self._duration > 0:
-                    self._state = "paused" if self._paused else "playing"
+            if not os.path.exists(IPC_SOCKET):
+                return
 
-                if self._current and self._current.sponsor_block and not self._paused and self._segments:
-                    for seg in self._segments:
-                        key = (seg.start, seg.end)
-                        if key in self._skipped_ranges:
-                            continue
-                        if seg.start <= self._position < seg.end - 0.5:
-                            self._skipped_ranges.add(key)
-                            self._ipc_command(["set_property", "time-pos", seg.end])
-                            self._ipc_command(
-                                ["show-text", t("osd.sponsor_skipped", category=seg.category), 2500]
+            pos = self._get_prop("time-pos")
+            dur = self._get_prop("duration")
+            paused = self._get_prop("pause")
+            buffering = self._get_prop("paused-for-cache")
+            vol = self._get_prop("volume")
+            muted = self._get_prop("mute")
+            speed = self._get_prop("speed")
+            media_title = self._get_prop("media-title")
+
+            if isinstance(pos, (int, float)):
+                self._position = float(pos)
+            if isinstance(dur, (int, float)) and dur > 0:
+                self._duration = float(dur)
+            if isinstance(paused, bool):
+                self._paused = paused
+            if isinstance(buffering, bool):
+                self._buffering = buffering
+            elif isinstance(pos, (int, float)) or self._duration > 0:
+                self._buffering = False
+            if isinstance(vol, (int, float)):
+                self._volume = float(vol)
+            if isinstance(muted, bool):
+                self._muted = muted
+            if isinstance(speed, (int, float)):
+                self._speed = float(speed)
+            if isinstance(media_title, str) and media_title and not media_title.startswith("watch?v="):
+                if not self._current or not self._current.title:
+                    if self._title != media_title:
+                        self._title = media_title
+                        if self._current:
+                            save_history_entry(
+                                self._current.video_id,
+                                media_title,
+                                self._duration,
+                                audio_only=self._current.audio_only,
                             )
-                            self._position = seg.end
-                            self._last_sponsor_skip = {
-                                "category": seg.category,
-                                "from": round(seg.start, 1),
-                                "to": round(seg.end, 1),
-                                "at": time.time(),
-                            }
-                            LOG.info("Skipped SponsorBlock %s (%.1f -> %.1f)", seg.category, seg.start, seg.end)
-                            break
+
+            if isinstance(pos, (int, float)) or self._duration > 0:
+                self._state = "paused" if self._paused else "playing"
+
+            if self._current and self._current.sponsor_block and not self._paused and self._segments:
+                for seg in self._segments:
+                    key = (seg.start, seg.end)
+                    if key in self._skipped_ranges:
+                        continue
+                    if seg.start <= self._position < seg.end - 0.5:
+                        self._skipped_ranges.add(key)
+                        self._ipc_command(["set_property", "time-pos", seg.end])
+                        self._ipc_command(
+                            ["show-text", t("osd.sponsor_skipped", category=seg.category), 2500]
+                        )
+                        self._position = seg.end
+                        self._last_sponsor_skip = {
+                            "category": seg.category,
+                            "from": round(seg.start, 1),
+                            "to": round(seg.end, 1),
+                            "at": time.time(),
+                        }
+                        LOG.info("Skipped SponsorBlock %s (%.1f -> %.1f)", seg.category, seg.start, seg.end)
+                        break
 
 
 def render_web_remote_html(lang: str | None = None) -> str:
@@ -1042,6 +1096,8 @@ def render_web_remote_html(lang: str | None = None) -> str:
         "pause": f"⏸ {t('playback.pause', active_lang)}",
         "resume": f"▶ {t('playback.resume', active_lang)}",
         "muted": t("web.muted", active_lang),
+        "tokenPrompt": t("web.token_prompt", active_lang),
+        "tokenRequired": t("web.token_required", active_lang),
     }
     strings_json = json.dumps(strings, ensure_ascii=False)
     return f"""<!doctype html>
@@ -1099,8 +1155,28 @@ def render_web_remote_html(lang: str | None = None) -> str:
 <script>
 const L = {strings_json};
 const fmt = s => {{ s = Math.max(0, Math.floor(s||0)); const h=Math.floor(s/3600), m=Math.floor((s%3600)/60), sec=s%60; return h?`${{h}}:${{String(m).padStart(2,'0')}}:${{String(sec).padStart(2,'0')}}`:`${{m}}:${{String(sec).padStart(2,'0')}}`; }};
+const TOKEN_KEY = 'titubeTvToken';
+let tokenAsked = false;
+// Sends the receiver's access token when one was entered, and asks for it once if the receiver answers 401.
+async function api(path, init={{}}, ask=false) {{
+  for (let attempt = 0; ; attempt++) {{
+    const headers = Object.assign({{}}, init.headers || {{}});
+    const token = sessionStorage.getItem(TOKEN_KEY);
+    if (token) headers['X-TiTube-Token'] = token;
+    const r = await fetch(path, Object.assign({{}}, init, {{headers}}));
+    if (r.status !== 401 || attempt > 0 || (tokenAsked && !ask)) {{
+      if (r.status === 401) document.getElementById('err').textContent = L.tokenRequired;
+      return r;
+    }}
+    tokenAsked = true;
+    const entered = (window.prompt(L.tokenPrompt) || '').trim();
+    if (!entered) {{ document.getElementById('err').textContent = L.tokenRequired; return r; }}
+    sessionStorage.setItem(TOKEN_KEY, entered);
+  }}
+}}
 async function post(path, body={{}}) {{
-  const r = await fetch(path, {{method:'POST', headers:{{'Content-Type':'application/json'}}, body:JSON.stringify(body)}});
+  const r = await api(path, {{method:'POST', headers:{{'Content-Type':'application/json'}}, body:JSON.stringify(body)}}, true);
+  if (r.status === 401) return;
   const d = await r.json().catch(()=>({{}}));
   if (!r.ok) document.getElementById('err').textContent = d.error || L.error;
   else document.getElementById('err').textContent = '';
@@ -1129,7 +1205,7 @@ function render(s) {{
   if (s.error) document.getElementById('err').textContent = s.error;
 }}
 async function poll() {{
-  try {{ const r = await fetch('/status'); if (r.ok) render(await r.json()); }} catch {{}}
+  try {{ const r = await api('/status'); if (r.ok) render(await r.json()); }} catch {{}}
 }}
 poll();
 setInterval(poll, 1200);
@@ -1137,6 +1213,59 @@ setInterval(poll, 1200);
 </body>
 </html>
 """
+
+
+def _host_name(value: str) -> str:
+    """The name or address in a Host header, without its port."""
+    text = value.strip().lower()
+    if text.startswith("["):
+        end = text.find("]")
+        return text[1:end] if end > 0 else ""
+    if text.count(":") == 1:
+        text = text.split(":", 1)[0]
+    return text.rstrip(".")
+
+
+def is_trusted_host(value: str | None) -> bool:
+    """Whether a request was addressed to this receiver rather than to a domain rebound to its address.
+
+    A web page whose domain an attacker re-resolves to this receiver (DNS rebinding) runs as same-origin,
+    but its browser still sends the attacker's domain as Host, so only names this receiver answers to pass.
+    """
+    if value is None or not value.strip():
+        return True  # Only HTTP/1.0 clients omit Host; browsers always send it.
+    host = _host_name(value)
+    if not host:
+        return False
+    try:
+        ipaddress.ip_address(host)
+        return True
+    except ValueError:
+        pass
+    own = socket.gethostname().lower().rstrip(".")
+    return (
+        host in ("localhost", own, own.split(".")[0])
+        or host.endswith((".local", ".localhost"))
+        or host in ALLOWED_HOSTS
+    )
+
+
+def is_allowed_origin(origin: str | None, host: str | None) -> bool:
+    """Whether a browser request comes from the receiver's own web remote or the configured CORS origin.
+
+    Native apps and command-line clients send no Origin; browsers send one on every cross-site POST.
+    """
+    if origin is None:
+        return True
+    origin = origin.strip()
+    if CORS_ORIGIN and origin == CORS_ORIGIN:
+        return True
+    parsed = urllib.parse.urlparse(origin)
+    return parsed.scheme in ("http", "https") and bool(host) and parsed.netloc.lower() == (host or "").strip().lower()
+
+
+def is_json_content_type(value: str | None) -> bool:
+    return (value or "").split(";", 1)[0].strip().lower() == "application/json"
 
 
 def make_handler(controller: MpvController):
@@ -1159,6 +1288,29 @@ def make_handler(controller: MpvController):
                 if auth.lower().startswith("bearer "):
                     header = auth[7:].strip()
             return bool(header) and hmac.compare_digest(header, API_TOKEN)
+
+        def _reject_untrusted(self, post: bool = False) -> bool:
+            """Answers and returns True when a request may come from a hostile web page rather than a TiTube client."""
+            host = self.headers.get("Host")
+            if not is_trusted_host(host):
+                LOG.warning("Refused request for unexpected host %r from %s", host, self.client_address[0])
+                self.close_connection = True  # The body is never read, so the connection cannot carry another request.
+                self._send_json(HTTPStatus.FORBIDDEN, {"error": t("api.forbidden")})
+                return True
+            if not post:
+                return False
+            if not is_allowed_origin(self.headers.get("Origin"), host):
+                LOG.warning("Refused cross-site request from origin %r", self.headers.get("Origin"))
+                self.close_connection = True
+                self._send_json(HTTPStatus.FORBIDDEN, {"error": t("api.forbidden")})
+                return True
+            # A page can send a form or text/plain POST to any address without asking first; a JSON body needs a
+            # CORS preflight that only TITUBE_TV_CORS_ORIGIN passes. Local scripts (hotkeys) may still post without a body.
+            if not self._is_loopback() and not is_json_content_type(self.headers.get("Content-Type")):
+                self.close_connection = True
+                self._send_json(HTTPStatus.UNSUPPORTED_MEDIA_TYPE, {"error": t("api.json_required")})
+                return True
+            return False
 
         def _write_cors_headers(self) -> None:
             if CORS_ORIGIN:
@@ -1201,6 +1353,8 @@ def make_handler(controller: MpvController):
                 return {}
 
         def do_OPTIONS(self) -> None:
+            if self._reject_untrusted():
+                return
             self.send_response(HTTPStatus.NO_CONTENT)
             self._write_cors_headers()
             self.send_header("Content-Length", "0")
@@ -1229,12 +1383,17 @@ def make_handler(controller: MpvController):
                 controller._fallback_stream(session)
 
         def do_HEAD(self) -> None:
+            if not is_trusted_host(self.headers.get("Host")):
+                self.send_error(403)
+                return
             if self.path.startswith("/media/"):
                 self._media(head=True)
             else:
                 self.send_error(404)
 
         def do_GET(self) -> None:
+            if self._reject_untrusted():
+                return
             parsed = urllib.parse.urlparse(self.path)
             path = parsed.path
             if path.startswith("/media/"):
@@ -1291,7 +1450,10 @@ def make_handler(controller: MpvController):
                 self._send_json(HTTPStatus.NOT_FOUND, {"error": "Not found"})
 
         def do_POST(self) -> None:
+            if self._reject_untrusted(post=True):
+                return
             if not self._is_authorized():
+                self.close_connection = True
                 self._send_json(HTTPStatus.UNAUTHORIZED, {"error": t("api.unauthorized")})
                 return
             path = urllib.parse.urlparse(self.path).path

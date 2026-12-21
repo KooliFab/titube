@@ -6,6 +6,7 @@ struct RemoteTVSettingsSection: View {
     let showIcons: Bool
     @Environment(\.remoteTVCaster) private var remoteTV
     @State private var addressInput = ""
+    @State private var tokenInput = ""
 
     var body: some View {
         if let remoteTV {
@@ -56,6 +57,28 @@ struct RemoteTVSettingsSection: View {
                     .buttonStyle(.bordered)
                 }
 
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 8) {
+                        if showIcons {
+                            SettingsRowIcon(symbol: "key.fill", color: .gray)
+                        }
+                        SecureField("Access token (optional)", text: $tokenInput)
+                            #if os(iOS)
+                            .textInputAutocapitalization(.never)
+                            #endif
+                            .autocorrectionDisabled()
+                            .onSubmit { Task { await remoteTV.setAccessToken(tokenInput) } }
+                        Button("Save") {
+                            Task { await remoteTV.setAccessToken(tokenInput) }
+                        }
+                        .buttonStyle(.bordered)
+                        .disabled(tokenInput.trimmingCharacters(in: .whitespacesAndNewlines) == remoteTV.accessToken)
+                    }
+                    Text("Only needed when the receiver sets TITUBE_TV_TOKEN.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+
                 if !remoteTV.manualAddress.isEmpty {
                     Button("Remove custom address") {
                         Task {
@@ -78,6 +101,7 @@ struct RemoteTVSettingsSection: View {
             }
             .onAppear {
                 addressInput = remoteTV.manualAddress
+                tokenInput = remoteTV.accessToken
                 remoteTV.startDiscovery()
             }
         }

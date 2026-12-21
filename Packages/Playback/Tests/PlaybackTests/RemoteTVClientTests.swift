@@ -205,3 +205,36 @@ struct BonjourAddressTests {
         #expect(BonjourAddress.preferred(addresses: [], hostName: nil) == nil)
     }
 }
+
+@Suite("RemoteTVClient access token")
+struct RemoteTVClientAccessTokenTests {
+    @Test("Requests carry the saved token, and a 401 asks for it")
+    @MainActor
+    func tokenIsSentAndMissingTokenIsReported() async throws {
+        let captured = RequestBox()
+        let store = RemoteTVMemoryTokenStore()
+        let client = RemoteTVClient(defaults: nil, tokenStore: store) { request in
+            await captured.append(request)
+            let authorized = request.value(forHTTPHeaderField: "X-TiTube-Token") == "s3cret"
+            let status = RemoteTVStatus(deviceName: "TV", state: "idle", videoID: nil, title: "")
+            let response = HTTPURLResponse(
+                url: request.url!, statusCode: authorized ? 200 : 401, httpVersion: nil, headerFields: nil
+            )!
+            return (authorized ? try JSONEncoder().encode(status) : Data(#"{"error":"Unauthorized."}"#.utf8), response)
+        }
+        client.selectDevice(RemoteTVDevice.parseManualAddress("livingroom.test"))
+
+        await client.refreshStatus()
+        #expect(!client.isReachable)
+        #expect(client.lastError == String(localized: "The TV receiver needs its access token. Enter it in Settings."))
+
+        await client.setAccessToken("  s3cret ")
+        #expect(client.isReachable)
+        #expect(store.load() == "s3cret")
+        let last = try #require(await captured.requests.last)
+        #expect(last.value(forHTTPHeaderField: "X-TiTube-Token") == "s3cret")
+
+        let reopened = RemoteTVClient(defaults: nil, tokenStore: store) { _ in throw URLError(.cancelled) }
+        #expect(reopened.accessToken == "s3cret")
+    }
+}

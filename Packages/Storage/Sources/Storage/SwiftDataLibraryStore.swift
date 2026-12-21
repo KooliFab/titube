@@ -671,8 +671,14 @@ public final class SwiftDataLibraryStore: LibraryStore, YouTubeSubscriptionStore
                 var tracks: [MusicTrack]
                 let isNew: Bool
                 if let existing = try context.fetch(query).first {
+                    // Never rewrite a playlist whose stored tracks cannot be read: that would replace them with an
+                    // empty list for good.
+                    guard let stored = try? Self.decodePlaylistTracks(existing.tracksData, decoder: decoder) else {
+                        logger.error("Skipped importing into playlist \(existing.playlistID, privacy: .public): unreadable tracks")
+                        continue
+                    }
                     record = existing
-                    tracks = (try? decoder.decode([MusicTrack].self, from: existing.tracksData)) ?? []
+                    tracks = stored
                     isNew = false
                 } else {
                     let title = imported.title.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -722,7 +728,8 @@ public final class SwiftDataLibraryStore: LibraryStore, YouTubeSubscriptionStore
     private func mutatePlaylist(id: String, transform: (MusicPlaylistRecord, inout [MusicTrack]) -> Void) {
         do {
             guard let record = try fetchMusicPlaylist(id) else { return }
-            var tracks = (try? JSONDecoder().decode([MusicTrack].self, from: record.tracksData)) ?? []
+            // A decoding failure aborts the change instead of saving an empty list over the stored tracks.
+            var tracks = try Self.decodePlaylistTracks(record.tracksData, decoder: JSONDecoder())
             transform(record, &tracks)
             record.tracksData = try JSONEncoder().encode(tracks)
             record.updatedAt = .now
@@ -746,6 +753,12 @@ public final class SwiftDataLibraryStore: LibraryStore, YouTubeSubscriptionStore
             context.rollback()
             logger.error("Failed to update playlist: \(error.localizedDescription)")
         }
+    }
+
+    /// Decodes a playlist's stored tracks. An empty blob is an empty playlist; anything unreadable throws.
+    static func decodePlaylistTracks(_ data: Data, decoder: JSONDecoder) throws -> [MusicTrack] {
+        if data.isEmpty { return [] }
+        return try decoder.decode([MusicTrack].self, from: data)
     }
 
     private func loadInitialMusicCache(tracks: [MusicTrackRecord], playlists: [MusicPlaylistRecord]) {

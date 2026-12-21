@@ -138,11 +138,14 @@ public protocol RemoteTVCasting: AnyObject, Observable, Sendable {
     var isSending: Bool { get }
     var lastError: String? { get }
     var manualAddressError: String? { get }
+    /// The receiver's access token (`TITUBE_TV_TOKEN`); empty when it needs none.
+    var accessToken: String { get }
 
     func startDiscovery()
     func stopDiscovery()
     func selectDevice(_ device: RemoteTVDevice?)
     @discardableResult func setManualAddress(_ address: String) async -> Bool
+    func setAccessToken(_ token: String) async
     func retryConnection() async
     func refreshStatus() async
     @discardableResult

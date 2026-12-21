@@ -2,6 +2,7 @@ import os
 import sys
 import unittest
 from pathlib import Path
+import subprocess
 from subprocess import CompletedProcess
 from unittest.mock import patch
 
@@ -184,3 +185,109 @@ class LocalizationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class StderrTailTests(unittest.TestCase):
+    def test_a_chatty_child_never_blocks_on_its_stderr_pipe(self):
+        script = "import sys\nfor i in range(4000):\n    sys.stderr.write('warning %04d '.ljust(60, 'x') + '\\n')\nsys.stderr.write('last line\\n')"
+        proc = subprocess.Popen([sys.executable, "-c", script], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+        tail = server.StderrTail(proc.stderr, max_lines=3)
+        self.assertEqual(proc.wait(timeout=10), 0)
+        lines = tail.text(wait=5).splitlines()
+        self.assertEqual(len(lines), 3)
+        self.assertEqual(lines[-1], "last line")
+        self.assertTrue(proc.stderr.closed)
+
+    def test_a_failing_monitor_tick_does_not_stop_the_loop(self):
+        with patch.object(server.threading.Thread, "start"):
+            controller = server.MpvController()
+        ticks = []
+
+        def tick():
+            ticks.append(1)
+            if len(ticks) == 1:
+                raise RuntimeError("boom")
+            controller._stop_event.set()
+
+        with patch.object(server.time, "sleep"), patch.object(controller, "_monitor_tick", side_effect=tick):
+            with self.assertLogs(server.LOG, level="ERROR"):
+                controller._monitor_loop()
+        self.assertEqual(len(ticks), 2)
+
+
+class WebRemoteTokenTests(unittest.TestCase):
+    def test_web_remote_sends_the_access_token_on_every_request(self):
+        html = server.render_web_remote_html("en")
+        self.assertIn("X-TiTube-Token", html)
+        self.assertNotIn("fetch('/status')", html)
+        self.assertEqual(html.count("await fetch("), 1)
+        self.assertIn(i18n.t("web.token_prompt", "fr"), server.render_web_remote_html("fr"))
+
+
+class RequestOriginTests(unittest.TestCase):
+    """Web pages must not drive the receiver: DNS rebinding, cross-site POSTs and form posts are refused."""
+
+    def setUp(self):
+        import http.client
+        import threading
+
+        self.http = http.client
+        self.controller = unittest.mock.MagicMock()
+        self.controller.stop.return_value = {"state": "idle"}
+        self.controller.status.return_value = {"state": "idle"}
+        handler = server.make_handler(self.controller)
+        self.lan = False
+        handler._is_loopback = lambda _self: not self.lan
+        self.httpd = server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+        self.port = self.httpd.server_address[1]
+        threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
+        self.addCleanup(self.httpd.server_close)
+        self.addCleanup(self.httpd.shutdown)
+
+    def request(self, method, path, headers=None, body=None):
+        conn = self.http.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        conn.putrequest(method, path, skip_host=True, skip_accept_encoding=True)
+        for name, value in (headers or {}).items():
+            conn.putheader(name, value)
+        data = body.encode() if body is not None else b""
+        conn.putheader("Content-Length", str(len(data)))
+        conn.endheaders(data)
+        response = conn.getresponse()
+        response.read()
+        conn.close()
+        return response.status
+
+    def test_host_names_the_receiver_answers_to(self):
+        hostname = server.socket.gethostname()
+        for host in ("192.168.1.50:8765", "[fe80::1]:8765", "127.0.0.1", "localhost:8765", "tv.local", hostname):
+            self.assertTrue(server.is_trusted_host(host), host)
+        for host in ("attacker.example:8765", "tv.local.attacker.example", "[bad"):
+            self.assertFalse(server.is_trusted_host(host), host)
+        with patch.object(server, "ALLOWED_HOSTS", frozenset({"tv.vpn.example"})):
+            self.assertTrue(server.is_trusted_host("tv.vpn.example:8765"))
+
+    def test_a_rebound_domain_cannot_read_or_drive_the_receiver(self):
+        self.assertEqual(self.request("GET", "/status", {"Host": "attacker.example:8765"}), 403)
+        self.assertEqual(self.request("POST", "/stop", {"Host": "attacker.example:8765"}), 403)
+        self.controller.stop.assert_not_called()
+        self.assertEqual(self.request("GET", "/status", {"Host": f"127.0.0.1:{self.port}"}), 200)
+
+    def test_cross_site_posts_are_refused_even_on_the_receiver_itself(self):
+        headers = {"Host": f"127.0.0.1:{self.port}", "Origin": "https://attacker.example"}
+        self.assertEqual(self.request("POST", "/stop", headers), 403)
+        self.controller.stop.assert_not_called()
+
+    def test_lan_posts_need_a_json_body_but_local_hotkeys_do_not(self):
+        self.lan = True
+        host = {"Host": "tv.local:8765"}
+        form = dict(host, **{"Content-Type": "text/plain"})
+        self.assertEqual(self.request("POST", "/stop", form, '{"x":1}'), 415)
+        self.assertEqual(self.request("POST", "/stop", host), 415)
+        self.controller.stop.assert_not_called()
+        web_remote = dict(host, **{"Content-Type": "application/json", "Origin": "http://tv.local:8765"})
+        self.assertEqual(self.request("POST", "/stop", web_remote, "{}"), 200)
+        app = dict(host, **{"Content-Type": "application/json; charset=utf-8"})
+        self.assertEqual(self.request("POST", "/stop", app, "{}"), 200)
+        self.lan = False
+        self.assertEqual(self.request("POST", "/stop", {"Host": f"127.0.0.1:{self.port}"}), 200)
+        self.assertEqual(self.controller.stop.call_count, 3)

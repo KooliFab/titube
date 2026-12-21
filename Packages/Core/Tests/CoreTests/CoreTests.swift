@@ -68,7 +68,6 @@ import Core
 @Test func playbackSettingsUsesDefaultsWhenNotPersisted() {
     let settings = PlaybackSettings(defaults: nil)
     #expect(settings.maxHeight == 720)
-    #expect(!settings.allowRemote)
     #expect(!settings.forceWeb)
     #expect(settings.sponsorBlockEnabled)
     #expect(settings.sponsorBlockCategories == Set(SponsorBlockCategory.allCases))

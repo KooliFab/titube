@@ -17,11 +17,11 @@ struct IPadTabShell: View {
 
         var title: String {
             switch self {
-            case .home: "Videos"
-            case .music: "Music"
-            case .search: "Search"
-            case .myVideos: "Library"
-            case .tv: "TV"
+            case .home: String(localized: "Videos")
+            case .music: String(localized: "Music")
+            case .search: String(localized: "Search")
+            case .myVideos: String(localized: "Library")
+            case .tv: String(localized: "TV")
             }
         }
 

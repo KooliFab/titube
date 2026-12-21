@@ -73,7 +73,7 @@ final class AppServices {
             let details = try? await catalog.details(videoID: link.videoID)
             guard !Task.isCancelled, player.current?.id == previousID else { return }
             video = details?.summary ?? VideoSummary(id: link.videoID)
-            if video.title.isEmpty { video.title = "YouTube Video · \(link.videoID)" }
+            if video.title.isEmpty { video.title = String(localized: "YouTube Video · \(link.videoID)") }
             if video.thumbnailURL == nil {
                 video.thumbnailURL = YouTubeID.defaultThumbnailURL(videoID: link.videoID)
             }
@@ -161,7 +161,7 @@ final class AppServices {
                     library.createPlaylist(title: "Walk", initialTracks: tracks)
                     for track in tracks.prefix(2) { offlineDownloads?.enqueue(track.videoSummary, quality: .audioOnly) }
                 }
-                let client = RemoteTVClient(defaults: nil) { try await receiver.respond($0) }
+                let client = RemoteTVClient(defaults: nil, tokenStore: nil) { try await receiver.respond($0) }
                 client.selectDevice(RemoteTVDevice.parseManualAddress("livingroom.test"))
                 remoteTV = client
             } else {
@@ -192,7 +192,7 @@ final class AppServices {
         let webPlayer = WebPlayerView(dataStore: useTestYouTubeBrowser || liveVideoID != nil
             ? .nonPersistent()
             : WKWebsiteDataStore(forIdentifier: YouTubeBrowserScripts.profile))
-        let resolver = YouTubeKitResolver(allowRemote: { settings.allowRemote })
+        let resolver = YouTubeKitResolver()
         let downloads = OfflineDownloads(resolver: resolver)
         let videoTabs = VideoTabs(store: library)
         // Smaller on iOS, where storage is tighter; the system can also purge it, as it lives in Caches.

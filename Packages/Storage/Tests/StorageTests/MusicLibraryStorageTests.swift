@@ -1,5 +1,6 @@
 import Core
 import Foundation
+import SwiftData
 import Testing
 @testable import Storage
 
@@ -94,4 +95,47 @@ import Testing
     )
     #expect(recreated == MusicLibraryImportResult(playlistsCreated: 1, tracksAdded: 1))
     #expect(reopened.playlists().map(\.title) == ["Road Trip"])
+}
+
+@MainActor
+@Test func unreadablePlaylistTracksAreNeverOverwritten() throws {
+    let url = FileManager.default.temporaryDirectory.appending(path: "titube-music-corrupt-\(UUID()).store")
+    defer {
+        try? FileManager.default.removeItem(at: url)
+        try? FileManager.default.removeItem(at: URL(fileURLWithPath: url.path + "-wal"))
+        try? FileManager.default.removeItem(at: URL(fileURLWithPath: url.path + "-shm"))
+    }
+    let trackA = MusicTrack(id: "M7lc1UVf-VE", title: "A")
+    let trackB = MusicTrack(id: "dQw4w9WgXcQ", title: "B")
+    let corrupt = Data("{not json".utf8)
+    let schema = Schema([
+        Subscription.self, PlaybackPosition.self, YouTubeSubscriptions.self, LibraryVideo.self,
+        MusicTrackRecord.self, MusicPlaylistRecord.self, OpenTab.self
+    ])
+
+    let playlistID: String
+    do {
+        let store = try SwiftDataLibraryStore(url: url)
+        playlistID = store.createPlaylist(title: "Mix", initialTracks: [trackA]).id
+    }
+    do {
+        let container = try ModelContainer(for: schema, configurations: [ModelConfiguration(url: url)])
+        let context = ModelContext(container)
+        let record = try #require(try context.fetch(FetchDescriptor<MusicPlaylistRecord>()).first)
+        record.tracksData = corrupt
+        record.sourceID = "PLsource"
+        try context.save()
+    }
+
+    let store = try SwiftDataLibraryStore(url: url)
+    store.addTrack(trackB, toPlaylistID: playlistID)
+    store.renamePlaylist(id: playlistID, title: "Renamed")
+    _ = store.importMusicLibrary(
+        likedTracks: [],
+        playlists: [ImportedMusicPlaylist(sourceID: "PLsource", title: "Mix", tracks: [trackB])]
+    )
+
+    let container = try ModelContainer(for: schema, configurations: [ModelConfiguration(url: url)])
+    let record = try #require(try ModelContext(container).fetch(FetchDescriptor<MusicPlaylistRecord>()).first)
+    #expect(record.tracksData == corrupt)
 }

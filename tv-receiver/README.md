@@ -54,6 +54,10 @@ TITUBE_TV_LANG=en
 
 # Optional: require a shared token for LAN API requests
 # TITUBE_TV_TOKEN=your-random-secret
+
+# Optional: extra host names the receiver answers to (comma-separated), e.g. a VPN DNS name.
+# IP addresses, localhost, the machine's hostname and *.local names are always accepted.
+# TITUBE_TV_ALLOWED_HOSTS=
 ```
 
 Restart the receiver after editing `config.env`:

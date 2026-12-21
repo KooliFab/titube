@@ -431,7 +431,7 @@ struct YouTubeHomeView: View {
     private func showWatchLaterToast(saved: Bool) {
         toastTask?.cancel()
         let entry = (
-            message: saved ? "Added to Watch Later" : "Removed from Watch Later",
+            message: saved ? String(localized: "Added to Watch Later") : String(localized: "Removed from Watch Later"),
             symbol: saved ? "bookmark.fill" : "bookmark.slash",
             id: UUID()
         )

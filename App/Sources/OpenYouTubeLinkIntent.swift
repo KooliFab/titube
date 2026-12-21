@@ -45,7 +45,7 @@ struct OpenYouTubeLinkIntent: AppIntent {
     }
 
     private struct InvalidSharedLink: LocalizedError {
-        var errorDescription: String? { "Choose a link to a YouTube video." }
+        var errorDescription: String? { String(localized: "Choose a link to a YouTube video.") }
     }
 }
 
@@ -68,13 +68,15 @@ struct CastYouTubeLinkToTVIntent: AppIntent {
         guard let link = SharedVideoLink(sharedText: sharedText) else {
             throw CastIntentError.invalidLink
         }
-        let client = RemoteTVClient(defaults: .standard)
-        if let tvAddress, !tvAddress.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            guard await client.setManualAddress(tvAddress) else {
-                throw CastIntentError.unreachable(client.manualAddressError ?? "TV address unavailable.")
+        let address = tvAddress?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        // A one-off address must not replace the receiver saved in Settings, so it gets a client with no storage.
+        let client = RemoteTVClient(defaults: address.isEmpty ? .standard : nil)
+        if !address.isEmpty {
+            guard await client.setManualAddress(address) else {
+                throw CastIntentError.unreachable(client.manualAddressError ?? String(localized: "TV address unavailable."))
             }
         } else if client.selectedDevice == nil {
-            throw CastIntentError.unreachable("No TiTube TV receiver configured. Open Settings or provide a TV address.")
+            throw CastIntentError.unreachable(String(localized: "No TiTube TV receiver configured. Open Settings or provide a TV address."))
         }
         if !client.isReachable { await client.refreshStatus() }
         let ok = await client.play(
@@ -85,7 +87,7 @@ struct CastYouTubeLinkToTVIntent: AppIntent {
             sponsorBlock: true
         )
         guard ok else {
-            throw CastIntentError.unreachable(client.lastError ?? "Unable to reach your TiTube TV receiver.")
+            throw CastIntentError.unreachable(client.lastError ?? String(localized: "Unable to reach your TiTube TV receiver."))
         }
         return .result()
     }
@@ -97,7 +99,7 @@ struct CastYouTubeLinkToTVIntent: AppIntent {
         var errorDescription: String? {
             switch self {
             case .invalidLink:
-                return "Choose a link to a YouTube video."
+                return String(localized: "Choose a link to a YouTube video.")
             case let .unreachable(message):
                 return message
             }

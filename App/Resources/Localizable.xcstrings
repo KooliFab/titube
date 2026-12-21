@@ -579,6 +579,23 @@
         }
       }
     },
+    "Access token (optional)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Access token (optional)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeton d’accès (facultatif)"
+          }
+        }
+      }
+    },
     "Account": {
       "extractionState": "manual",
       "localizations": {
@@ -817,6 +834,23 @@
         }
       }
     },
+    "Albums & Singles": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Albums & Singles"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Albums et singles"
+          }
+        }
+      }
+    },
     "All": {
       "extractionState": "manual",
       "localizations": {
@@ -830,40 +864,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tout"
-          }
-        }
-      }
-    },
-    "Allow remote server": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Allow remote server"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Autoriser le serveur distant"
-          }
-        }
-      }
-    },
-    "Allow remote server (YouTubeKit)": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Allow remote server (YouTubeKit)"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Autoriser le serveur distant (YouTubeKit)"
           }
         }
       }
@@ -3639,23 +3639,6 @@
         }
       }
     },
-    "If local extraction fails, YouTubeKit's remote server may receive the video ID to resolve the stream.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "If local extraction fails, YouTubeKit's remote server may receive the video ID to resolve the stream."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Si l’extraction locale échoue, le serveur distant de YouTubeKit peut recevoir l’identifiant de la vidéo pour résoudre le flux."
-          }
-        }
-      }
-    },
     "Image attachment": {
       "extractionState": "manual",
       "localizations": {
@@ -5777,6 +5760,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Catalogue en ligne indisponible"
+          }
+        }
+      }
+    },
+    "Only needed when the receiver sets TITUBE_TV_TOKEN.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only needed when the receiver sets TITUBE_TV_TOKEN."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nécessaire seulement si le récepteur définit TITUBE_TV_TOKEN."
           }
         }
       }
@@ -8909,23 +8909,6 @@
         }
       }
     },
-    "Stream extraction": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stream extraction"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Extraction des flux"
-          }
-        }
-      }
-    },
     "Stream to TV": {
       "extractionState": "manual",
       "localizations": {
@@ -9687,6 +9670,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tester"
+          }
+        }
+      }
+    },
+    "The TV receiver needs its access token. Enter it in Settings.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The TV receiver needs its access token. Enter it in Settings."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le récepteur TV demande son jeton d’accès. Saisissez-le dans les Réglages."
           }
         }
       }
