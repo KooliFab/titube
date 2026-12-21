@@ -219,12 +219,6 @@ enum WebPlayerConfiguration {
         }
         return track?.languageCode || track?.getLanguageInfo?.()?.getLanguageCode?.() || "";
       };
-      const youtubeIsOriginal = (track, id, title) => {
-        if (track?.isOriginal === true || track?.audioIsDefault === true) return true;
-        if (typeof id === "string" && /\.4(?:$|[^0-9])/.test(id)) return true;
-        if (typeof title === "string" && /\b(original|originale|version originale)\b/i.test(title)) return true;
-        return false;
-      };
       const htmlTracks = () => Array.from(video?.audioTracks || []);
       const htmlID = (track, index) => `html:${track.id || index}`;
       function publishAudio() {
@@ -240,7 +234,7 @@ enum WebPlayerConfiguration {
                 id: `yt:${id}`,
                 title,
                 language: youtubeLang(track, String(id)),
-                isOriginal: youtubeIsOriginal(track, String(id), title)
+                isOriginal: track.isOriginal === true || /\b(original|originale)\b/i.test(track.displayName || "")
               }];
             });
             const active = youtubeID(moviePlayer()?.getAudioTrack?.());
@@ -249,8 +243,7 @@ enum WebPlayerConfiguration {
             tracks = html.map((track, index) => ({
               id: htmlID(track, index),
               title: track.label || track.language || `Track ${index + 1}`,
-              language: track.language || "",
-              isOriginal: track.kind === "main"
+              language: track.language || ""
             }));
             const index = html.findIndex(track => track.enabled);
             if (index >= 0) selectedID = htmlID(html[index], index);

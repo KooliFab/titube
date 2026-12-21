@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import Network
 
@@ -12,14 +13,21 @@ enum HLSPlaylistRewriter {
     /// absolute URL and a key naming its stream, and returns the URI to list instead.
     static func rewriteMaster(_ text: String, base: URL, playlist: @escaping (URL, String) -> String) -> String {
         var index = 0
-        let route = { (uri: String) -> String in
+        func route(_ uri: String, rendition: String? = nil) -> String {
             guard let url = URL(string: uri, relativeTo: base)?.absoluteURL else { return uri }
             defer { index += 1 }
-            return playlist(url, variantKey(of: url, index: index))
+            let key = variantKey(of: url, index: index)
+            return playlist(url, rendition.map { "\(key)-\($0)" } ?? key)
         }
         return mapLines(text) { line in
-            if line.hasPrefix("#EXT-X-MEDIA:") || line.hasPrefix("#EXT-X-I-FRAME-STREAM-INF:") {
-                return replacingURI(in: line, with: route)
+            if line.hasPrefix("#EXT-X-MEDIA:") {
+                // Dubs share an itag and sequence numbers. Keep the rendition attributes but omit the signed URL.
+                let attributes = replacingURI(in: line) { _ in "" }
+                let rendition = SHA256.hash(data: Data(attributes.utf8)).prefix(8).map { String(format: "%02x", $0) }.joined()
+                return replacingURI(in: line) { route($0, rendition: rendition) }
+            }
+            if line.hasPrefix("#EXT-X-I-FRAME-STREAM-INF:") {
+                return replacingURI(in: line) { route($0) }
             }
             if line.hasPrefix("#") { return replacingURI(in: line) { absolute($0, base: base) } }
             return route(line)
@@ -36,7 +44,7 @@ enum HLSPlaylistRewriter {
             if line.hasPrefix("#EXT-X-MAP:") {
                 return replacingURI(in: line) { uri in
                     guard let url = URL(string: uri, relativeTo: base)?.absoluteURL else { return uri }
-                    return segment(url, "hls-\(pathValue("itag", in: url) ?? variantKey)-init")
+                    return segment(url, "hls-\(segmentFormat(of: url, variantKey: variantKey))-init")
                 }
             }
             if line.hasPrefix("#") { return replacingURI(in: line) { absolute($0, base: base) } }
@@ -58,9 +66,15 @@ enum HLSPlaylistRewriter {
         pathValue("itag", in: url) ?? "v\(index)"
     }
 
+    private static func segmentFormat(of url: URL, variantKey: String) -> String {
+        guard let itag = pathValue("itag", in: url), itag != variantKey,
+              !variantKey.hasPrefix("\(itag)-") else { return variantKey }
+        return "\(variantKey)-\(itag)"
+    }
+
     /// A segment's format and sequence number, which stay the same in a freshly resolved playlist.
     static func segmentKey(of url: URL, variantKey: String, index: Int) -> String {
-        let format = pathValue("itag", in: url) ?? variantKey
+        let format = segmentFormat(of: url, variantKey: variantKey)
         let sequence = pathValue("gosq", in: url) ?? pathValue("sq", in: url) ?? "i\(index)"
         return "hls-\(format)-\(sequence)"
     }

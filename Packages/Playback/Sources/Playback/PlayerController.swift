@@ -112,6 +112,7 @@ public final class PlayerController: PlayerControlling {
     @ObservationIgnored private var nativeSeek: UUID?
     @ObservationIgnored private var nativeObservers: NativeObservers?
     @ObservationIgnored private var nativeAudioGroup: AVMediaSelectionGroup?
+    @ObservationIgnored private var didChooseWebAudio = false
     @ObservationIgnored private var nativeSubtitlesGroup: AVMediaSelectionGroup?
     @ObservationIgnored private var nativeMediaLoading: Task<Void, Never>?
     @ObservationIgnored private var localAudioDuration: TimeInterval?
@@ -1085,6 +1086,7 @@ public final class PlayerController: PlayerControlling {
     public func selectAudioTrack(id: String) {
         guard audioTracks.contains(where: { $0.id == id }) else { return }
         if usingFallback {
+            didChooseWebAudio = true
             web?.selectAudioTrack(id: id)
         } else if let group = nativeAudioGroup, let item = player.currentItem,
                   let index = Int(id), group.options.indices.contains(index) {
@@ -1291,33 +1293,37 @@ public final class PlayerController: PlayerControlling {
 
             if let audioGroup = try? await item.asset.loadMediaSelectionGroup(for: .audible),
                !Task.isCancelled, let self, self.generation == request, self.player.currentItem === item {
-                self.nativeAudioGroup = audioGroup
-                let hasExplicitOriginal = audioGroup.options.contains { $0.hasMediaCharacteristic(.isOriginalContent) }
-                let hasTitleOriginal = audioGroup.options.contains {
-                    AudioTrackOption(id: "", title: $0.displayName).isOriginalTrack
-                }
-                let defaultOption = audioGroup.defaultOption
-                self.audioTracks = audioGroup.options.enumerated().compactMap { index, option in
-                    guard option.isPlayable else { return nil }
+                var tracks: [AudioTrackOption] = []
+                for (index, option) in audioGroup.options.enumerated() where option.isPlayable {
                     let langCode = option.extendedLanguageTag ?? option.locale?.language.languageCode?.identifier
-                    let isOriginal: Bool
-                    if hasExplicitOriginal {
-                        isOriginal = option.hasMediaCharacteristic(.isOriginalContent)
-                    } else if hasTitleOriginal {
-                        isOriginal = AudioTrackOption(id: "", title: option.displayName).isOriginalTrack
-                    } else {
-                        isOriginal = defaultOption != nil && option == defaultOption
-                    }
-                    return AudioTrackOption(
+                    let isOriginal = await Self.isOriginalAudio(option)
+                    guard !Task.isCancelled, self.generation == request, self.player.currentItem === item else { return }
+                    tracks.append(AudioTrackOption(
                         id: String(index),
                         title: option.displayName,
                         languageCode: langCode,
                         isOriginal: isOriginal
-                    )
+                    ))
+                }
+                self.nativeAudioGroup = audioGroup
+                self.audioTracks = tracks
+                if tracks.count > 1, let original = AudioTrackOption.original(in: tracks), original.isFrench,
+                   let index = Int(original.id) {
+                    item.select(audioGroup.options[index], in: audioGroup)
                 }
                 self.refreshSelectedAudio(for: item, in: audioGroup)
             }
         }
+    }
+
+    private static func isOriginalAudio(_ option: AVMediaSelectionOption) async -> Bool {
+        if option.hasMediaCharacteristic(.isOriginalContent) { return true }
+        // AVFoundation can replace the HLS NAME (e.g. "French - original") with just the localized language.
+        for metadata in option.commonMetadata where metadata.identifier?.rawValue == "m3u8/NAME" {
+            if let name = try? await metadata.load(.stringValue),
+               AudioTrackOption(id: "", title: name).isOriginalTrack { return true }
+        }
+        return false
     }
 
     private func applySubtitlesPreference(to item: AVPlayerItem) {
@@ -1438,6 +1444,7 @@ public final class PlayerController: PlayerControlling {
             return
         }
         usingFallback = true
+        didChooseWebAudio = false
         updateLayer()
         guard let web else {
             fail(String(localized: "The fallback player is unavailable."))
@@ -1471,6 +1478,11 @@ public final class PlayerController: PlayerControlling {
             case let .audioTracks(tracks, selectedID):
                 self.audioTracks = tracks
                 self.selectedAudioTrackID = selectedID
+                if !self.didChooseWebAudio, tracks.count > 1,
+                   let original = AudioTrackOption.original(in: tracks), original.isFrench {
+                    self.didChooseWebAudio = true
+                    if selectedID != original.id { self.web?.selectAudioTrack(id: original.id) }
+                }
             case .ended:
                 self.ended(request)
             case let .failed(message):

@@ -136,17 +136,21 @@ import Core
     #expect(pair?.original == enOriginal)
     #expect(pair?.french == fr)
 
-    // Fallback when metadata lacks isOriginal flag
+    // Language alone cannot distinguish the original from a dub.
     let plainEn = AudioTrackOption(id: "en", title: "Anglais")
     let plainFr = AudioTrackOption(id: "fr", title: "Français")
-    let plainPair = QuickAudioTracks.resolve(from: [plainEn, plainFr])
-    #expect(plainPair?.original == plainEn)
-    #expect(plainPair?.french == plainFr)
+    #expect(QuickAudioTracks.resolve(from: [plainEn, plainFr], selectedID: plainEn.id) == nil)
+    let english = AudioTrackOption(id: "yt:en-US.4", title: "English")
+    #expect(QuickAudioTracks.resolve(from: [fr, english])?.original == english)
 
     // Native French video with English dub -> OG is already French, hide toggle
     let frOriginal = AudioTrackOption(id: "yt:fr.4", title: "Français (original)", languageCode: "fr", isOriginal: true)
     let enDub = AudioTrackOption(id: "yt:en.3", title: "English", languageCode: "en")
     #expect(QuickAudioTracks.resolve(from: [frOriginal, enDub]) == nil)
+    let automaticDub = AudioTrackOption(id: "yt:en-US.10", title: "English (US)")
+    let frenchSource = AudioTrackOption(id: "yt:fr-FR.4", title: "Français (France)")
+    #expect(QuickAudioTracks.resolve(from: [automaticDub, frenchSource], selectedID: automaticDub.id) == nil)
+    #expect(QuickAudioTracks.resolve(from: [automaticDub, frenchSource, fr]) == nil)
 
     // Multiple languages without French (and non-French codes starting with "f") -> hide toggle
     let friulian = AudioTrackOption(id: "yt:fur.3", title: "Frioulan", languageCode: "fur")

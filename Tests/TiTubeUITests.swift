@@ -576,7 +576,8 @@ final class TiTubeUITests: XCTestCase {
         settings.tap()
         app.buttons["Audio track"].tap()
         app.buttons["French"].tap()
-        XCTAssertTrue((settings.value as? String)?.contains("French") == true)
+        let switched = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value CONTAINS 'French'"), object: settings)
+        XCTAssertEqual(XCTWaiter.wait(for: [switched], timeout: 3), .completed, "Settings: \(settings.value as? String ?? "")")
     }
 
     @MainActor
@@ -949,6 +950,26 @@ final class TiTubeUITests: XCTestCase {
         reportAttachment.name = "audit_log.txt"
         reportAttachment.lifetime = .keepAlways
         add(reportAttachment)
+    }
+
+    @MainActor
+    func testLiveFrenchOriginalStartsInFrench() throws {
+        guard let id = ProcessInfo.processInfo.environment["TITUBE_LIVE_FRENCH_ORIGINAL_VIDEO"] else {
+            throw XCTSkip("Set TITUBE_LIVE_FRENCH_ORIGINAL_VIDEO to a French video with an English dub.")
+        }
+        let app = makeLiveApp(id, forceWeb: false)
+        app.launch()
+        defer { app.terminate() }
+
+        let settings = app.buttons["player.settings"]
+        let french = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "value CONTAINS[cd] 'French' OR value CONTAINS[cd] 'Français'"),
+            object: settings
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [french], timeout: 20), .completed)
+        XCTAssertTrue(app.buttons["player.pip"].exists)
+        XCTAssertFalse(app.buttons["player.audio.og"].exists)
+        XCTAssertFalse(app.buttons["player.audio.fr"].exists)
     }
 
     @MainActor

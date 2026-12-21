@@ -162,6 +162,14 @@ public struct AudioTrackOption: Identifiable, Equatable, Sendable {
             || folded.contains("(vo)")
     }
 
+    /// A default or selected track can be a dub. Only use evidence about the source itself.
+    public static func original(in tracks: [Self]) -> Self? {
+        let candidates = tracks.filter { $0.isOriginalTrack && !$0.isDescriptiveTrack }
+        let explicit = candidates.filter(\.isOriginal)
+        let matches = explicit.isEmpty ? candidates : explicit
+        return matches.count == 1 ? matches.first : nil
+    }
+
     var isDescriptiveTrack: Bool {
         let rawID = Self.strippedTrackIdentifier(id)
         if rawID.hasSuffix(".2") || rawID.contains(".2.") {
@@ -206,13 +214,11 @@ public struct QuickAudioTracks: Equatable, Sendable {
 
     /// Resolves a direct `OG` / `FR` toggle pair when a video has both an original track and a distinct French track.
     public static func resolve(from tracks: [AudioTrackOption], selectedID: String? = nil) -> QuickAudioTracks? {
-        guard tracks.count >= 2 else { return nil }
-
-        let explicitOriginal = tracks.first(where: \.isOriginal)
-            ?? tracks.first(where: \.isOriginalTrack)
+        guard tracks.count >= 2, let original = AudioTrackOption.original(in: tracks),
+              !original.isFrench else { return nil }
 
         let frenchCandidates = tracks.filter { track in
-            track.isFrench && track.id != explicitOriginal?.id
+            track.isFrench && track.id != original.id
         }
         guard !frenchCandidates.isEmpty else { return nil }
 
@@ -223,15 +229,6 @@ public struct QuickAudioTracks: Equatable, Sendable {
             french = frenchCandidates.first(where: { !$0.isDescriptiveTrack }) ?? frenchCandidates[0]
         }
 
-        let original: AudioTrackOption?
-        if let explicitOriginal, explicitOriginal.id != french.id {
-            original = explicitOriginal
-        } else {
-            let nonFrench = tracks.filter { !$0.isFrench && $0.id != french.id }
-            original = nonFrench.first(where: { !$0.isDescriptiveTrack }) ?? nonFrench.first
-        }
-
-        guard let original, original.id != french.id else { return nil }
         return QuickAudioTracks(original: original, french: french)
     }
 }

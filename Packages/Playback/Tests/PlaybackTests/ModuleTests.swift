@@ -55,6 +55,28 @@ struct PlayerControllerTests {
         try #require(condition())
     }
 
+    @Test func frenchOriginalReplacesAutomaticDubOnceAndRespectsManualChanges() {
+        let web = Web()
+        let player = PlayerController(resolver: Resolver.unavailable, web: web, forceWeb: { true })
+        defer { player.close() }
+        let dub = AudioTrackOption(id: "yt:en-US.10", title: "English (US)")
+        let original = AudioTrackOption(id: "yt:fr-FR.4", title: "Français (France)")
+        let tracks = [dub, original]
+        player.play(VideoSummary(id: "first"))
+        web.onEvent?(.audioTracks([dub], selectedID: dub.id))
+        web.onEvent?(.audioTracks(tracks, selectedID: dub.id))
+        #expect(web.selectedAudioTrackID == original.id)
+        #expect(player.selectedAudioTrackID == dub.id)
+        web.onEvent?(.audioTracks(tracks, selectedID: original.id))
+        player.selectAudioTrack(id: dub.id)
+        web.onEvent?(.audioTracks(tracks, selectedID: dub.id))
+        #expect(web.selectedAudioTrackID == dub.id)
+
+        player.play(VideoSummary(id: "second"))
+        web.onEvent?(.audioTracks(tracks, selectedID: dub.id))
+        #expect(web.selectedAudioTrackID == original.id)
+    }
+
     @Test func resolverFailureOpensWebWithResumeAndReportsPlayback() async throws {
         let web = Web()
         var saves: [String: TimeInterval] = [:]

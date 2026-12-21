@@ -19,12 +19,49 @@ import Testing
             routed.append((url.absoluteString, key))
             return "http://proxy/\(routed.count).m3u8"
         }
-        #expect(routed.map(\.1) == ["234", "229", "v2"])
+        #expect(routed[0].1.hasPrefix("234-"))
+        #expect(routed.dropFirst().map(\.1) == ["229", "v2"])
         #expect(routed[2].0 == "https://manifest.example.com/api/manifest/hls_variant/id/1/low/index.m3u8")
         #expect(rewritten.contains("URI=\"http://proxy/1.m3u8\""))
         #expect(rewritten.contains("\nhttp://proxy/2.m3u8\n"))
         #expect(rewritten.hasSuffix("http://proxy/3.m3u8"))
         #expect(rewritten.contains("#EXT-X-STREAM-INF:BANDWIDTH=800000,AUDIO=\"a\""))
+    }
+
+    @Test func audioRenditionsSharingAnItagHaveSeparateCachedBytes() throws {
+        let master = """
+        #EXTM3U
+        #EXT-X-MEDIA:URI="a/itag/234/index.m3u8",TYPE=AUDIO,GROUP-ID="234",LANGUAGE="en-US",NAME="English - dubbed-auto",YT-EXT-AUDIO-CONTENT-ID="en-US.10"
+        #EXT-X-MEDIA:URI="b/itag/234/index.m3u8",TYPE=AUDIO,GROUP-ID="234",LANGUAGE="fr-FR",NAME="Français - original",YT-EXT-AUDIO-CONTENT-ID="fr-FR.4"
+        """
+        let media = """
+        #EXTM3U
+        #EXT-X-MAP:URI="itag/234/init.mp4"
+        #EXTINF:5.0,
+        itag/234/gosq/0/file/seg.ts
+        #EXT-X-ENDLIST
+        """
+        var variants: [String] = []
+        _ = HLSPlaylistRewriter.rewriteMaster(master, base: base) { url, key in
+            variants.append(key)
+            return url.absoluteString
+        }
+        try #require(variants.count == 2)
+        let renewed = master.replacingOccurrences(of: "index.m3u8", with: "index.m3u8?sig=renewed")
+        var renewedVariants: [String] = []
+        _ = HLSPlaylistRewriter.rewriteMaster(renewed, base: base) { url, key in
+            renewedVariants.append(key)
+            return url.absoluteString
+        }
+        #expect(renewedVariants == variants)
+        var keys = Set<String>()
+        for variant in variants {
+            _ = HLSPlaylistRewriter.rewriteMedia(media, base: base, variantKey: variant) { url, key in
+                keys.insert(MediaDiskCache.fileKey(videoID: "video", streamKey: key))
+                return url.absoluteString
+            }
+        }
+        #expect(keys.count == 4)
     }
 
     @Test func mediaKeysSegmentsByFormatAndSequence() throws {
