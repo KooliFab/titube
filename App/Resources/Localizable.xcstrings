@@ -205,6 +205,23 @@
         }
       }
     },
+    "%lld replies": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld replies"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld réponses"
+          }
+        }
+      }
+    },
     "%lld saved videos": {
       "extractionState": "manual",
       "localizations": {
@@ -371,6 +388,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "1 playlist"
+          }
+        }
+      }
+    },
+    "1 reply": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 reply"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 réponse"
           }
         }
       }
@@ -1939,6 +1973,57 @@
         }
       }
     },
+    "Comments": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comments"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commentaires"
+          }
+        }
+      }
+    },
+    "Comments (%@)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comments (%@)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commentaires (%@)"
+          }
+        }
+      }
+    },
+    "Comments are turned off.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comments are turned off."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les commentaires sont désactivés."
+          }
+        }
+      }
+    },
     "Commute": {
       "extractionState": "manual",
       "localizations": {
@@ -2156,6 +2241,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Continuer avec Google"
+          }
+        }
+      }
+    },
+    "Could not load comments.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not load comments."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de charger les commentaires."
+          }
+        }
+      }
+    },
+    "Could not load more comments.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not load more comments."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de charger plus de commentaires."
+          }
+        }
+      }
+    },
+    "Could not load replies.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not load replies."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de charger les réponses."
           }
         }
       }
@@ -3418,6 +3554,23 @@
         }
       }
     },
+    "Hearted by creator": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hearted by creator"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aimé par le créateur"
+          }
+        }
+      }
+    },
     "Hide tracks": {
       "extractionState": "manual",
       "localizations": {
@@ -3499,6 +3652,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Si l’extraction locale échoue, le serveur distant de YouTubeKit peut recevoir l’identifiant de la vidéo pour résoudre le flux."
+          }
+        }
+      }
+    },
+    "Image attachment": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Image attachment"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Image jointe"
           }
         }
       }
@@ -4030,6 +4200,40 @@
         }
       }
     },
+    "Load more comments": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Load more comments"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Charger plus de commentaires"
+          }
+        }
+      }
+    },
+    "Loading comments": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading comments"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chargement des commentaires"
+          }
+        }
+      }
+    },
     "Loading more…": {
       "extractionState": "manual",
       "localizations": {
@@ -4077,6 +4281,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Chargement des titres similaires…"
+          }
+        }
+      }
+    },
+    "Loading replies…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading replies…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chargement des réponses…"
           }
         }
       }
@@ -4710,6 +4931,23 @@
         }
       }
     },
+    "Newest": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Newest"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus récents"
+          }
+        }
+      }
+    },
     "Next": {
       "extractionState": "manual",
       "localizations": {
@@ -4859,6 +5097,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aucune chaîne YouTube n’a été confirmée. Choisissez votre chaîne dans la fenêtre Google."
+          }
+        }
+      }
+    },
+    "No comments yet.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No comments yet."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun commentaire pour l’instant."
           }
         }
       }
@@ -6087,6 +6342,23 @@
         }
       }
     },
+    "Pinned": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pinned"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Épinglé"
+          }
+        }
+      }
+    },
     "Play": {
       "extractionState": "manual",
       "localizations": {
@@ -6695,6 +6967,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sélection rapide"
+          }
+        }
+      }
+    },
+    "Read more": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read more"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lire la suite"
           }
         }
       }
@@ -8008,6 +8297,23 @@
         }
       }
     },
+    "Show more replies": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show more replies"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher plus de réponses"
+          }
+        }
+      }
+    },
     "Show tracks": {
       "extractionState": "manual",
       "localizations": {
@@ -8327,6 +8633,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Titres"
+          }
+        }
+      }
+    },
+    "Sort": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sort"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trier"
+          }
+        }
+      }
+    },
+    "Sort comments": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sort comments"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trier les commentaires"
           }
         }
       }
@@ -9810,6 +10150,23 @@
         }
       }
     },
+    "Top": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pertinents"
+          }
+        }
+      }
+    },
     "Top Tracks": {
       "extractionState": "manual",
       "localizations": {
@@ -10605,6 +10962,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Voir la chaîne"
+          }
+        }
+      }
+    },
+    "View replies": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View replies"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher les réponses"
           }
         }
       }

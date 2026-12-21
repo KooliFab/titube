@@ -201,6 +201,14 @@ func liveLofiCatalog() async throws {
     let details = try await catalog.details(videoID: videoID)
     #expect(!details.summary.title.isEmpty)
     #expect(!details.related.isEmpty)
+    if !details.comments.isDisabled, let commentsToken = details.comments.effectiveInitialToken {
+        let commentsPage = try await catalog.comments(token: commentsToken)
+        #expect(!commentsPage.items.isEmpty)
+        if let repliesToken = commentsPage.items.compactMap(\.repliesToken).first {
+            let repliesPage = try await catalog.comments(token: repliesToken)
+            #expect(!repliesPage.items.isEmpty)
+        }
+    }
     let channel = try await catalog.channelVideos(channelID: channelID, token: nil)
     #expect(!channel.items.isEmpty)
     let channelToken: String = try #require(channel.nextToken)

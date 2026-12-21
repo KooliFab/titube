@@ -12,6 +12,13 @@ import Core
     let detail = try await catalog.details(videoID: "M7lc1UVf-VE")
     #expect(detail.summary.title == "Lofi — Morning Coffee")
     #expect(detail.related.count == 7)
+    let token = try #require(detail.comments.effectiveInitialToken)
+    let comments = try await catalog.comments(token: token)
+    #expect(comments.items.count == 2)
+    let repliesToken = try #require(comments.items.first?.repliesToken)
+    let replies = try await catalog.comments(token: repliesToken)
+    #expect(replies.items.count == 1)
+    #expect(replies.items.first?.isAuthorCreator == true)
 }
 
 @MainActor

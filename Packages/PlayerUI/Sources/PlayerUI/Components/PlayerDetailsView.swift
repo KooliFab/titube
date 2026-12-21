@@ -21,10 +21,13 @@ struct PlayerInformation: View {
     var useGridForRelated: Bool = false
     var inlineExpandDescription: Bool = false
     var sharedLoader: VideoDetailsLoader? = nil
+    var sharedCommentsLoader: VideoCommentsLoader? = nil
 
     @Environment(\.presentTVReceiver) private var presentTVReceiver
     @State private var localLoader = VideoDetailsLoader()
+    @State private var localCommentsLoader = VideoCommentsLoader()
     @State private var showDescriptionSheet = false
+    @State private var showCommentsSheet = false
     @State private var isDescriptionExpanded = false
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.pureBlackDarkMode) private var pureBlack
@@ -32,6 +35,21 @@ struct PlayerInformation: View {
 
     private var loader: VideoDetailsLoader {
         sharedLoader ?? localLoader
+    }
+
+    private var commentsLoader: VideoCommentsLoader {
+        sharedCommentsLoader ?? localCommentsLoader
+    }
+
+    private var commentsDurationLimit: TimeInterval? {
+        if let duration = enrichedVideo.duration, duration > 0 { return duration }
+        if player.current?.id == video.id, player.duration > 0 { return player.duration }
+        return nil
+    }
+
+    private var commentsSyncID: String {
+        guard let details else { return "" }
+        return "\(video.id)|\(details.comments.effectiveInitialToken ?? "")|\(details.comments.isDisabled)|\(details.comments.countText ?? "")"
     }
 
     private var details: VideoDetails? {
@@ -93,6 +111,24 @@ struct PlayerInformation: View {
                 if let description = details?.description, !description.isEmpty {
                     descriptionCard(description)
                 }
+
+                if details != nil, commentsLoader.shouldDisplaySection {
+                    if sectionMode == .detailsOnly {
+                        VideoCommentsInlineSection(
+                            loader: commentsLoader,
+                            catalog: catalog,
+                            maxDuration: commentsDurationLimit,
+                            onSeek: { seconds in seekInVideo(seconds) },
+                            onOpenChannel: onOpenChannel
+                        )
+                    } else {
+                        VideoCommentsPreviewCard(
+                            loader: commentsLoader,
+                            catalog: catalog,
+                            onOpen: { showCommentsSheet = true }
+                        )
+                    }
+                }
             }
 
             if sectionMode == .combined || sectionMode == .relatedOnly {
@@ -115,9 +151,25 @@ struct PlayerInformation: View {
                 .presentationDragIndicator(.visible)
             }
         }
+        .sheet(isPresented: $showCommentsSheet) {
+            VideoCommentsSheet(
+                loader: commentsLoader,
+                catalog: catalog,
+                maxDuration: commentsDurationLimit,
+                onSeek: { seconds in seekInVideo(seconds) },
+                onOpenChannel: onOpenChannel
+            )
+            .presentationDetents([.medium, .large])
+            .presentationDragIndicator(.visible)
+        }
         .task(id: video.id) {
             isDescriptionExpanded = false
+            showCommentsSheet = false
             loader.load(videoID: video.id, catalog: catalog)
+        }
+        .onChange(of: commentsSyncID, initial: true) { _, _ in
+            guard sectionMode != .relatedOnly, let metadata = details?.comments else { return }
+            commentsLoader.configure(videoID: video.id, metadata: metadata, catalog: catalog)
         }
         .onChange(of: details?.summary) { _, summary in
             if let summary { player.videoTabs?.updateMetadata(summary) }

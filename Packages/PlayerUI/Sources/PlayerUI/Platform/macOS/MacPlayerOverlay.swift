@@ -21,6 +21,7 @@ struct MacPlayerOverlay: View {
     @State private var hudState = PlayerHUDState()
     @State private var pip = PictureInPicture()
     @State private var detailsLoader = VideoDetailsLoader()
+    @State private var commentsLoader = VideoCommentsLoader()
     @State private var keyboardMonitor = MacPlayerKeyboardMonitor()
     @State private var fullscreenController = MacWindowFullscreenController()
     @State private var viewportOwner = UUID()
@@ -114,6 +115,7 @@ struct MacPlayerOverlay: View {
                 setFullscreen(false)
                 hudState.reset()
                 detailsLoader.reset()
+                commentsLoader.reset()
             }
             syncHUD()
             syncPiP()
@@ -213,7 +215,8 @@ struct MacPlayerOverlay: View {
                                 sectionMode: .detailsOnly,
                                 useGridForRelated: false,
                                 inlineExpandDescription: true,
-                                sharedLoader: detailsLoader
+                                sharedLoader: detailsLoader,
+                                sharedCommentsLoader: commentsLoader
                             )
                         }
                         .padding(.bottom, 24)
@@ -259,7 +262,8 @@ struct MacPlayerOverlay: View {
                             sectionMode: .combined,
                             useGridForRelated: size.width >= 600,
                             inlineExpandDescription: true,
-                            sharedLoader: detailsLoader
+                            sharedLoader: detailsLoader,
+                            sharedCommentsLoader: commentsLoader
                         )
                     }
                 }

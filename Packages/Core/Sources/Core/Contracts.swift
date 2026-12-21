@@ -36,11 +36,18 @@ public struct VideoDetails: Sendable {
     public let summary: VideoSummary
     public var description: String
     public var related: [VideoSummary]
+    public var comments: VideoCommentsMetadata
 
-    public init(summary: VideoSummary, description: String = "", related: [VideoSummary] = []) {
+    public init(
+        summary: VideoSummary,
+        description: String = "",
+        related: [VideoSummary] = [],
+        comments: VideoCommentsMetadata = VideoCommentsMetadata()
+    ) {
         self.summary = summary
         self.description = description
         self.related = related
+        self.comments = comments
     }
 }
 
@@ -74,8 +81,15 @@ public enum SearchResult: Hashable, Sendable {
 public protocol VideoCatalog: Sendable {
     func search(_ query: String, token: String?) async throws -> Page<SearchResult>
     func details(videoID: String) async throws -> VideoDetails
+    func comments(token: String) async throws -> VideoCommentsPage
     func channelVideos(channelID: String, token: String?) async throws -> Page<VideoSummary>
     func latestUploads(channelIDs: [String]) async throws -> [VideoSummary]
+}
+
+public extension VideoCatalog {
+    func comments(token: String) async throws -> VideoCommentsPage {
+        VideoCommentsPage(items: [])
+    }
 }
 
 public protocol StreamResolver: Sendable {

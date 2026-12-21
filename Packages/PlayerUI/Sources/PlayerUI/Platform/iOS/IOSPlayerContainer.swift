@@ -34,6 +34,7 @@ final class PlayerContainer: UIViewController, UIGestureRecognizerDelegate {
     private static let tabStripHeight: CGFloat = 52
     private weak var observedTabs: VideoTabs?
     private let detailsLoader = VideoDetailsLoader()
+    private let commentsLoader = VideoCommentsLoader()
     private let pip = PictureInPicture()
     private let hudState = PlayerHUDState()
     private let viewportOwner = UUID()
@@ -221,6 +222,7 @@ final class PlayerContainer: UIViewController, UIGestureRecognizerDelegate {
             stopAnimation()
             hudState.reset()
             detailsLoader.reset()
+            commentsLoader.reset()
             isRegularFullscreen = false
             new.viewport.isFullscreen = false
             lastAppliedMode = nil
@@ -385,7 +387,8 @@ final class PlayerContainer: UIViewController, UIGestureRecognizerDelegate {
                 sectionMode: isTwoColumn ? .detailsOnly : .combined,
                 useGridForRelated: isStackedWide,
                 inlineExpandDescription: isRegularWidth,
-                sharedLoader: detailsLoader
+                sharedLoader: detailsLoader,
+                sharedCommentsLoader: commentsLoader
                 )
             }
             .environment(\.remoteTVCaster, new.remoteTV)

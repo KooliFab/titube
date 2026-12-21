@@ -65,6 +65,11 @@ public struct YouTubeCatalog: VideoCatalog {
         return CatalogParser(now: now()).details(root, videoID: videoID)
     }
 
+    public func comments(token: String) async throws -> VideoCommentsPage {
+        let root = try await call("next", ["continuation": token])
+        return CommentsParser().parse(root, currentToken: token)
+    }
+
     public func channelVideos(channelID: String, token: String?) async throws -> Page<VideoSummary> {
         let parameters = token.map { ["continuation": $0] }
             ?? ["browseId": channelID, "params": "EgZ2aWRlb3PyBgQKAjoA"]

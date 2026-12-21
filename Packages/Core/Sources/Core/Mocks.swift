@@ -42,7 +42,55 @@ public struct MockCatalog: VideoCatalog {
         guard let video = videos.first(where: { $0.id == videoID }) else {
             throw CocoaError(.fileNoSuchFile)
         }
-        return VideoDetails(summary: video, related: videos.filter { $0.id != videoID })
+        let comments = VideoCommentsMetadata(
+            countText: "2",
+            initialToken: "mock-comments-top:\(videoID)",
+            sortOptions: [
+                CommentSortOption(title: String(localized: "Top"), token: "mock-comments-top:\(videoID)", isSelected: true),
+                CommentSortOption(title: String(localized: "Newest"), token: "mock-comments-newest:\(videoID)", isSelected: false)
+            ]
+        )
+        return VideoDetails(
+            summary: video,
+            related: videos.filter { $0.id != videoID },
+            comments: comments
+        )
+    }
+
+    public func comments(token: String) async throws -> VideoCommentsPage {
+        if token.hasPrefix("mock-replies:") {
+            return VideoCommentsPage(items: [
+                VideoComment(
+                    id: "\(token)-r1",
+                    authorName: "@StudioLofi",
+                    isAuthorCreator: true,
+                    publishedTimeText: "1 day ago",
+                    text: "Thanks for listening! Glad the mix helped you focus.",
+                    likeCountText: "18"
+                )
+            ])
+        }
+        let first = VideoComment(
+            id: "mock-c1",
+            authorName: "@AlexRivera",
+            isPinned: true,
+            isHeartedByCreator: true,
+            publishedTimeText: "2 days ago",
+            text: "The transition at 0:15 is so smooth. Instant save to Watch Later!",
+            likeCountText: "142",
+            replyCount: 1,
+            replyCountText: "1 reply",
+            repliesToken: "mock-replies:mock-c1"
+        )
+        let second = VideoComment(
+            id: "mock-c2",
+            authorName: "@CamilleD",
+            publishedTimeText: "5 hours ago",
+            text: "Playing this in the background while coding all evening.",
+            likeCountText: "24"
+        )
+        let items = token.hasPrefix("mock-comments-newest:") ? [second, first] : [first, second]
+        return VideoCommentsPage(items: items)
     }
 
     public func channelVideos(channelID: String, token: String?) async throws -> Page<VideoSummary> {

@@ -83,7 +83,8 @@ struct CatalogParser {
             ?? microformat["description"].text ?? ""
         let related = distinctVideos(in: column["secondaryResults"]["secondaryResults"]["results"].array)
             .filter { $0.id != videoID }
-        return VideoDetails(summary: summary, description: description, related: related)
+        let comments = CommentsParser().metadata(from: root)
+        return VideoDetails(summary: summary, description: description, related: related, comments: comments)
     }
 
     private func firstRenderer(_ name: String, in nodes: [JSONNode]) -> JSONNode {
