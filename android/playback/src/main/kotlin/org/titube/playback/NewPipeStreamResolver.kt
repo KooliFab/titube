@@ -42,10 +42,9 @@ class NewPipeStreamResolver(
 
     override suspend fun resolve(videoId: String, maxHeight: Int): ResolvedMediaStream = withContext(Dispatchers.IO) {
         if (!YouTubeID.isValidVideo(videoId)) throw IOException("Invalid video ID: $videoId")
-        val primary = runCatching { resolveWithNewPipe(videoId, maxHeight) }
-        primary.getOrElse {
-            innerTubeFallback.resolve(videoId, maxHeight)
-        }
+        runCatching { innerTubeFallback.resolve(videoId, maxHeight) }
+            .recoverCatching { resolveWithNewPipe(videoId, maxHeight) }
+            .getOrThrow()
     }
 
     override suspend fun resolveAudioOnly(videoId: String): ResolvedAudioStream = withContext(Dispatchers.IO) {
@@ -292,7 +291,8 @@ private class OkHttpNewPipeDownloader(
 }
 
 /**
- * Pure Kotlin InnerTube `/youtubei/v1/player` fallback (mirrors Apple's InnerTubeOfflineExtractor).
+ * Pure Kotlin InnerTube `/youtubei/v1/player` resolver mirroring Apple's InnerTubeOfflineExtractor
+ * (fetches VISITOR_DATA from the watch page and tries VISIONOS then ANDROID_VR clients).
  */
 internal class InnerTubeDirectResolver(
     private val client: OkHttpClient,
@@ -300,7 +300,7 @@ internal class InnerTubeDirectResolver(
     private val json = Json { ignoreUnknownKeys = true }
 
     fun resolve(videoId: String, maxHeight: Int): ResolvedMediaStream {
-        val response = fetchPlayer(videoId)
+        val response = fetchBestPlayerResponse(videoId)
         val streaming = response.streamingData ?: throw IOException("No streamingData for $videoId")
         val allFormats = streaming.formats.orEmpty() + streaming.adaptiveFormats.orEmpty()
         val usable = allFormats.filter { f ->
@@ -346,7 +346,7 @@ internal class InnerTubeDirectResolver(
     }
 
     fun resolveAudioOnly(videoId: String): ResolvedAudioStream {
-        val response = fetchPlayer(videoId)
+        val response = fetchBestPlayerResponse(videoId)
         val all = response.streamingData?.adaptiveFormats.orEmpty()
         val m4a = all.filter {
             it.drmFamilies.isNullOrEmpty() &&
@@ -372,45 +372,124 @@ internal class InnerTubeDirectResolver(
         )
     }
 
-    private fun fetchPlayer(videoId: String): PlayerResponse {
+    private fun fetchBestPlayerResponse(videoId: String): PlayerResponse {
+        val visitorData = runCatching { fetchVisitorData(videoId) }.getOrNull()
+        val profiles = listOf(
+            ClientProfile(
+                clientName = "VISIONOS",
+                clientVersion = "1.02",
+                clientId = "101",
+                userAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 15_7_3) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15",
+                deviceMake = "Apple",
+                deviceModel = "RealityDevice17,1",
+                osName = "visionOS",
+                osVersion = "26.5.23O471",
+                androidSdkVersion = null,
+            ),
+            ClientProfile(
+                clientName = "ANDROID_VR",
+                clientVersion = "1.60.19",
+                clientId = "28",
+                userAgent = "com.google.android.apps.youtube.vr.oculus/1.60.19 (Linux; U; Android 12L; eureka-user Build/SQ3A.220605.009.A1) gzip",
+                deviceMake = "Oculus",
+                deviceModel = "Quest 3",
+                osName = "Android",
+                osVersion = "12L",
+                androidSdkVersion = 32,
+            ),
+        )
+        var lastError: Exception? = null
+        for (profile in profiles) {
+            try {
+                return fetchPlayer(videoId, profile, visitorData)
+            } catch (e: Exception) {
+                lastError = e
+            }
+        }
+        throw lastError ?: IOException("Unable to extract stream for $videoId")
+    }
+
+    private fun fetchVisitorData(videoId: String): String? {
+        val req = Request.Builder()
+            .url("https://www.youtube.com/watch?v=$videoId&bpctr=9999999999&has_verified=1")
+            .header("User-Agent", "Mozilla/5.0")
+            .header("Accept-Language", "en-US,en")
+            .get()
+            .build()
+        client.newCall(req).execute().use { resp ->
+            if (!resp.isSuccessful) return null
+            val html = resp.body?.string().orEmpty()
+            for (rx in VISITOR_REGEXES) {
+                val m = rx.find(html)
+                if (m != null && m.groupValues[1].isNotEmpty()) return m.groupValues[1]
+            }
+            return null
+        }
+    }
+
+    private fun fetchPlayer(videoId: String, profile: ClientProfile, visitorData: String?): PlayerResponse {
         val payload = PlayerRequest(
             context = PlayerRequest.Context(
                 client = PlayerRequest.Client(
-                    clientName = "ANDROID_VR",
-                    clientVersion = "1.60.19",
-                    deviceMake = "Oculus",
-                    deviceModel = "Quest 3",
-                    osName = "Android",
-                    osVersion = "12L",
-                    androidSdkVersion = 32,
+                    clientName = profile.clientName,
+                    clientVersion = profile.clientVersion,
+                    deviceMake = profile.deviceMake,
+                    deviceModel = profile.deviceModel,
+                    osName = profile.osName,
+                    osVersion = profile.osVersion,
+                    androidSdkVersion = profile.androidSdkVersion,
                 )
             ),
             videoId = videoId,
+            playbackContext = PlayerRequest.PlaybackContext(
+                contentPlaybackContext = PlayerRequest.PlaybackContext.ContentPlaybackContext("HTML5_PREF_WANTS")
+            ),
             contentCheckOk = true,
             racyCheckOk = true,
         )
-        val req = Request.Builder()
+        val reqBuilder = Request.Builder()
             .url("https://www.youtube.com/youtubei/v1/player?prettyPrint=false")
             .post(json.encodeToString(payload).toRequestBody("application/json; charset=utf-8".toMediaType()))
-            .header("User-Agent", "com.google.android.apps.youtube.vr.oculus/1.60.19 (Linux; U; Android 12L; eureka-user Build/SQ3A.220605.009.A1) gzip")
-            .header("X-YouTube-Client-Name", "28")
-            .header("X-YouTube-Client-Version", "1.60.19")
-            .build()
-        client.newCall(req).execute().use { resp ->
+            .header("User-Agent", profile.userAgent)
+            .header("Accept-Language", "en-US,en")
+            .header("X-YouTube-Client-Name", profile.clientId)
+            .header("X-YouTube-Client-Version", profile.clientVersion)
+            .header("Origin", "https://www.youtube.com")
+        if (!visitorData.isNullOrEmpty()) {
+            reqBuilder.header("X-Goog-Visitor-Id", visitorData)
+        }
+        client.newCall(reqBuilder.build()).execute().use { resp ->
             if (!resp.isSuccessful) throw IOException("InnerTube player HTTP ${resp.code}")
             val body = resp.body?.string() ?: throw IOException("Empty InnerTube player response")
             val decoded = json.decodeFromString<PlayerResponse>(body)
             if (decoded.playabilityStatus?.status != null && decoded.playabilityStatus.status != "OK") {
                 throw IOException(decoded.playabilityStatus.reason ?: "Unplayable stream")
             }
+            val formats = decoded.streamingData?.formats.orEmpty() + decoded.streamingData?.adaptiveFormats.orEmpty()
+            if (formats.none { !it.url.isNullOrEmpty() }) {
+                throw IOException("No direct stream URLs returned by ${profile.clientName}")
+            }
             return decoded
         }
     }
+
+    private data class ClientProfile(
+        val clientName: String,
+        val clientVersion: String,
+        val clientId: String,
+        val userAgent: String,
+        val deviceMake: String,
+        val deviceModel: String,
+        val osName: String,
+        val osVersion: String,
+        val androidSdkVersion: Int?,
+    )
 
     @Serializable
     private data class PlayerRequest(
         val context: Context,
         val videoId: String,
+        val playbackContext: PlaybackContext,
         val contentCheckOk: Boolean,
         val racyCheckOk: Boolean,
     ) {
@@ -424,7 +503,19 @@ internal class InnerTubeDirectResolver(
             val deviceModel: String,
             val osName: String,
             val osVersion: String,
-            val androidSdkVersion: Int,
+            val androidSdkVersion: Int? = null,
+        )
+        @Serializable
+        data class PlaybackContext(val contentPlaybackContext: ContentPlaybackContext) {
+            @Serializable
+            data class ContentPlaybackContext(val html5Preference: String)
+        }
+    }
+
+    companion object {
+        private val VISITOR_REGEXES = listOf(
+            Regex("\"VISITOR_DATA\"\\s*:\\s*\"([^\"]+)\""),
+            Regex("\"visitorData\"\\s*:\\s*\"([^\"]+)\""),
         )
     }
 

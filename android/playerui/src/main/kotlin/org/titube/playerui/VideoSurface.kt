@@ -65,7 +65,15 @@ fun WebFallbackPlayerSurface(
     startSeconds: Int,
     modifier: Modifier = Modifier,
 ) {
-    val embedUrl = "https://www.youtube.com/embed/$videoId?autoplay=1&playsinline=1&rel=0&start=$startSeconds"
+    val embedUrl = "https://www.youtube.com/embed/$videoId?autoplay=1&playsinline=1&rel=0&start=$startSeconds&origin=https://www.youtube.com"
+    val embedHtml = """
+        <!DOCTYPE html>
+        <html>
+        <head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+        <style>html,body,iframe{margin:0;padding:0;width:100%;height:100%;background:#000;border:0;overflow:hidden;}</style></head>
+        <body><iframe src="$embedUrl" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></body>
+        </html>
+    """.trimIndent()
     var holderWebView: WebView? = null
 
     DisposableEffect(videoId) {
@@ -101,14 +109,15 @@ fun WebFallbackPlayerSurface(
                         return !host.endsWith("youtube.com") && !host.endsWith("youtube-nocookie.com") && !host.endsWith("google.com")
                     }
                 }
-                loadUrl(embedUrl)
+                tag = videoId
+                loadDataWithBaseURL("https://www.youtube.com/", embedHtml, "text/html", "utf-8", null)
                 holderWebView = this
             }
         },
         update = { view ->
             if (view.tag != videoId) {
                 view.tag = videoId
-                view.loadUrl(embedUrl)
+                view.loadDataWithBaseURL("https://www.youtube.com/", embedHtml, "text/html", "utf-8", null)
             }
         },
     )

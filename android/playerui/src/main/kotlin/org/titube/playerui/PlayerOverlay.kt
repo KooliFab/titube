@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -17,9 +18,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
+import androidx.compose.material.icons.filled.Tv
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -106,6 +109,7 @@ fun PlayerOverlay(
             Box(
                 modifier = modifier
                     .fillMaxSize()
+                    .navigationBarsPadding()
                     .padding(start = 10.dp, end = 10.dp, bottom = miniBottomPadding + 8.dp),
                 contentAlignment = Alignment.BottomCenter,
             ) {
@@ -160,6 +164,36 @@ fun PlayerOverlay(
                                 startSeconds = state.positionSeconds.toInt(),
                                 modifier = Modifier.fillMaxSize(),
                             )
+                            // Keep a non-blocking top bar for collapse & TV casting while letting taps reach WebView.
+                            Row(
+                                modifier = Modifier
+                                    .align(Alignment.TopCenter)
+                                    .fillMaxWidth()
+                                    .background(org.titube.designsystem.TiTubePalette.VideoTopScrim)
+                                    .padding(horizontal = 4.dp, vertical = 2.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                IconButton(onClick = {
+                                    if (isFullscreen) onToggleFullscreen()
+                                    else player.setPresentation(PlayerPresentation.MINIMIZED)
+                                }) {
+                                    Icon(
+                                        imageVector = androidx.compose.material.icons.Icons.Filled.KeyboardArrowDown,
+                                        contentDescription = stringResource(R.string.action_close),
+                                        tint = Color.White,
+                                    )
+                                }
+                                Spacer(Modifier.weight(1f))
+                                if (hasTvReceiver) {
+                                    IconButton(onClick = { onStreamToTv(listOf(expandedVideo), state.positionSeconds) }) {
+                                        Icon(
+                                            imageVector = androidx.compose.material.icons.Icons.Filled.Tv,
+                                            contentDescription = stringResource(R.string.tv_title),
+                                            tint = Color.White,
+                                        )
+                                    }
+                                }
+                            }
                         } else {
                             ExoPlayerVideoSurface(
                                 player = exoPlayer,
@@ -167,22 +201,22 @@ fun PlayerOverlay(
                                 keepScreenOn = state.isPlaying,
                                 modifier = Modifier.fillMaxSize(),
                             )
-                        }
 
-                        VideoHUDOverlay(
-                            player = player,
-                            state = state,
-                            seekInterval = settings.seekInterval,
-                            isFullscreen = isFullscreen,
-                            zoomToFill = zoomToFill,
-                            showPiPButton = !state.usingFallback,
-                            hasTvReceiver = hasTvReceiver,
-                            onToggleFullscreen = onToggleFullscreen,
-                            onToggleZoom = { zoomToFill = !zoomToFill },
-                            onEnterPiP = onEnterPiP,
-                            onOpenTvSheet = { onStreamToTv(listOf(expandedVideo), state.positionSeconds) },
-                            modifier = Modifier.fillMaxSize(),
-                        )
+                            VideoHUDOverlay(
+                                player = player,
+                                state = state,
+                                seekInterval = settings.seekInterval,
+                                isFullscreen = isFullscreen,
+                                zoomToFill = zoomToFill,
+                                showPiPButton = true,
+                                hasTvReceiver = hasTvReceiver,
+                                onToggleFullscreen = onToggleFullscreen,
+                                onToggleZoom = { zoomToFill = !zoomToFill },
+                                onEnterPiP = onEnterPiP,
+                                onOpenTvSheet = { onStreamToTv(listOf(expandedVideo), state.positionSeconds) },
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        }
                     }
 
                     if (!isFullscreen) {
