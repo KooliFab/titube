@@ -1,14 +1,14 @@
 # TiTube
 
-**TiTube** is a native media player for **iPhone, iPad, and Mac**, paired with an optional **TV app for Raspberry Pi and Linux**.
+**TiTube** is a native media player for **iPhone, iPad, Mac, and Android**, paired with an optional **TV app for Raspberry Pi and Linux**.
 
-Browse videos, listen to music in the background, build offline playlists on your Apple devices, and stream anything straight to your living-room TV over your home Wi-Fi.
+Browse videos, listen to music in the background, build offline playlists on your mobile or desktop devices, and stream anything straight to your living-room TV over your home Wi-Fi.
 
 ---
 
 ## What It Does
 
-TiTube has two parts that work independently or together over your local network:
+TiTube has three parts that work independently or together over your local network:
 
 ### 1. TiTube for Apple Devices (iOS 17+, iPadOS 17+, macOS 14+)
 - **Smooth video player**: Fullscreen and draggable mini-player built on Apple’s native `AVPlayer`, with Picture-in-Picture, playback speed controls, subtitles, and background audio.
@@ -18,7 +18,15 @@ TiTube has two parts that work independently or together over your local network
 - **Optional SponsorBlock support**: Automatically skip sponsored segments, intros, or outros, with one-tap undo.
 - **Multilingual**: English by default with built-in French localization.
 
-### 2. TiTube TV for Raspberry Pi & Linux (`tv-receiver/`)
+### 2. TiTube for Android (Android 8.0+ / API 26+, Kotlin & Jetpack Compose)
+- **Native Media3 player (`ExoPlayer` + `MediaSessionService`)**: Smooth fullscreen, mini-player, Picture-in-Picture, background audio, lockscreen/headset controls, quick `OG`/`FR` audio track switching, subtitles, video tabs with on-disk `SimpleCache`, and WebView fallback.
+- **Dedicated Music mode**: Song/Video toggle, lyrics, auto-radio queue, sleep timer, liked songs, and local playlists.
+- **Offline downloads (`WorkManager`)**: Background video & audio-only `.m4a` downloads with optional Wi-Fi-only liked-music sync.
+- **Private on-device library**: Room (SQLite) + Jetpack DataStore, Google Takeout CSV import, and optional Google OAuth sync via AppAuth.
+- **LAN TiTube TV control**: Automatic `_titube._tcp` discovery via `NsdManager`, manual address + optional token auth, live queue, seek, volume, and HDMI-CEC power controls.
+- **Multilingual**: English by default with built-in French localization (`strings.xml`).
+
+### 3. TiTube TV for Raspberry Pi & Linux (`tv-receiver/`)
 - **Turn any HDMI Linux board into a TV player**: Runs on Raspberry Pi 4/5, mini-PCs, or Linux desktops plugged into a TV.
 - **Stream from your phone or Mac**: Automatically discovered on your local Wi-Fi via Bonjour/Avahi — tap the TV button in TiTube to play on your TV, manage the queue, seek, or adjust volume remotely.
 - **10-foot TV interface**: Fullscreen GTK3 interface designed for a TV remote or mini-keyboard, with watch history, video/music search, live preview, and queue controls.
@@ -45,6 +53,15 @@ titube/
 │   └── Features/           # Home, Search, Music, Channel, Library, and Settings screens
 ├── Tests/                  # UI tests and link parser tests
 ├── TiTube.xcodeproj/       # Xcode project for iOS, iPadOS, and macOS
+├── android/                # Native Kotlin / Jetpack Compose / Media3 Android app
+│   ├── app/                # Composition root, adaptive shell, WebView home, OAuth, intents
+│   ├── core/               # Pure Kotlin domain models, contracts, VideoTabs, link parser
+│   ├── designsystem/       # TiTubeTheme (Light/Graphite/OLED), cards, Coil 3 cache, EN/FR strings
+│   ├── ytdata/             # InnerTube WEB & WEB_REMIX catalogs, Atom feeds, Data API v3
+│   ├── storage/            # Room SQLite library, DataStore settings, Takeout CSV parser
+│   ├── playback/           # Media3 ExoPlayer, MediaSessionService, WorkManager offline, RemoteTVClient
+│   ├── playerui/           # Video HUD, mini-player, video tabs, comments, music player, TV remote
+│   └── feature/            # Search, Channel, Library, Music, Subscriptions, and Settings screens
 ├── tv-receiver/            # Companion TV app for Raspberry Pi and Linux
 └── docs/                   # Architecture notes & Linux/Raspberry Pi setup guide
 ```
@@ -108,6 +125,30 @@ xcrun devicectl device process launch \
 
 ---
 
+## Quick Start — Android App
+
+### Requirements
+- JDK 17 or 21
+- Android SDK (API 36 platform + build-tools)
+
+### 1. Optional Local Configuration
+Copy the local template to customize your `applicationId`, release keystore, or optional Google OAuth Android client ID:
+
+```bash
+cp android/local.properties.example android/local.properties
+```
+
+`android/local.properties` is gitignored so personal signing details never leave your machine.
+
+### 2. Build & Run
+```bash
+cd android
+./gradlew :app:assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+---
+
 ## Quick Start — TV App (Raspberry Pi / Linux)
 
 On your Raspberry Pi or Linux TV box:
@@ -132,6 +173,11 @@ for pkg in Core Storage YTData PlayerUI Features Playback; do
 done
 ```
 
+### Android Modules (Offline)
+```bash
+./android/gradlew -p android :core:test :ytdata:test :storage:testDebugUnitTest :playback:testDebugUnitTest
+```
+
 ### TV Receiver
 ```bash
 python3 -m unittest discover -s tv-receiver/tests -v
@@ -143,6 +189,7 @@ python3 -m unittest discover -s tv-receiver/tests -v
 
 TiTube defaults to **English** and includes **French** out of the box:
 - **Apple app**: Open `App/Resources/Localizable.xcstrings` in Xcode to edit translations or add new languages.
+- **Android app**: Edit `android/designsystem/src/main/res/values/strings.xml` (EN) and `values-fr/strings.xml` (FR).
 - **TV receiver**: Set `TITUBE_TV_LANG=fr` (or `en`) in `~/.config/titube-tv/config.env`, or add a language dictionary in `tv-receiver/titube_tv/i18n.py`.
 
 ---

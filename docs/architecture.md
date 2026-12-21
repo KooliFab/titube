@@ -1,6 +1,6 @@
 # Architecture Overview
 
-TiTube is split into two cooperating components: a modular Swift 6 Apple application and a lightweight Linux TV streaming receiver communicating over HTTP + Bonjour/mDNS on the local network.
+TiTube consists of native Apple (Swift 6) and Android (Kotlin / Jetpack Compose) applications paired with a lightweight Linux TV streaming receiver communicating over HTTP + Bonjour/mDNS on the local network.
 
 ## Apple App Packages
 
@@ -21,6 +21,21 @@ App (Navigation shells, App Intents, Commands, OAuth)
 - **Single player ownership (`Playback`)**: `PlayerController` owns a single `AVPlayer` instance and stable video layer across portrait, landscape, mini-player, Picture-in-Picture, and macOS window transitions.
 - **On-device storage (`Storage`)**: Subscriptions, watch history, Watch Later items, and resume timestamps are stored locally with SwiftData.
 - **Local config separation (`App/Config`)**: `Base.xcconfig` contains safe public defaults and optionally includes a gitignored `Local.xcconfig` for developer signing, custom bundle IDs, and optional Google OAuth keys.
+
+## Android App Modules (`android/`)
+
+Mirrors the Apple package graph with strict one-way dependencies and pure JVM unit testing:
+
+```text
+:app          (Composition root, MainActivity, Adaptive Shell, WebView Home, OAuth, Intents)
+ ├── :feature       (Search, Channel, Subscriptions, Library, Music, Settings)
+ ├── :playerui      (Video HUD, Mini-Player, Video Tabs, Comments, Music Player, TV Remote)
+ ├── :playback      (Media3 ExoPlayer, MediaSessionService, NewPipe/InnerTube resolver, SimpleCache, WorkManager offline, RemoteTVClient)
+ ├── :storage       (Room SQLite database, DataStore settings, Takeout CSV)
+ ├── :ytdata        (InnerTube WEB & WEB_REMIX parsers, Atom feed cache, Data API v3 clients)
+ ├── :designsystem  (TiTubeTheme, Adaptive layout, Cards, Coil 3 cache, EN/FR resources)
+ └── :core          (Pure Kotlin JVM models, contracts, VideoTabs state machine, link parser)
+```
 
 ## LAN TV Streaming Protocol
 

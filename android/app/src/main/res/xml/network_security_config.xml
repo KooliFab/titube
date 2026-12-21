@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!--
+        LAN TiTube TV receivers listen on local private IPv4/mDNS addresses over HTTP.
+        Public internet clients in :ytdata and :playback enforce HTTPS programmatically.
+    -->
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

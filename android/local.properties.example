@@ -1,0 +1,17 @@
+# Copy this file to android/local.properties (gitignored) for local builds.
+#
+# sdk.dir is auto-detected from ANDROID_HOME if omitted, or set explicitly:
+# sdk.dir=/path/to/Android/sdk
+
+# Optional: custom applicationId for personal device installs
+# titube.applicationId=org.titube.app
+
+# Optional: Google OAuth Android client ID to enable YouTube subscription sync
+# and YouTube Music playlist/liked import (e.g. 123456789-abcdef.apps.googleusercontent.com)
+# titube.googleOAuthClientId=
+
+# Optional: release signing keystore
+# titube.storeFile=/path/to/release.jks
+# titube.storePassword=
+# titube.keyAlias=
+# titube.keyPassword=

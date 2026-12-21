@@ -1,0 +1,255 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Navigation -->
+    <string name="nav_videos">Vidéos</string>
+    <string name="nav_music">Musique</string>
+    <string name="nav_library">Bibliothèque</string>
+    <string name="nav_tv">TV</string>
+    <string name="nav_search">Rechercher</string>
+    <string name="nav_settings">Réglages</string>
+
+    <!-- Common -->
+    <string name="action_close">Fermer</string>
+    <string name="action_done">OK</string>
+    <string name="action_cancel">Annuler</string>
+    <string name="action_ok">OK</string>
+    <string name="action_open">Ouvrir</string>
+    <string name="action_retry">Réessayer</string>
+    <string name="action_clear">Effacer</string>
+    <string name="action_delete">Supprimer</string>
+    <string name="action_save">Enregistrer</string>
+    <string name="action_undo">Annuler</string>
+    <string name="action_add">Ajouter</string>
+    <string name="action_rename">Renommer</string>
+    <string name="action_play">Lire</string>
+    <string name="action_pause">Pause</string>
+    <string name="action_shuffle">Aléatoire</string>
+    <string name="action_subscribe">S\'abonner</string>
+    <string name="action_subscribed">Abonné</string>
+    <string name="action_open_link">Ouvrir un lien YouTube</string>
+    <string name="action_open_in_tab">Ouvrir dans un onglet</string>
+    <string name="action_open_in_background_tab">Ouvrir en arrière-plan</string>
+    <string name="action_watch_later">À regarder plus tard</string>
+    <string name="action_remove_watch_later">Retirer de À regarder plus tard</string>
+    <string name="action_download_video">Télécharger la vidéo</string>
+    <string name="action_download_audio">Télécharger l\'audio seul</string>
+    <string name="action_stream_to_tv">Diffuser sur la TV…</string>
+    <string name="action_add_to_tv_queue">Ajouter à la file TV</string>
+    <string name="action_back">Précédent</string>
+    <string name="action_forward">Suivant</string>
+    <string name="action_reload">Recharger</string>
+
+    <!-- Link prompt -->
+    <string name="link_prompt_title">Ouvrir un lien YouTube</string>
+    <string name="link_prompt_message">Collez un lien vidéo YouTube pour le lire dans le lecteur natif.</string>
+    <string name="link_prompt_placeholder">https://youtu.be/…</string>
+    <string name="link_invalid_title">Lien invalide</string>
+    <string name="link_invalid_message">Ce lien ne correspond pas à une vidéo YouTube prise en charge.</string>
+
+    <!-- Library -->
+    <string name="library_downloads">Téléchargements</string>
+    <string name="library_watch_later">À regarder</string>
+    <string name="library_history">Historique</string>
+    <string name="library_no_history_title">Aucune vidéo regardée</string>
+    <string name="library_no_history_desc">Les vidéos que vous lisez apparaîtront ici automatiquement.</string>
+    <string name="library_no_watch_later_title">Aucune vidéo enregistrée</string>
+    <string name="library_no_watch_later_desc">Touchez le signet sur une vidéo pour l\'enregistrer pour plus tard.</string>
+    <string name="library_no_downloads_title">Aucun téléchargement hors-ligne</string>
+    <string name="library_no_downloads_desc">Téléchargez des vidéos ou des pistes audio pour les lire sans connexion Internet.</string>
+    <string name="library_clear_history_confirm">Effacer tout l\'historique ?</string>
+    <string name="library_clear_history_desc">Cela supprime la liste des vidéos récemment regardées sur cet appareil.</string>
+    <string name="library_remove_from_history">Retirer de l\'historique</string>
+    <string name="library_video_count_one">1 vidéo</string>
+    <string name="library_video_count_many">%1$d vidéos</string>
+    <string name="library_watch_later_added">Ajouté à À regarder plus tard</string>
+    <string name="library_watch_later_removed">Retiré de À regarder plus tard</string>
+
+    <!-- Search -->
+    <string name="search_placeholder">Rechercher des vidéos et chaînes</string>
+    <string name="search_recent">Recherches récentes</string>
+    <string name="search_empty_title">Rechercher sur YouTube</string>
+    <string name="search_empty_desc">Trouvez des vidéos et chaînes à regarder dans le lecteur natif.</string>
+    <string name="search_no_results">Aucun résultat trouvé.</string>
+    <string name="search_load_more">Charger plus</string>
+
+    <!-- Player & Tabs -->
+    <string name="player_speed">Vitesse de lecture</string>
+    <string name="player_subtitles">Sous-titres</string>
+    <string name="player_audio_track">Piste audio</string>
+    <string name="player_pip">Image dans l\'image</string>
+    <string name="player_fullscreen">Plein écran</string>
+    <string name="player_tabs">Onglets vidéo</string>
+    <string name="player_close_all_tabs">Fermer tous les onglets</string>
+    <string name="player_cleanup_tabs">Fermer les onglets terminés (%1$d)</string>
+    <string name="player_standby_playing">Lecture en arrière-plan</string>
+    <string name="player_tap_to_play">Toucher pour lire cet onglet</string>
+    <string name="player_description">Description</string>
+    <string name="player_related">À suivre</string>
+    <string name="player_comments">Commentaires</string>
+    <string name="player_comments_disabled">Les commentaires sont désactivés pour cette vidéo.</string>
+    <string name="player_comments_empty">Aucun commentaire pour l\'instant.</string>
+    <string name="player_replies_count">%1$d réponses</string>
+    <string name="player_show_replies">Afficher les réponses</string>
+    <string name="player_hide_replies">Masquer les réponses</string>
+    <string name="player_boost_2x">Vitesse 2×</string>
+    <string name="player_web_fallback">Lecteur Web</string>
+    <string name="player_native_mode">Lecteur natif</string>
+    <string name="player_original_short">VO</string>
+    <string name="player_french_short">FR</string>
+
+    <!-- SponsorBlock -->
+    <string name="sb_sponsor">Sponsors</string>
+    <string name="sb_selfpromo">Autopromotion</string>
+    <string name="sb_intro">Intros</string>
+    <string name="sb_outro">Outros</string>
+    <string name="sb_music_offtopic">Sections hors-musique</string>
+    <string name="sb_skipped_sponsor">Sponsor ignoré</string>
+    <string name="sb_skipped_selfpromo">Autopromotion ignorée</string>
+    <string name="sb_skipped_intro">Intro ignorée</string>
+    <string name="sb_skipped_outro">Outro ignorée</string>
+    <string name="sb_skipped_music_offtopic">Section hors-musique ignorée</string>
+
+    <!-- Music -->
+    <string name="music_library">Bibliothèque</string>
+    <string name="music_discover">Découvrir</string>
+    <string name="music_search_placeholder">Rechercher titres, albums, artistes</string>
+    <string name="music_filter_all">Tout</string>
+    <string name="music_filter_songs">Titres</string>
+    <string name="music_filter_albums">Albums</string>
+    <string name="music_filter_artists">Artistes</string>
+    <string name="music_filter_playlists">Playlists</string>
+    <string name="music_liked_songs">Titres aimés</string>
+    <string name="music_recent_plays">Écoutés récemment</string>
+    <string name="music_playlists">Playlists</string>
+    <string name="music_downloads">Téléchargements</string>
+    <string name="music_quick_picks">Sélection rapide</string>
+    <string name="music_featured_playlists">Playlists recommandées</string>
+    <string name="music_featured_artists">Artistes</string>
+    <string name="music_new_playlist">Nouvelle playlist</string>
+    <string name="music_playlist_name_hint">Nom de la playlist</string>
+    <string name="music_add_to_playlist">Ajouter à une playlist</string>
+    <string name="music_play_next">Lire ensuite</string>
+    <string name="music_add_to_queue">Ajouter à la file</string>
+    <string name="music_mode_song">Chanson</string>
+    <string name="music_mode_video">Vidéo</string>
+    <string name="music_queue">File d\'attente</string>
+    <string name="music_lyrics">Paroles</string>
+    <string name="music_related">Similaires</string>
+    <string name="music_no_lyrics">Aucune parole disponible pour ce titre.</string>
+    <string name="music_sleep_timer">Minuteur de veille</string>
+    <string name="music_sleep_off">Désactivé</string>
+    <string name="music_sleep_15">15 min</string>
+    <string name="music_sleep_30">30 min</string>
+    <string name="music_sleep_45">45 min</string>
+    <string name="music_sleep_60">1 h</string>
+    <string name="music_auto_radio">Radio auto</string>
+    <string name="music_mood_all">Tout</string>
+    <string name="music_mood_focus">Concentration</string>
+    <string name="music_mood_relax">Détente</string>
+    <string name="music_mood_energize">Énergie</string>
+    <string name="music_mood_commute">Trajet</string>
+    <string name="music_mood_workout">Sport</string>
+    <string name="music_mood_sleep">Sommeil</string>
+
+    <!-- Offline Qualities & States -->
+    <string name="offline_original">Qualité d\'origine</string>
+    <string name="offline_standard">Compressée · 720p max</string>
+    <string name="offline_compact">Compacte · 480p max</string>
+    <string name="offline_very_low">Très compacte · 144p max</string>
+    <string name="offline_audio_only">Audio seul · M4A</string>
+    <string name="offline_queued">En file d\'attente</string>
+    <string name="offline_downloading">Téléchargement…</string>
+    <string name="offline_downloading_pct">Téléchargement · %1$d%%</string>
+    <string name="offline_compressing">Préparation du média…</string>
+    <string name="offline_replace_audio">Remplacer par Audio seul</string>
+    <string name="offline_replace_video">Remplacer par Vidéo</string>
+
+    <!-- Remote TV -->
+    <string name="tv_title">TiTube TV</string>
+    <string name="tv_devices">Récepteurs détectés</string>
+    <string name="tv_no_devices">Aucun récepteur TV détecté sur votre Wi-Fi local.</string>
+    <string name="tv_manual_address">Adresse manuelle</string>
+    <string name="tv_manual_hint">192.168.1.50 ou titube-tv.local</string>
+    <string name="tv_auth_token">Jeton d\'accès (optionnel)</string>
+    <string name="tv_connect">Connecter</string>
+    <string name="tv_connected">Connecté</string>
+    <string name="tv_disconnected">Indisponible</string>
+    <string name="tv_discovering">Recherche sur le réseau local…</string>
+    <string name="tv_play_on_tv">Lire sur la TV</string>
+    <string name="tv_queue_on_tv">Ajouter à la file TV</string>
+    <string name="tv_stop_playback">Arrêter la lecture TV</string>
+    <string name="tv_power_on">Allumer la TV</string>
+    <string name="tv_power_off">Veille TV</string>
+    <string name="tv_volume">Volume</string>
+    <string name="tv_up_next">File TV</string>
+    <string name="tv_invalid_address">Adresse invalide (exemple : 192.168.1.50 ou titube-tv.local).</string>
+    <string name="tv_unreachable">Impossible de joindre le récepteur TV.</string>
+
+    <!-- Settings -->
+    <string name="settings_appearance">Apparence</string>
+    <string name="settings_theme">Thème</string>
+    <string name="settings_theme_system">Système</string>
+    <string name="settings_theme_light">Clair</string>
+    <string name="settings_theme_dark">Sombre</string>
+    <string name="settings_pure_black">Mode sombre noir pur</string>
+    <string name="settings_pure_black_desc">Utilise un noir OLED pur au lieu du graphite en mode sombre.</string>
+    <string name="settings_home_layout">Disposition du flux</string>
+    <string name="settings_layout_cards">Grandes cartes</string>
+    <string name="settings_layout_compact">Liste compacte</string>
+
+    <string name="settings_playback">Lecture</string>
+    <string name="settings_max_resolution">Résolution vidéo max</string>
+    <string name="settings_default_speed">Vitesse par défaut</string>
+    <string name="settings_seek_interval">Intervalle de saut</string>
+    <string name="settings_auto_pip">Image dans l\'image auto</string>
+    <string name="settings_subtitles">Sous-titres par défaut</string>
+
+    <string name="settings_sponsorblock">SponsorBlock</string>
+    <string name="settings_sb_skip">Ignorer les segments</string>
+    <string name="settings_sb_categories">Catégories ignorées</string>
+    <string name="settings_sb_toast">Afficher la notification Annuler</string>
+    <string name="settings_sb_music">Ignorer les sections hors-musique en mode Musique</string>
+
+    <string name="settings_account">Compte YouTube</string>
+    <string name="settings_connect_google">Connecter un compte Google</string>
+    <string name="settings_disconnect_google">Déconnecter le compte</string>
+    <string name="settings_sync_now">Synchroniser les abonnements</string>
+    <string name="settings_import_music">Importer la bibliothèque YouTube Music</string>
+    <string name="settings_sync_history">Synchroniser l\'historique YouTube</string>
+    <string name="settings_sync_history_desc">Signale discrètement les vidéos regardées à votre session YouTube pour garder votre accueil à jour.</string>
+    <string name="settings_oauth_unconfigured">Optionnel : renseignez titube.googleOAuthClientId dans local.properties pour activer la sync Google OAuth.</string>
+
+    <string name="settings_subscriptions">Abonnements</string>
+    <string name="settings_subscribed_channels">Chaînes abonnées</string>
+    <string name="settings_subscriptions_feed">Flux des abonnements</string>
+    <string name="settings_import_csv">Importer les abonnements (CSV Takeout)</string>
+    <string name="settings_import_csv_desc">Importer un fichier subscriptions.csv issu de Google Takeout.</string>
+    <string name="settings_import_success">%1$d chaînes importées.</string>
+
+    <string name="settings_offline_storage">Hors-ligne et stockage</string>
+    <string name="settings_offline_quality">Qualité hors-ligne par défaut</string>
+    <string name="settings_download_liked_wifi">Télécharger les titres aimés en Wi-Fi</string>
+    <string name="settings_download_liked_wifi_desc">Enregistre automatiquement l\'audio des titres aimés uniquement en Wi-Fi.</string>
+    <string name="settings_offline_videos">Médias hors-ligne</string>
+    <string name="settings_thumbnail_cache">Cache des miniatures</string>
+    <string name="settings_clear_thumbnail_cache">Vider le cache des miniatures</string>
+    <string name="settings_tab_video_cache">Cache vidéo des onglets</string>
+    <string name="settings_clear_tab_video_cache">Vider le cache vidéo des onglets</string>
+    <string name="settings_cache_cleared">Cache vidé</string>
+    <string name="settings_clear_watch_history">Effacer l\'historique de lecture</string>
+
+    <string name="settings_advanced">Avancé et dépannage</string>
+    <string name="settings_force_web">Forcer le lecteur web</string>
+    <string name="settings_force_web_desc">Toujours utiliser le lecteur web de secours au lieu d\'ExoPlayer.</string>
+    <string name="settings_about">À propos de TiTube</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_storage_local">Local sur cet appareil</string>
+
+    <!-- Home WebView -->
+    <string name="home_load_error_title">Impossible de charger YouTube</string>
+    <string name="home_load_error_desc">Vérifiez votre connexion Internet puis réessayez.</string>
+    <string name="home_sign_in_prompt">Connectez-vous pour accéder à votre flux</string>
+    <string name="home_sign_in">Connexion</string>
+    <string name="home_subscriptions_empty_title">Aucun abonnement</string>
+    <string name="home_subscriptions_empty_desc">Abonnez-vous à des chaînes ou importez votre fichier CSV Google Takeout dans les Réglages.</string>
+</resources>
