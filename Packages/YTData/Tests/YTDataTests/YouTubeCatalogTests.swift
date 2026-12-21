@@ -272,3 +272,43 @@ private actor FeedProbe {
         return response(request, data, status: id == failingChannel ? 404 : 200)
     }
 }
+
+@Test func originalTitlesOverrideOnlyTheVideoTitleAndShareRequests() async throws {
+    let calls = OSAllocatedUnfairLock(initialState: 0)
+    let titles = YouTubeVideoTitles(transport: { request in
+        calls.withLock { $0 += 1 }
+        #expect(request.url?.host == "www.youtube.com")
+        #expect(request.url?.path == "/oembed")
+        #expect(!request.httpShouldHandleCookies)
+        let items = URLComponents(url: try #require(request.url), resolvingAgainstBaseURL: false)?.queryItems
+        #expect(items?.first(where: { $0.name == "url" })?.value == "https://www.youtube.com/watch?v=\(videoID)")
+        try await Task.sleep(for: .milliseconds(30))
+        return response(request, Data(#"{"title":"  Un été au Japon 日本 🌧️  "}"#.utf8))
+    })
+    let catalog = YouTubeCatalog(transport: { request in
+        try response(request, fixture("next"))
+    }, titles: titles)
+    async let title = titles.title(for: videoID)
+    async let same = titles.title(for: videoID)
+    let details = try await catalog.details(videoID: videoID)
+    let results = await [title, same, titles.title(for: videoID)]
+    #expect(results == Array(repeating: "Un été au Japon 日本 🌧️", count: 3))
+    #expect(details.summary.title == "Un été au Japon 日本 🌧️")
+    #expect(details.summary.channelName == "Lofi Girl")
+    #expect(!details.related.isEmpty)
+    #expect(await titles.title(for: "invalid") == nil)
+    #expect(calls.withLock { $0 } == 1)
+}
+
+@Test func missingOriginalTitlePreservesCatalogTitle() async throws {
+    for status in [200, 404] {
+        let titles = YouTubeVideoTitles(transport: { request in
+            response(request, Data(#"{"title":" "}"#.utf8), status: status)
+        })
+        let catalog = YouTubeCatalog(transport: { request in
+            try response(request, fixture("next-legacy"))
+        }, titles: titles)
+        let details = try await catalog.details(videoID: videoID)
+        #expect(details.summary.title == "Ancien format")
+    }
+}

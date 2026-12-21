@@ -32,6 +32,10 @@ struct LibraryVideoCard<ExtraActions: View>: View {
     }
 
     var body: some View {
+        WithOriginalVideoTitle(video) { card($0) }
+    }
+
+    @ViewBuilder private func card(_ video: VideoSummary) -> some View {
         let savedLater = library.isInWatchLater(videoID: video.id)
         let savedOffline = offline?.savedVideos.contains(where: { $0.id == video.id }) ?? false
         let progress = VideoMetadataFormatter.watchFraction(

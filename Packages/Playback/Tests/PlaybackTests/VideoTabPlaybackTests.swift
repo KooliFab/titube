@@ -73,6 +73,25 @@ struct VideoTabPlaybackTests {
         try #require(web.loads.last?.id == id)
     }
 
+    @Test func originalTitlesFollowVideoIDsWithoutRestartingPlayback() async throws {
+        defer { player.close() }
+        player.play(video("a"))
+        try await waitForLoad(of: "a")
+        web.onEvent?(.status(position: 40, duration: 120, isPlaying: true))
+        player.openInBackgroundTab(video("b"))
+        player.selectTab(id: "b")
+        player.applyOriginalTitle("L’été", videoID: "a")
+        player.applyOriginalTitle("日本", videoID: "b")
+        #expect(player.current?.title == "L’été")
+        #expect(tabs.tab(videoID: "a")?.video.title == "L’été")
+        #expect(player.standbyTab?.video.title == "日本")
+        #expect(player.position == 40 && player.isPlaying)
+        player.closeTab(id: "b")
+        player.applyOriginalTitle("Late", videoID: "b")
+        #expect(tabs.tabs.count == 1 && player.current?.title == "L’été")
+        #expect(web.loads.count == 1)
+    }
+
     @Test func switchingTabsKeepsPreviousVideoPlayingUntilPlayIsPressed() async throws {
         defer { player.close() }
         positions.saved["b"] = 25

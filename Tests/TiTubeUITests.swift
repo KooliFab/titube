@@ -408,7 +408,7 @@ final class TiTubeUITests: XCTestCase {
         XCTAssertTrue(confirmation.waitForNonExistence(timeout: 5))
 
         libraryTab.tap()
-        app.buttons["Watch Later"].tap()
+        app.segmentedControls["myVideos.segment"].buttons["Watch Later"].tap()
 
         XCTAssertTrue(app.buttons["video.dQw4w9WgXcQ"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["video.9bZkp7q19f0"].waitForExistence(timeout: 5))
@@ -957,6 +957,34 @@ final class TiTubeUITests: XCTestCase {
         reportAttachment.name = "audit_log.txt"
         reportAttachment.lifetime = .keepAlways
         add(reportAttachment)
+    }
+
+    @MainActor
+    func testLiveOriginalTitleInPlayerAndMiniPlayer() throws {
+        let environment = ProcessInfo.processInfo.environment
+        guard let id = environment["TITUBE_LIVE_TITLE_VIDEO"],
+              let title = environment["TITUBE_LIVE_ORIGINAL_TITLE"] else {
+            throw XCTSkip("Set TITUBE_LIVE_TITLE_VIDEO and TITUBE_LIVE_ORIGINAL_TITLE to test title translation.")
+        }
+        let app = makeLiveApp(id, forceWeb: false)
+        if let secondID = environment["TITUBE_LIVE_BACKGROUND_VIDEO"] {
+            app.launchArguments += ["--ui-testing-background-video", secondID]
+        }
+        app.launch()
+        defer { app.terminate() }
+        XCTAssertTrue(app.staticTexts[title].firstMatch.waitForExistence(timeout: 16))
+        if let secondID = environment["TITUBE_LIVE_BACKGROUND_VIDEO"],
+           let secondTitle = environment["TITUBE_LIVE_BACKGROUND_TITLE"] {
+            for (videoID, expected) in [(id, title), (secondID, secondTitle)] {
+                let tab = app.buttons["videoTabs.tab." + videoID]
+                let named = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", expected), object: tab)
+                XCTAssertEqual(XCTWaiter.wait(for: [named], timeout: 8), .completed)
+            }
+        }
+        minimizePlayer(app)
+        let expand = app.buttons["player.expand"]
+        XCTAssertTrue(expand.waitForExistence(timeout: 5))
+        XCTAssertTrue(expand.label.contains(title), expand.label)
     }
 
     @MainActor

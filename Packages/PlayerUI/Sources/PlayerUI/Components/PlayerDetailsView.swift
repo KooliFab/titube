@@ -162,6 +162,7 @@ struct PlayerInformation: View {
             .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
         }
+        .environment(\.videoTitleCatalog, catalog)
         .task(id: video.id) {
             isDescriptionExpanded = false
             showCommentsSheet = false
@@ -198,12 +199,12 @@ struct PlayerInformation: View {
                         .padding(.vertical, 8)
                 } else if useGridForRelated {
                     AdaptiveVideoGrid(details.related, minColumnWidth: 280, maxColumnWidth: 420, spacing: 12) { suggestion in
-                        relatedRow(suggestion)
+                        WithOriginalVideoTitle(suggestion) { relatedRow($0) }
                     }
                 } else {
                     LazyVStack(spacing: 10) {
                         ForEach(details.related) { suggestion in
-                            relatedRow(suggestion)
+                            WithOriginalVideoTitle(suggestion) { relatedRow($0) }
                         }
                     }
                 }

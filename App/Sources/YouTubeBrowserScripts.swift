@@ -1,5 +1,19 @@
 import Foundation
 import WebKit
+import YTData
+
+/// Only the isolated feed script can request a title. Never accept a URL from the page.
+@MainActor
+private final class VideoTitleHandler: NSObject, WKScriptMessageHandlerWithReply {
+    func userContentController(
+        _ userContentController: WKUserContentController, didReceive message: WKScriptMessage,
+        replyHandler: @escaping @MainActor (Any?, String?) -> Void
+    ) {
+        guard message.frameInfo.isMainFrame, SharedVideoLink.isYouTubeBrowserHost(message.frameInfo.securityOrigin.host),
+              let id = message.body as? String else { return replyHandler(nil, nil) }
+        Task { replyHandler(await YouTubeVideoTitles.shared.title(for: id), nil) }
+    }
+}
 
 /// Content filtering rules, CSS cleanup, and JS link-interception scripts for YouTube feed browsing.
 @MainActor
@@ -372,9 +386,52 @@ enum YouTubeBrowserScripts {
       }
 
       const cardSelector = [...cardTags, "[data-video-id]"].join(",");
+      const titleHandler = window.webkit?.messageHandlers?.titubeOriginalTitle;
+      const titleRequests = new WeakMap();
+      const visible = new WeakSet();
+      function titleNode(card) {
+        const heading = card.querySelector('#video-title, #video-title-link, .media-item-headline, ' +
+          '.yt-lockup-metadata-view-model__title, .yt-lockup-metadata-view-model-wiz__title, ' +
+          '.shortsLockupViewModelHostMetadataTitle, h3, h4');
+        if (!heading) return null;
+        return heading.querySelector('a .yt-core-attributed-string, .yt-core-attributed-string, a') || heading;
+      }
+      async function refreshTitle(card) {
+        if (!visible.has(card) || !card.isConnected) return;
+        const node = titleNode(card);
+        const id = node && extractCardVideo(card)?.videoID;
+        if (!id || !node.textContent.trim()) return;
+        const previous = titleRequests.get(card);
+        if (previous?.id === id && previous.node === node && previous.text === node.textContent) return;
+        const request = { id, node, text: node.textContent };
+        titleRequests.set(card, request);
+        let title;
+        try { title = await titleHandler.postMessage(id); } catch { return; }
+        if (!title || !card.isConnected || titleRequests.get(card) !== request ||
+            extractCardVideo(card)?.videoID !== id || titleNode(card) !== node) return;
+        const old = node.textContent.trim();
+        if (!old || old === title) return;
+        // Preserve the link, menu controls and their event listeners on recycled feed cards.
+        for (const el of [node, node.closest("a"), node.closest("h3,h4"), card]) {
+          for (const name of ["title", "aria-label"]) {
+            const value = el?.getAttribute(name);
+            if (value?.includes(old)) el.setAttribute(name, value.replace(old, () => title));
+          }
+        }
+        if (node.querySelector("a,button,img,svg")) return;
+        request.text = title;
+        node.textContent = title;
+      }
+      const observer = titleHandler && new IntersectionObserver(entries => {
+        for (const { target, isIntersecting } of entries) {
+          if (isIntersecting) { visible.add(target); refreshTitle(target); }
+          else visible.delete(target);
+        }
+      });
       function installMenu(card) {
-        if (!card.isConnected || card.parentElement?.closest(cardSelector) ||
-            card.querySelector(".titube-video-actions") || !extractCardVideo(card)) return;
+        if (!card.isConnected || card.parentElement?.closest(cardSelector)) return;
+        if (observer) { observer.observe(card); refreshTitle(card); }
+        if (card.querySelector(".titube-video-actions") || !extractCardVideo(card)) return;
         const button = document.createElement("button");
         button.type = "button";
         button.className = "titube-video-actions";
@@ -385,18 +442,28 @@ enum YouTubeBrowserScripts {
         if (getComputedStyle(card).position === "static") card.style.position = "relative";
         card.appendChild(button);
       }
-      function inspect(root) {
-        if (!(root instanceof Element) || root.matches(".titube-video-actions")) return;
+      function outerCard(root) {
         let parent = root.closest(cardSelector);
         while (parent?.parentElement?.closest(cardSelector)) parent = parent.parentElement.closest(cardSelector);
+        return parent;
+      }
+      function inspect(root) {
+        if (!(root instanceof Element) || root.matches(".titube-video-actions")) return;
+        const parent = outerCard(root);
         if (parent) installMenu(parent);
         root.querySelectorAll(cardSelector).forEach(installMenu);
       }
       function observeCards() {
         inspect(document.documentElement);
         new MutationObserver(changes => {
-          for (const change of changes) for (const node of change.addedNodes) inspect(node);
-        }).observe(document.documentElement, { childList: true, subtree: true });
+          for (const change of changes) {
+            for (const node of change.addedNodes) inspect(node);
+            const el = change.target instanceof Element ? change.target : change.target.parentElement;
+            const card = el && outerCard(el);
+            if (observer && card) refreshTitle(card);
+          }
+        }).observe(document.documentElement, { childList: true, subtree: true, characterData: true,
+          attributeFilter: ["href", "data-video-id"] });
       }
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", observeCards, { once: true });
       else observeCards();
@@ -650,6 +717,11 @@ enum YouTubeBrowserScripts {
         configuration.userContentController.add(coordinator, contentWorld: world, name: handler)
         configuration.userContentController.add(coordinator, contentWorld: world, name: actionsHandler)
         configuration.userContentController.add(coordinator, contentWorld: world, name: watchLaterHandler)
+        if !useTestPage {
+            configuration.userContentController.addScriptMessageHandler(
+                VideoTitleHandler(), contentWorld: world, name: "titubeOriginalTitle"
+            )
+        }
         configuration.userContentController.addUserScript(WKUserScript(
             source: linkListener,
             injectionTime: .atDocumentStart,

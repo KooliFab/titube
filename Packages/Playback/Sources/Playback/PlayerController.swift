@@ -279,6 +279,17 @@ public final class PlayerController: PlayerControlling {
 
     // MARK: - Video tabs
 
+    /// A late lookup can still name a background tab, but must never rename a different video.
+    public func applyOriginalTitle(_ title: String, videoID: String) {
+        guard !title.isEmpty else { return }
+        videoTabs?.setOriginalTitle(title, videoID: videoID)
+        guard mode == .video, current?.id == videoID, current?.title != title else { return }
+        current?.title = title
+        #if os(iOS) || os(macOS)
+        systemSession?.updateTitle(title)
+        #endif
+    }
+
     public func openInTab(_ video: VideoSummary) {
         guard let videoTabs else {
             play(video)

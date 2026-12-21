@@ -32,6 +32,20 @@ private func video(_ id: String, title: String = "") -> VideoSummary {
 
 @MainActor
 @Suite struct VideoTabsTests {
+    @Test func originalTitleSurvivesMetadataRefreshAndTabRestoration() {
+        let store = MemoryTabStore()
+        let tabs = VideoTabs(store: store)
+        tabs.open(video("a", title: "Translated"))
+        tabs.setOriginalTitle("Le voyage", videoID: "a")
+        tabs.updateMetadata(VideoSummary(id: "a", title: "Translated", channelName: "Channel"))
+        tabs.openInBackground(video("a", title: "Another translation"))
+        let restored = VideoTabs(store: store)
+        #expect(restored.activeTab?.video.title == "Le voyage")
+        #expect(restored.activeTab?.video.channelName == "Channel")
+        restored.setOriginalTitle("Le voyage, deuxième édition", videoID: "a")
+        #expect(restored.activeTab?.video.title == "Le voyage, deuxième édition")
+    }
+
     @Test func openingInsertsAfterTheActiveTabWhileBackgroundTabsGoLast() {
         let tabs = VideoTabs()
         tabs.open(video("a"))

@@ -10,6 +10,7 @@ public struct YouTubeCatalog: VideoCatalog {
     private let transport: CatalogTransport
     private let now: @Sendable () -> Date
     private let uploads: UploadFeedCache
+    private let titles: YouTubeVideoTitles?
     private let languageCode: String
     private let regionCode: String
 
@@ -34,20 +35,22 @@ public struct YouTubeCatalog: VideoCatalog {
         configuration.timeoutIntervalForRequest = 15
         configuration.timeoutIntervalForResource = 30
         let session = URLSession(configuration: configuration)
-        self.init { request in
+        self.init(transport: { request in
             try await session.data(for: request)
-        }
+        }, titles: .shared)
     }
 
     init(
         transport: @escaping CatalogTransport,
         now: @escaping @Sendable () -> Date = { Date() },
         languageCode: String = YouTubeCatalog.defaultLanguageCode,
-        regionCode: String = YouTubeCatalog.defaultRegionCode
+        regionCode: String = YouTubeCatalog.defaultRegionCode,
+        titles: YouTubeVideoTitles? = nil
     ) {
         self.transport = transport
         self.now = now
         self.uploads = UploadFeedCache(transport: transport, now: now)
+        self.titles = titles
         self.languageCode = languageCode
         self.regionCode = regionCode
     }
@@ -60,9 +63,18 @@ public struct YouTubeCatalog: VideoCatalog {
         return CatalogParser(now: now()).search(root, continuation: token)
     }
 
+    public func originalTitle(videoID: String) async -> String? {
+        await titles?.title(for: videoID)
+    }
+
     public func details(videoID: String) async throws -> VideoDetails {
+        async let original = originalTitle(videoID: videoID)
         let root = try await call("next", ["videoId": videoID])
-        return CatalogParser(now: now()).details(root, videoID: videoID)
+        let details = CatalogParser(now: now()).details(root, videoID: videoID)
+        guard let title = await original else { return details }
+        var summary = details.summary
+        summary.title = title
+        return VideoDetails(summary: summary, description: details.description, related: details.related, comments: details.comments)
     }
 
     public func comments(token: String) async throws -> VideoCommentsPage {

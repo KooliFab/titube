@@ -35,7 +35,7 @@ struct OfflineJobRow: View {
                 .frame(width: 104)
 
             VStack(alignment: .leading, spacing: 6) {
-                Text(job.video.title)
+                WithOriginalVideoTitle(job.video) { Text(verbatim: $0.title) }
                     .font(.subheadline.weight(.semibold))
                     .lineLimit(2)
                 Text(job.state.message)
@@ -82,7 +82,7 @@ struct OfflineCollectionContent: View {
     @State private var trackForPlaylist: MusicTrack?
     @Environment(\.presentTVReceiver) private var presentTVReceiver
 
-    @ViewBuilder private func savedActions(_ saved: OfflineVideo) -> some View {
+    @ViewBuilder private func savedActions(_ saved: OfflineVideo, video: VideoSummary) -> some View {
         DownloadReplacementAction(saved: saved, offline: offline)
         if saved.quality.isAudioOnly, library is any MusicLibraryStore {
             Button("Add to playlist…", systemImage: "music.note.list") {
@@ -90,7 +90,7 @@ struct OfflineCollectionContent: View {
             }
         }
         if let presentTVReceiver {
-            Button("Send to TV…", systemImage: "tv") { presentTVReceiver([saved.video], false) }
+            Button("Send to TV…", systemImage: "tv") { presentTVReceiver([video], false) }
         }
     }
 
@@ -161,18 +161,20 @@ struct OfflineCollectionContent: View {
                 Section(policy.onThisDeviceTitle) {
                     ForEach(offline.savedVideos) { saved in
                         let sizeText = ByteCountFormatter.string(fromByteCount: saved.byteCount, countStyle: .file)
-                        VideoCompactRow(
-                            video: saved.video,
-                            isSavedOffline: true,
-                            extraBadge: "\(saved.quality.shortLabel) · \(sizeText)",
-                            showTrailingMenu: true
-                        ) {
-                            onPlay(saved)
-                        } actionsMenu: {
-                            savedActions(saved)
-                            Button(policy.removeFromDeviceTitle, systemImage: "trash", role: .destructive) {
-                                TiTubeHaptics.warning()
-                                offline.remove(videoID: saved.id)
+                        WithOriginalVideoTitle(saved.video) { video in
+                            VideoCompactRow(
+                                video: video,
+                                isSavedOffline: true,
+                                extraBadge: "\(saved.quality.shortLabel) · \(sizeText)",
+                                showTrailingMenu: true
+                            ) {
+                                onPlay(saved)
+                            } actionsMenu: {
+                                savedActions(saved, video: video)
+                                Button(policy.removeFromDeviceTitle, systemImage: "trash", role: .destructive) {
+                                    TiTubeHaptics.warning()
+                                    offline.remove(videoID: saved.id)
+                                }
                             }
                         }
                         .padding(.vertical, 2)
@@ -246,21 +248,23 @@ struct OfflineCollectionContent: View {
                                 position: library?.position(videoID: saved.video.id),
                                 duration: saved.video.duration
                             )
-                            VideoCardView(
-                                video: saved.video,
-                                channelAvatarURL: subscriptionsByID[saved.video.channelID]?.avatarURL,
-                                watchProgress: progress,
-                                isSavedOffline: true,
-                                isInWatchLater: library?.isInWatchLater(videoID: saved.video.id) ?? false,
-                                onPlay: { onPlay(saved) },
-                                onOpenChannel: channelAction(for: saved.video, subscriptionsByID: subscriptionsByID)
-                            ) {
-                                savedActions(saved)
-                                Text("\(saved.quality.shortLabel) · \(sizeText)")
-                                Divider()
-                                Button(policy.removeFromDeviceTitle, systemImage: "trash", role: .destructive) {
-                                    TiTubeHaptics.warning()
-                                    offline.remove(videoID: saved.id)
+                            WithOriginalVideoTitle(saved.video) { video in
+                                VideoCardView(
+                                    video: video,
+                                    channelAvatarURL: subscriptionsByID[saved.video.channelID]?.avatarURL,
+                                    watchProgress: progress,
+                                    isSavedOffline: true,
+                                    isInWatchLater: library?.isInWatchLater(videoID: saved.video.id) ?? false,
+                                    onPlay: { onPlay(saved) },
+                                    onOpenChannel: channelAction(for: saved.video, subscriptionsByID: subscriptionsByID)
+                                ) {
+                                    savedActions(saved, video: video)
+                                    Text("\(saved.quality.shortLabel) · \(sizeText)")
+                                    Divider()
+                                    Button(policy.removeFromDeviceTitle, systemImage: "trash", role: .destructive) {
+                                        TiTubeHaptics.warning()
+                                        offline.remove(videoID: saved.id)
+                                    }
                                 }
                             }
                         }

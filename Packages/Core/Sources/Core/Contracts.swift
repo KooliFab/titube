@@ -79,6 +79,7 @@ public enum SearchResult: Hashable, Sendable {
 }
 
 public protocol VideoCatalog: Sendable {
+    func originalTitle(videoID: String) async -> String?
     func search(_ query: String, token: String?) async throws -> Page<SearchResult>
     func details(videoID: String) async throws -> VideoDetails
     func comments(token: String) async throws -> VideoCommentsPage
@@ -87,6 +88,8 @@ public protocol VideoCatalog: Sendable {
 }
 
 public extension VideoCatalog {
+    func originalTitle(videoID: String) async -> String? { nil }
+
     func comments(token: String) async throws -> VideoCommentsPage {
         VideoCommentsPage(items: [])
     }

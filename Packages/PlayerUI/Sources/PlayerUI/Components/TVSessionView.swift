@@ -147,11 +147,16 @@ public struct TVSessionView: View {
 
     @ViewBuilder private var selection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(verbatim: videos.count == 1 ? videos[0].title : String(localized: "Playlist · \(videos.count) tracks"))
-                .font(.headline)
+            if videos.count == 1 {
+                WithOriginalVideoTitle(videos[0]) { Text(verbatim: $0.title) }.font(.headline)
+            } else {
+                Text("Playlist · \(videos.count) tracks").font(.headline)
+            }
             if !finished {
                 if let active, videos.count == 1, !active.title.isEmpty {
-                    Text("On TV · \(active.title)").font(.subheadline).foregroundStyle(.secondary)
+                    WithOriginalVideoTitle(VideoSummary(id: active.videoID ?? "", title: active.title)) { video in
+                        Text("On TV · \(video.title)").font(.subheadline).foregroundStyle(.secondary)
+                    }
                 } else if videos.count > 1 && active == nil {
                     Text(caster.status?.queue?.isEmpty == false
                          ? "The first item starts on TV. The rest are added to the existing queue."
@@ -160,7 +165,9 @@ public struct TVSessionView: View {
                 }
                 if uncertain {
                     let video = videos[confirmed]
-                    Text("Check whether “\(video.title)” appears in the queue or is playing.").font(.callout)
+                    WithOriginalVideoTitle(video) { item in
+                        Text("Check whether “\(item.title)” appears in the queue or is playing.").font(.callout)
+                    }
                     if caster.isReachable, let status = caster.status {
                         let occurrences = status.queue?.filter { $0.videoID == video.id }.count ?? 0
                         if status.videoID == video.id {
@@ -218,7 +225,9 @@ public struct TVSessionView: View {
             }
             Label(status.isBuffering ? "Loading on TV" : status.isPaused ? "Paused on TV" : "Playing on TV", systemImage: "tv.fill")
                 .font(.subheadline).foregroundStyle(.secondary)
-            Text(verbatim: status.title.isEmpty ? String(localized: "YouTube Video") : status.title).font(.title2.bold())
+            WithOriginalVideoTitle(VideoSummary(id: status.videoID ?? "", title: status.title)) { video in
+                Text(verbatim: video.title.isEmpty ? String(localized: "YouTube Video") : video.title).font(.title2.bold())
+            }
             if status.duration > 0 {
                 Slider(value: Binding(get: { seekDraft ?? min(status.duration, max(0, status.position)) }, set: { seekDraft = $0 }),
                        in: 0...status.duration, onEditingChanged: { editing in
@@ -259,7 +268,10 @@ public struct TVSessionView: View {
                 ForEach(Array(items.enumerated()), id: \.offset) { index, item in
                     HStack(alignment: .firstTextBaseline, spacing: 12) {
                         Text("\(index + 1)").foregroundStyle(.secondary).monospacedDigit()
-                        Text(item.title.isEmpty ? item.videoID : item.title).frame(maxWidth: .infinity, alignment: .leading)
+                        WithOriginalVideoTitle(VideoSummary(id: item.videoID, title: item.title)) { video in
+                            Text(verbatim: video.title.isEmpty ? video.id : video.title)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
                     }
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("tv.queue.\(index)")

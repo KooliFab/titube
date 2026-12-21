@@ -10,6 +10,7 @@ public struct VideoTab: Identifiable, Hashable, Codable, Sendable {
     /// When the tab was last selected; `nil` for a tab opened in the background and never selected.
     public var lastActiveAt: Date?
     public var isWatched: Bool
+    fileprivate var hasOriginalTitle: Bool?
 
     public init(video: VideoSummary, addedAt: Date, lastActiveAt: Date? = nil, isWatched: Bool = false) {
         self.video = video
@@ -241,6 +242,15 @@ public final class VideoTabs {
         persist()
     }
 
+    /// Keep an original title through later refreshes of the localized catalog metadata.
+    public func setOriginalTitle(_ title: String, videoID: String) {
+        guard !title.isEmpty, let target = index(of: videoID) else { return }
+        if tabs[target].hasOriginalTitle != true { tabs[target].hasOriginalTitle = true }
+        guard tabs[target].video.title != title else { return }
+        tabs[target].video.title = title
+        persist()
+    }
+
     /// Refreshes an open tab's metadata, keeping fields the incoming summary leaves empty.
     public func updateMetadata(_ video: VideoSummary) {
         guard let target = index(of: video.id) else { return }
@@ -313,7 +323,7 @@ public final class VideoTabs {
         let existing = tabs[index].video
         tabs[index].video = VideoSummary(
             id: existing.id,
-            title: incoming.title.isEmpty ? existing.title : incoming.title,
+            title: tabs[index].hasOriginalTitle == true || incoming.title.isEmpty ? existing.title : incoming.title,
             channelID: incoming.channelID.isEmpty ? existing.channelID : incoming.channelID,
             channelName: incoming.channelName.isEmpty ? existing.channelName : incoming.channelName,
             thumbnailURL: incoming.thumbnailURL ?? existing.thumbnailURL,

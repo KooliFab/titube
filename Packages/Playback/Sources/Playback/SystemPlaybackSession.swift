@@ -79,6 +79,11 @@ final class SystemPlaybackSession {
         center.previousTrackCommand.isEnabled = canPrevious
     }
 
+    func updateTitle(_ title: String) {
+        info[MPMediaItemPropertyTitle] = title
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = info
+    }
+
     func setVideo(_ video: VideoSummary, album: String? = nil, mode: PlaybackMode = .video) {
         currentMode = mode
         artworkTask?.cancel()

@@ -36,6 +36,10 @@ public struct VideoRow: View {
     }
 
     public var body: some View {
+        WithOriginalVideoTitle(video) { row($0) }
+    }
+
+    @ViewBuilder private func row(_ video: VideoSummary) -> some View {
         let savedLater = library?.isInWatchLater(videoID: video.id) ?? false
         let savedOffline = offline?.savedVideos.contains(where: { $0.id == video.id }) ?? false
         let watchProgress = VideoMetadataFormatter.watchFraction(

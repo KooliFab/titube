@@ -258,6 +258,10 @@ final class AppServices {
             settings.forceWeb = arguments.contains("--ui-testing-live-web")
             let thumbnail = YouTubeID.defaultThumbnailURL(videoID: liveVideoID)
             playback.play(VideoSummary(id: liveVideoID, title: "Verification Playback", thumbnailURL: thumbnail))
+            if let backgroundID = arguments.drop(while: { $0 != "--ui-testing-background-video" }).dropFirst().first,
+               YouTubeID.isValidVideo(backgroundID) {
+                playback.openInBackgroundTab(VideoSummary(id: backgroundID))
+            }
         }
         #endif
     }

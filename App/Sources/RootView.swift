@@ -157,6 +157,14 @@ struct RootView: View {
         }
     }
 
+    private var videoIDs: [String] {
+        let tabs = services.videoTabs
+        let current = services.player.mode == .video ? services.player.current?.id : nil
+        let priority = [current, tabs?.activeID].compactMap { $0 }
+        var seen = Set<String>()
+        return (priority + (tabs?.tabs.map(\.id) ?? [])).filter { seen.insert($0).inserted }
+    }
+
     var body: some View {
         @Bindable var navigation = navigation
         let player = services.player
@@ -167,6 +175,15 @@ struct RootView: View {
         let currentPolicy = policy
         @Bindable var browser = navigation.browserController
         return shellWithPlayer
+        .task(id: videoIDs) {
+            guard let native = services.nativePlayer else { return }
+            for id in videoIDs {
+                guard !Task.isCancelled else { return }
+                if let title = await catalog.originalTitle(videoID: id), !Task.isCancelled {
+                    native.applyOriginalTitle(title, videoID: id)
+                }
+            }
+        }
         .environment(\.presentTVReceiver, services.remoteTV == nil ? nil : navigation)
         .environment(\.openVideoTab, services.tabOpener)
         .environment(\.videoCache, services.videoCache)
@@ -203,7 +220,7 @@ struct RootView: View {
             .environment(\.remoteTVCaster, services.remoteTV)
         }
         .sheet(item: $browser.actionVideo) { video in
-            FeedVideoActionsView(video: video, services: services)
+            WithOriginalVideoTitle(video) { FeedVideoActionsView(video: $0, services: services) }
         }
         .onDrop(of: [.url, .plainText], isTargeted: nil) { providers in
             VideoDropHandler.handle(providers) { link in
@@ -252,6 +269,7 @@ struct RootView: View {
         } message: {
             Text("This link does not point to a supported YouTube video.")
         }
+        .environment(\.videoTitleCatalog, catalog)
     }
 
     private func openDirectLink(_ text: String) -> Bool {
