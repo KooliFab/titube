@@ -16,6 +16,15 @@ import WebKit
     #expect(WebPlayerConfiguration.watchURL(videoID: "&unsafe=yes", startAt: 0, autoplay: false) == nil)
 }
 
+@Test func fallbackRecognizesGooglesUnusualTrafficPage() throws {
+    let blocked = try #require(URL(string: "https://www.google.com/sorry/index?continue=https://m.youtube.com/watch%3Fv%3Dx"))
+    #expect(WebPlayerConfiguration.isTrafficBlockPage(blocked))
+    #expect(WebPlayerConfiguration.isTrafficBlockPage(try #require(URL(string: "https://www.google.fr/sorry/index"))))
+    #expect(!WebPlayerConfiguration.isTrafficBlockPage(try #require(URL(string: "https://m.youtube.com/watch?v=x"))))
+    #expect(!WebPlayerConfiguration.isTrafficBlockPage(try #require(URL(string: "https://www.google.com/search?q=sorry"))))
+    #expect(!WebPlayerConfiguration.isTrafficBlockPage(try #require(URL(string: "https://google.evil.example/sorry"))))
+}
+
 @Test func fallbackNetworkRulesAreValidJSON() throws {
     let data = Data(WebPlayerConfiguration.networkRules.utf8)
     let rules = try #require(JSONSerialization.jsonObject(with: data) as? [[String: [String: String]]])

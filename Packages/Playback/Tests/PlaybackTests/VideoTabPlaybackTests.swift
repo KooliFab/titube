@@ -10,6 +10,13 @@ private struct FailingResolver: StreamResolver {
     }
 }
 
+/// Resolves every video to the same playable file.
+private struct FixedResolver: StreamResolver {
+    let url: URL
+
+    func resolve(videoID: String, maxHeight: Int) async throws -> URL { url }
+}
+
 @MainActor
 private final class FakeWeb: WebPlaybackEngine {
     var onEvent: (@MainActor (WebPlaybackEvent) -> Void)?
@@ -202,6 +209,28 @@ struct VideoTabPlaybackTests {
         #expect(player.queue.isEmpty)
         #expect(tabs.tabs.map(\.id) == ["a", "x", "b"])
         #expect(tabs.activeID == "x")
+    }
+
+    @Test func aRestoredTabStaysNativeWhilePausedPastTheStartupTimeout() async throws {
+        let file = try #require(Bundle.module.url(forResource: "subtitles", withExtension: "mp4", subdirectory: "Fixtures"))
+        let restoredTabs = VideoTabs()
+        let restored = PlayerController(
+            resolver: FixedResolver(url: file),
+            web: web,
+            videoTabs: restoredTabs,
+            startupTimeout: .milliseconds(300)
+        )
+        defer { restored.close() }
+        restored.openInBackgroundTab(video("a"))
+        restored.restoreTab(id: "a")
+
+        let end = ContinuousClock.now.advanced(by: .seconds(5))
+        while restored.isLoading, ContinuousClock.now < end { try await Task.sleep(for: .milliseconds(20)) }
+        try #require(!restored.isLoading)
+        try await Task.sleep(for: .milliseconds(600))
+        #expect(!restored.usingFallback)
+        #expect(web.loads.isEmpty)
+        #expect(restored.playbackError == nil)
     }
 
     @Test func aPlayerWithoutTabsKeepsSingleVideoBehaviour() async throws {

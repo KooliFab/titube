@@ -103,6 +103,8 @@ public final class PlayerController: PlayerControlling {
     @ObservationIgnored private var autoResumeWindowStart: ContinuousClock.Instant?
     @ObservationIgnored private var sponsorLookup: Task<Void, Never>?
     private let autoResumeDelay: Duration
+    /// How long the native player may take to get going before the web player takes over.
+    private let startupTimeout: Duration
     @ObservationIgnored private var suppressedSponsorRanges: [Range<TimeInterval>] = []
     @ObservationIgnored private var pendingSkip: (range: Range<TimeInterval>, sent: ContinuousClock.Instant)?
     @ObservationIgnored private var sponsorToastDismiss: Task<Void, Never>?
@@ -172,7 +174,8 @@ public final class PlayerController: PlayerControlling {
         videoTabs: VideoTabs? = nil,
         mediaCache: MediaDiskCache? = nil,
         journal: TabSessionJournal? = nil,
-        autoResumeDelay: Duration = .milliseconds(700)
+        autoResumeDelay: Duration = .milliseconds(700),
+        startupTimeout: Duration = .seconds(8)
     ) {
         let player = AVPlayer()
         player.defaultRate = Float(initialSpeed.rawValue)
@@ -200,6 +203,7 @@ public final class PlayerController: PlayerControlling {
         self.journal = videoTabs == nil ? nil : journal
         hlsProxy?.start()
         self.autoResumeDelay = autoResumeDelay
+        self.startupTimeout = startupTimeout
         prefetcher = videoTabs == nil ? nil : StreamPrefetcher(resolver: resolver)
         if videoTabs != nil {
             memoryMonitor = MemoryPressureMonitor { [weak self] in self?.handleMemoryPressure() }
@@ -1250,7 +1254,8 @@ public final class PlayerController: PlayerControlling {
             } else if wantsPlayback {
                 player.playImmediately(atRate: Float(effectiveSpeed.rawValue))
             } else {
-                isLoading = false
+                // Ready and paused, as a restored tab is: nothing is left for the startup watchdog to wait for.
+                started()
             }
             updateSystem()
         default: break
@@ -1339,7 +1344,7 @@ public final class PlayerController: PlayerControlling {
             Task { @MainActor in
                 guard let self, self.nativeSeek == id else { return }
                 self.nativeSeek = nil
-                if self.wantsPlayback { self.player.play() } else { self.isLoading = false }
+                if self.wantsPlayback { self.player.play() } else { self.started() }
             }
         }
     }
@@ -1416,8 +1421,9 @@ public final class PlayerController: PlayerControlling {
 
     private func armWatchdog(_ request: UUID) {
         watchdog?.cancel()
+        let timeout = startupTimeout
         watchdog = Task { [weak self] in
-            do { try await Task.sleep(for: .seconds(8)) } catch { return }
+            do { try await Task.sleep(for: timeout) } catch { return }
             self?.beginFallback(request)
         }
     }

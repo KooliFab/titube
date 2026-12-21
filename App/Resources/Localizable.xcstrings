@@ -10847,6 +10847,23 @@
         }
       }
     },
+    "YouTube is blocking this network for now. Try again later or on another network.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube is blocking this network for now. Try again later or on another network."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube bloque ce réseau pour le moment. Réessayez plus tard ou sur un autre réseau."
+          }
+        }
+      }
+    },
     "YouTube refused the request. Try again later.": {
       "extractionState": "manual",
       "localizations": {

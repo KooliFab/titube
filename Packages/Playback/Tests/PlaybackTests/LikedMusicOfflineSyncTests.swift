@@ -49,6 +49,41 @@ struct LikedMusicOfflineSyncTests {
         #expect(offline.enqueued.map(\.id) == [ids[2]])
     }
 
+    @Test func aFailedDownloadPausesTheSyncLongerAfterEachFailureInARow() {
+        let library = InMemoryMusicLibraryStore()
+        liked(library, ids)
+        let offline = OfflineLibrarySpy()
+        var date = Date(timeIntervalSince1970: 1_000_000)
+        let sync = LikedMusicOfflineSync(
+            music: library, offline: offline, network: NetworkStub(isUnmetered: true), isEnabled: { true }, now: { date }
+        )
+        let batch = Array(ids.prefix(LikedMusicOfflineSync.batchSize))
+        #expect(offline.enqueued.map(\.id) == batch)
+
+        // The whole batch fails, as it does when the stream server turns requests away: nothing more is queued.
+        for id in batch { offline.fail(id) }
+        sync.reconcile()
+        #expect(sync.isPaused)
+        #expect(offline.enqueued.count == batch.count)
+
+        // After the wait the remaining songs are tried; a failure starts a wait twice as long.
+        date += LikedMusicOfflineSync.initialPause
+        sync.reconcile()
+        #expect(offline.enqueued.map(\.id) == ids)
+        offline.fail(ids[4])
+        sync.reconcile()
+        date += LikedMusicOfflineSync.initialPause
+        #expect(sync.isPaused)
+        date += LikedMusicOfflineSync.initialPause
+        #expect(!sync.isPaused)
+
+        // A saved song ends the run of failures.
+        offline.finish(ids[5])
+        offline.fail(ids[0])
+        sync.reconcile()
+        #expect(!sync.isPaused)
+    }
+
     @Test func likingASongOnWiFiQueuesItRightAway() async throws {
         let library = InMemoryMusicLibraryStore()
         let offline = OfflineLibrarySpy()
@@ -109,6 +144,11 @@ private final class OfflineLibrarySpy: OfflineLibrary {
         guard let job = jobs.first(where: { $0.id == id }) else { return }
         jobs.removeAll { $0.id == id }
         savedVideos.append(OfflineVideo(video: job.video, quality: job.quality, byteCount: 1))
+    }
+
+    func fail(_ id: String) {
+        guard let index = jobs.firstIndex(where: { $0.id == id }) else { return }
+        jobs[index] = OfflineJob(video: jobs[index].video, quality: jobs[index].quality, state: .failed("refused"))
     }
 
     func replace(_ video: VideoSummary, quality: OfflineQuality) {}

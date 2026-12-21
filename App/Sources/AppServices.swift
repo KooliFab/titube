@@ -4,6 +4,7 @@ import Foundation
 import Observation
 import Playback
 import Storage
+import WebKit
 #if os(iOS)
 import UIKit
 #endif
@@ -187,7 +188,10 @@ final class AppServices {
         let settings = PlaybackSettings(defaults: liveVideoID == nil ? .standard : nil)
         let library = try SwiftDataLibraryStore(inMemory: liveVideoID != nil)
         let musicCatalog = YouTubeMusicCatalog()
-        let webPlayer = WebPlayerView()
+        // The fallback player shares the YouTube browser's session, so it plays signed in like the browser.
+        let webPlayer = WebPlayerView(dataStore: useTestYouTubeBrowser || liveVideoID != nil
+            ? .nonPersistent()
+            : WKWebsiteDataStore(forIdentifier: YouTubeBrowserScripts.profile))
         let resolver = YouTubeKitResolver(allowRemote: { settings.allowRemote })
         let downloads = OfflineDownloads(resolver: resolver)
         let videoTabs = VideoTabs(store: library)

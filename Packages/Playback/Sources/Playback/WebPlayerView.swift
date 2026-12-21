@@ -17,6 +17,17 @@ enum WebPlayerConfiguration {
         return url.url
     }
 
+    /// Google's "unusual traffic" page, where YouTube sends a network it is turning away. No video plays from that
+    /// network until the block lifts, so the player reports it rather than retrying.
+    static func isTrafficBlockPage(_ url: URL) -> Bool {
+        guard var host = url.host?.lowercased(), url.path.hasPrefix("/sorry") else { return false }
+        if host.hasPrefix("www.") { host.removeFirst(4) }
+        guard host.hasPrefix("google.") else { return false }
+        // A Google country domain: google.com, google.fr, google.co.uk…
+        let suffix = host.dropFirst("google.".count).split(separator: ".")
+        return (1...2).contains(suffix.count) && suffix.allSatisfy { (2...3).contains($0.count) }
+    }
+
     static let networkRules = #"""
     [
       {"trigger":{"url-filter":"^https?://([^/]+\\.)?doubleclick\\.net/"},"action":{"type":"block"}},
@@ -66,11 +77,17 @@ enum WebPlayerConfiguration {
         return response;
       };
       let initialResponse;
+      let playability;
       Object.defineProperty(window, "ytInitialPlayerResponse", {
         configurable: true,
         get: () => initialResponse,
-        set: value => { initialResponse = filter(value); }
+        set: value => {
+          initialResponse = filter(value);
+          if (value && value.playabilityStatus) playability = value.playabilityStatus;
+        }
       });
+      // Whether the page may play its video, kept apart since the page can drop its initial response.
+      Object.defineProperty(window, "titubePlayability", { get: () => playability });
     })();
     """#
 
@@ -501,8 +518,15 @@ enum WebPlayerConfiguration {
         scheduled = true;
         requestAnimationFrame(() => { scheduled = false; reconcile(); });
       }).observe(document.documentElement, {subtree:true, childList:true, attributes:true, attributeFilter:["class"]});
+      // A page that may not play its video (a sign-in or bot check, an unavailable video) never starts it:
+      // say so at once instead of letting the startup timeout run out.
+      const reportUnplayable = () => {
+        const status = window.titubePlayability;
+        if (!status || !status.status || status.status === "OK" || (video && !video.paused)) return;
+        send("unplayable", { reason: typeof status.reason === "string" ? status.reason : "" });
+      };
       reconcile();
-      setInterval(() => { reconcile(); update(); }, 500);
+      setInterval(() => { reconcile(); update(); reportUnplayable(); }, 500);
     })();
     """#
 }
@@ -532,9 +556,11 @@ public final class WebPlayerView: NSObject, WebPlaybackEngine {
     private var desiredMuted = false
     private var desiredPosition: TimeInterval = 0
 
-    public override init() {
+    /// - Parameter dataStore: Where the player keeps cookies. Sharing the YouTube browser's store plays videos
+    ///   signed in, which YouTube can require of a network it suspects of automated traffic.
+    public init(dataStore: WKWebsiteDataStore = .nonPersistent()) {
         let configuration = WKWebViewConfiguration()
-        configuration.websiteDataStore = .nonPersistent()
+        configuration.websiteDataStore = dataStore
         #if os(iOS)
         configuration.allowsInlineMediaPlayback = true
         configuration.allowsPictureInPictureMediaPlayback = false
@@ -747,6 +773,12 @@ public final class WebPlayerView: NSObject, WebPlaybackEngine {
             onEvent?(.audioTracks(tracks, selectedID: body["selectedID"] as? String))
         case "failed":
             retryStartupOrReportFailure()
+        case "unplayable":
+            let reason = (body["reason"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            stop()
+            onEvent?(.failed(reason.isEmpty
+                ? String(localized: "YouTube refused to play this video.")
+                : String(localized: "YouTube refused to play this video: \(reason)")))
         default:
             break
         }
@@ -757,6 +789,15 @@ extension WebPlayerView: WKNavigationDelegate {
     public func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {
         guard action.targetFrame?.isMainFrame != false, let url = action.request.url else { return .allow }
         if url.absoluteString == "about:blank" { return .allow }
+        if WebPlayerConfiguration.isTrafficBlockPage(url) {
+            if currentVideoID != nil {
+                stop()
+                onEvent?(.failed(String(
+                    localized: "YouTube is blocking this network for now. Try again later or on another network."
+                )))
+            }
+            return .cancel
+        }
         guard url.scheme == "https", let host = url.host,
               host == "youtube.com" || host.hasSuffix(".youtube.com")
         else { return .cancel }
