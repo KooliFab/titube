@@ -124,6 +124,12 @@ private func video(_ id: String, title: String = "") -> VideoSummary {
         #expect(tabs.selectNext()?.id == "b")
         #expect(tabs.selectNext() == nil)
         #expect(tabs.selectPrevious()?.id == "a")
+        #expect(tabs.nextID(after: "a") == "b")
+        #expect(tabs.nextID(after: "b") == nil)
+        #expect(tabs.previousID(before: "b") == "a")
+        #expect(tabs.previousID(before: "a") == nil)
+        #expect(tabs.nextID(after: "missing") == nil)
+        #expect(tabs.previousID(before: "missing") == nil)
     }
 
     @Test func playbackContinuesWithTheNextUnwatchedTab() {

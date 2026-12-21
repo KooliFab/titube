@@ -6359,6 +6359,23 @@
         }
       }
     },
+    "Playing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Playing"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En lecture"
+          }
+        }
+      }
+    },
     "Playing on TV": {
       "extractionState": "manual",
       "localizations": {

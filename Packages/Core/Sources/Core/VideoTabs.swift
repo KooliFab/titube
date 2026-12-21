@@ -101,6 +101,18 @@ public final class VideoTabs {
         return tabs[activeIndex - 1].id
     }
 
+    /// The tab right after `videoID`.
+    public func nextID(after videoID: String) -> String? {
+        guard let index = index(of: videoID), index + 1 < tabs.count else { return nil }
+        return tabs[index + 1].id
+    }
+
+    /// The tab right before `videoID`.
+    public func previousID(before videoID: String) -> String? {
+        guard let index = index(of: videoID), index > 0 else { return nil }
+        return tabs[index - 1].id
+    }
+
     /// The first unwatched tab to the right of `videoID`, where playback continues once that video ends.
     public func nextUnwatchedID(after videoID: String) -> String? {
         guard let start = index(of: videoID) else { return nil }

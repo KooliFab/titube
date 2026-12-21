@@ -6,6 +6,9 @@ import SwiftUI
 struct PlayerScrubber: View {
     let player: any PlaybackTransportControlling & SponsorSkipControlling
     let hud: PlayerHUDState
+    var standbyElapsed: TimeInterval? = nil
+    var standbyDuration: TimeInterval? = nil
+    var onStandbySeek: ((TimeInterval) -> Void)? = nil
     @Environment(\.layoutDirection) private var layoutDirection
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var draft: Double?
@@ -16,10 +19,17 @@ struct PlayerScrubber: View {
     }
 
     var body: some View {
-        let duration = player.duration.isFinite ? max(0, player.duration) : 0
-        let elapsed = player.position.isFinite ? max(0, player.position) : 0
-        let buffered = player.bufferedPosition.isFinite ? max(0, player.bufferedPosition) : 0
-        let displayed = draft ?? hud.gestureSeek?.target ?? elapsed
+        let isStandby = standbyDuration != nil
+        let duration = isStandby
+            ? max(0, standbyDuration ?? 0)
+            : (player.duration.isFinite ? max(0, player.duration) : 0)
+        let elapsed = isStandby
+            ? max(0, standbyElapsed ?? 0)
+            : (player.position.isFinite ? max(0, player.position) : 0)
+        let buffered = isStandby
+            ? 0
+            : (player.bufferedPosition.isFinite ? max(0, player.bufferedPosition) : 0)
+        let displayed = draft ?? (isStandby ? nil : hud.gestureSeek?.target) ?? elapsed
         let progressFraction = duration > 0 ? min(1, max(0, displayed / duration)) : 0
         let bufferedFraction = duration > 0 ? min(1, max(0, buffered / duration)) : 0
 
@@ -40,7 +50,7 @@ struct PlayerScrubber: View {
                         .frame(width: width * bufferedFraction, height: trackHeight)
                 }
 
-                if duration > 0 {
+                if !isStandby, duration > 0 {
                     ForEach(Array(player.sponsorSegments.enumerated()), id: \.offset) { _, segment in
                         let start = min(1, max(0, segment.range.lowerBound / duration))
                         let end = min(1, max(start, segment.range.upperBound / duration))
@@ -96,7 +106,11 @@ struct PlayerScrubber: View {
                         let raw = min(1, max(0, value.location.x / width))
                         let fraction = layoutDirection == .leftToRight ? raw : (1 - raw)
                         let target = fraction * duration
-                        player.seek(to: target)
+                        if let onStandbySeek {
+                            onStandbySeek(target)
+                        } else {
+                            player.seek(to: target)
+                        }
                         draft = nil
                         isDragging = false
                         hud.endScrubbing(reduceMotion: reduceMotion)
@@ -112,7 +126,11 @@ struct PlayerScrubber: View {
                     get: { min(displayed, max(1, duration)) },
                     set: { value in
                         if duration > 0 {
-                            player.seek(to: value)
+                            if let onStandbySeek {
+                                onStandbySeek(value)
+                            } else {
+                                player.seek(to: value)
+                            }
                         }
                     }
                 ),

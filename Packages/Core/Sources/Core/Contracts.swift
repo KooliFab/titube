@@ -301,19 +301,25 @@ public protocol PlayerControlling:
     PlaybackQueueControlling,
     VideoTabControlling {}
 
-/// Video tabs driven by the player: switching tabs saves the current position and resumes the selected tab.
+/// Video tabs driven by the player: switching tabs keeps the previous video playing until playback starts on the new tab.
 @MainActor
 public protocol VideoTabControlling: AnyObject {
     /// The open video tabs, or `nil` when this player has none.
     var videoTabs: VideoTabs? { get }
 
+    /// The selected tab when it differs from the currently loaded video (`current`), meaning the previous video
+    /// continues playing in the background until playback starts on this tab.
+    var standbyTab: VideoTab? { get }
+
     /// Opens `video` in a new tab after the active one and plays it (selects its tab when already open).
     func openInTab(_ video: VideoSummary)
     /// Adds `video` as the last tab without interrupting playback.
     func openInBackgroundTab(_ video: VideoSummary)
-    /// Selects a tab and plays its video from its saved position.
+    /// Selects a tab without interrupting the currently playing video until playback starts on this tab.
     func selectTab(id: String)
-    /// Closes a tab; closing the playing tab plays the tab that becomes active, or closes the player.
+    /// Starts playing the currently selected tab, optionally jumping to `seconds`.
+    func playSelectedTab(at seconds: TimeInterval?)
+    /// Closes a tab; closing the playing tab moves playback to the tab that becomes active, or closes the player.
     func closeTab(id: String)
     func moveTabs(fromOffsets: IndexSet, toOffset: Int)
     func nextTab()
@@ -322,13 +328,32 @@ public protocol VideoTabControlling: AnyObject {
 
 public extension VideoTabControlling {
     var videoTabs: VideoTabs? { nil }
+    var standbyTab: VideoTab? { nil }
     func openInTab(_ video: VideoSummary) {}
     func openInBackgroundTab(_ video: VideoSummary) {}
     func selectTab(id: String) {}
+    func playSelectedTab(at seconds: TimeInterval? = nil) {}
     func closeTab(id: String) {}
     func moveTabs(fromOffsets: IndexSet, toOffset: Int) {}
     func nextTab() {}
     func previousTab() {}
+}
+
+public extension PlayerControlling {
+    /// The video shown by the expanded player: the standby tab's video while browsing another tab, otherwise `current`.
+    var expandedVideo: VideoSummary? {
+        mode == .video ? (standbyTab?.video ?? current) : current
+    }
+
+    /// Expands the player from minimized state, returning to the currently playing tab if another tab was in standby.
+    func expandCurrentPlayback() {
+        if mode == .video, let playingID = current?.id,
+           videoTabs?.activeID != playingID,
+           videoTabs?.contains(videoID: playingID) == true {
+            selectTab(id: playingID)
+        }
+        presentation = .expanded
+    }
 }
 
 public extension PlaybackTransportControlling {

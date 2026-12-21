@@ -131,10 +131,25 @@ private func video(_ id: String) -> VideoSummary {
         #expect(player.current?.id == "a")
     }
 
-    @Test func selectingATabExpandsAHiddenPlayer() {
+    @Test func selectingATabExpandsAndKeepsPreviousVideoPlayingUntilPlayIsPressed() {
         player.presentation = .hidden
         actions.select("d")
-        #expect(player.current?.id == "d")
+        #expect(tabs.activeID == "d")
+        #expect(player.standbyTab?.id == "d")
+        #expect(player.current?.id == "a")
+        #expect(actions.playingID == "a")
         #expect(player.presentation == .expanded)
+
+        player.togglePlay()
+        #expect(player.current?.id == "d")
+        #expect(player.standbyTab == nil)
+        #expect(player.isPlaying)
+    }
+
+    @Test func cleanupDoesNotCloseTheBackgroundPlayingTab() {
+        player.seek(to: 95)
+        actions.select("b")
+        #expect(actions.playingID == "a")
+        #expect(!actions.almostFinishedIDs.contains("a"))
     }
 }

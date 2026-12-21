@@ -11,15 +11,15 @@ struct VideoTabActions {
     let library: (any LibraryStore)?
     let presentTVReceiver: (any TVReceiverPresenting)?
 
-    /// The tab whose video is on screen, if any.
+    /// The open tab currently loaded in the playback engine, if any.
     var playingID: String? {
-        guard player.mode == .video, let id = player.current?.id, tabs.activeID == id else { return nil }
+        guard player.mode == .video, let id = player.current?.id, tabs.contains(videoID: id) else { return nil }
         return id
     }
 
     func select(_ id: String) {
         player.selectTab(id: id)
-        if player.presentation == .hidden { player.presentation = .expanded }
+        if player.presentation != .expanded { player.presentation = .expanded }
     }
 
     func close(_ id: String) {
@@ -40,9 +40,9 @@ struct VideoTabActions {
         if let playingID, watched.contains(playingID) { player.closeTab(id: playingID) }
     }
 
-    /// Tabs other than the active one that are watched or almost finished.
+    /// Tabs other than the active or currently playing one that are watched or almost finished.
     var almostFinishedIDs: [String] {
-        tabs.almostFinishedIDs { progress(of: $0) }
+        tabs.almostFinishedIDs { progress(of: $0) }.filter { $0 != playingID }
     }
 
     /// Whether so many tabs are open that closing the almost finished ones is worth suggesting.
@@ -55,9 +55,9 @@ struct VideoTabActions {
     }
 
     func closeAll() {
-        let active = tabs.activeID
-        for id in tabs.tabs.map(\.id) where id != active { player.closeTab(id: id) }
-        if let active { player.closeTab(id: active) }
+        let last = playingID ?? tabs.activeID
+        for id in tabs.tabs.map(\.id) where id != last { player.closeTab(id: id) }
+        if let last { player.closeTab(id: last) }
     }
 
     func moveToWatchLater(_ tab: VideoTab) {
@@ -239,18 +239,30 @@ private struct VideoTabChip: View {
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
         let title = tab.video.title.isEmpty ? String(localized: "Untitled video") : tab.video.title
+        let isPlayingInBackground = tab.id == actions.playingID && actions.player.isPlaying && !isActive
         Button {
             actions.select(tab.id)
         } label: {
             HStack(spacing: 8) {
                 ZStack(alignment: .bottom) {
-                    VideoTabThumbnail(tab: tab, snapshot: isActive ? nil : actions.tabs.snapshots[tab.id])
+                    VideoTabThumbnail(
+                        tab: tab,
+                        snapshot: (isActive || tab.id == actions.playingID) ? nil : actions.tabs.snapshots[tab.id]
+                    )
                     VideoTabProgress(tab: tab, actions: actions)
                 }
                 .frame(width: 64, height: 36)
                 .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
                 .overlay(alignment: .topLeading) {
-                    if tab.isWatched {
+                    if isPlayingInBackground {
+                        Image(systemName: "speaker.wave.2.fill")
+                            .font(.system(size: 9, weight: .bold))
+                            .foregroundStyle(.white)
+                            .padding(3)
+                            .background(Color.accentColor, in: Circle())
+                            .padding(3)
+                            .accessibilityLabel("Playing")
+                    } else if tab.isWatched {
                         Image(systemName: "checkmark.circle.fill")
                             .font(.caption2.weight(.bold))
                             .foregroundStyle(.white, Color.accentColor)

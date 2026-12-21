@@ -113,12 +113,18 @@ struct TiTubeCommands: Commands {
             let player = services.player
             CommandMenu("Tabs") {
                 // "}" and "{" are ⇧] and ⇧[: these menu items read ⇧⌘] and ⇧⌘[.
-                Button("Next Tab") { player.nextTab() }
-                    .keyboardShortcut("}", modifiers: .command)
-                    .disabled(tabs.nextID == nil)
-                Button("Previous Tab") { player.previousTab() }
-                    .keyboardShortcut("{", modifiers: .command)
-                    .disabled(tabs.previousID == nil)
+                Button("Next Tab") {
+                    player.nextTab()
+                    if player.presentation != .expanded { player.presentation = .expanded }
+                }
+                .keyboardShortcut("}", modifiers: .command)
+                .disabled(tabs.nextID == nil)
+                Button("Previous Tab") {
+                    player.previousTab()
+                    if player.presentation != .expanded { player.presentation = .expanded }
+                }
+                .keyboardShortcut("{", modifiers: .command)
+                .disabled(tabs.previousID == nil)
                 #if os(macOS)
                 Button("Show All Tabs") {
                     if player.presentation == .expanded { player.presentation = .minimized }
@@ -132,6 +138,7 @@ struct TiTubeCommands: Commands {
                     ForEach(Array(tabs.tabs.prefix(9).enumerated()), id: \.element.id) { index, tab in
                         Button {
                             player.selectTab(id: tab.id)
+                            if player.presentation != .expanded { player.presentation = .expanded }
                         } label: {
                             Text(verbatim: tab.video.title.isEmpty ? String(localized: "Untitled video") : tab.video.title)
                         }
@@ -181,9 +188,10 @@ struct TiTubeCommands: Commands {
 
         if let services {
             let player = services.player
-            let hasVideo = player.current != nil && player.presentation != .hidden
+            let isStandby = player.presentation == .expanded && player.standbyTab != nil
+            let hasVideo = (player.current != nil || player.standbyTab != nil) && player.presentation != .hidden
             CommandMenu("Playback") {
-                Button(player.isPlaying ? "Pause" : "Play") {
+                Button(!isStandby && player.isPlaying ? "Pause" : "Play") {
                     player.togglePlay()
                 }
                 .keyboardShortcut(.space, modifiers: .option)
@@ -193,13 +201,13 @@ struct TiTubeCommands: Commands {
                     player.seek(to: max(0, player.position - services.settings.seekInterval.seconds))
                 }
                 .keyboardShortcut(.leftArrow, modifiers: .command)
-                .disabled(!hasVideo)
+                .disabled(!hasVideo || isStandby)
 
                 Button("Skip Forward \(services.settings.seekInterval.rawValue)s") {
                     player.seek(to: player.position + services.settings.seekInterval.seconds)
                 }
                 .keyboardShortcut(.rightArrow, modifiers: .command)
-                .disabled(!hasVideo)
+                .disabled(!hasVideo || isStandby)
 
                 if player.mode == .music {
                     Divider()
@@ -227,10 +235,14 @@ struct TiTubeCommands: Commands {
                     navigation.playerViewport.togglePiP()
                 }
                 .keyboardShortcut("p", modifiers: [.command, .shift])
-                .disabled(!hasVideo || player.usingFallback)
+                .disabled(!hasVideo || isStandby || player.usingFallback)
 
                 Button(player.presentation == .expanded ? "Minimize Player" : "Expand Player") {
-                    player.presentation = player.presentation == .expanded ? .minimized : .expanded
+                    if player.presentation == .expanded {
+                        player.presentation = .minimized
+                    } else {
+                        player.expandCurrentPlayback()
+                    }
                 }
                 .keyboardShortcut("m", modifiers: [.command, .shift])
                 .disabled(!hasVideo)

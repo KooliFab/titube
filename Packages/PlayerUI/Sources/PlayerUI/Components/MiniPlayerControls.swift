@@ -36,6 +36,7 @@ struct MiniControls: View {
     let video: VideoSummary
     var showsTitleStrip: Bool = false
     var autoHideControlsUntilHover: Bool = false
+    var onExpand: (() -> Void)? = nil
     var onTogglePiP: (() -> Void)? = nil
     var canTogglePiP: Bool = false
     @State private var isHovered = false
@@ -74,7 +75,11 @@ struct MiniControls: View {
 
             Button {
                 TiTubeHaptics.light()
-                transport.presentation = .expanded
+                if let onExpand {
+                    onExpand()
+                } else {
+                    transport.presentation = .expanded
+                }
             } label: {
                 Color.clear
                     .frame(maxWidth: .infinity, maxHeight: .infinity)

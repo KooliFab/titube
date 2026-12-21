@@ -109,7 +109,7 @@ struct PlayerInformation: View {
                 VideoDescriptionSheet(
                     video: enrichedVideo,
                     description: description,
-                    onSeek: { seconds in player.seek(to: seconds) }
+                    onSeek: { seconds in seekInVideo(seconds) }
                 )
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
@@ -118,6 +118,17 @@ struct PlayerInformation: View {
         .task(id: video.id) {
             isDescriptionExpanded = false
             loader.load(videoID: video.id, catalog: catalog)
+        }
+        .onChange(of: details?.summary) { _, summary in
+            if let summary { player.videoTabs?.updateMetadata(summary) }
+        }
+    }
+
+    private func seekInVideo(_ seconds: TimeInterval) {
+        if player.standbyTab?.id == video.id {
+            player.playSelectedTab(at: seconds)
+        } else {
+            player.seek(to: seconds)
         }
     }
 
@@ -340,7 +351,7 @@ struct PlayerInformation: View {
         return VStack(alignment: .leading, spacing: 10) {
             if inlineExpandDescription && !timestamps.isEmpty {
                 TimestampChipsStrip(timestamps: timestamps) { seconds in
-                    player.seek(to: seconds)
+                    seekInVideo(seconds)
                 }
             }
 

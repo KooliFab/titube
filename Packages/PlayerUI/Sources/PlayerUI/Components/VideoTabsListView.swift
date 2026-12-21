@@ -100,7 +100,10 @@ private struct VideoTabListRow: View {
         } label: {
             HStack(spacing: 12) {
                 ZStack(alignment: .bottom) {
-                    VideoTabThumbnail(tab: tab, snapshot: isActive ? nil : actions.tabs.snapshots[tab.id])
+                    VideoTabThumbnail(
+                        tab: tab,
+                        snapshot: (isActive || tab.id == actions.playingID) ? nil : actions.tabs.snapshots[tab.id]
+                    )
                     VideoTabListProgress(tab: tab, actions: actions)
                 }
                 .frame(width: 112, height: 63)
@@ -120,8 +123,12 @@ private struct VideoTabListRow: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-                if isActive {
-                    Image(systemName: actions.playingID == tab.id ? "speaker.wave.2.fill" : "play.fill")
+                if actions.playingID == tab.id && actions.player.isPlaying {
+                    Image(systemName: "speaker.wave.2.fill")
+                        .foregroundStyle(Color.accentColor)
+                        .accessibilityLabel("Playing")
+                } else if isActive {
+                    Image(systemName: "play.fill")
                         .foregroundStyle(Color.accentColor)
                         .accessibilityHidden(true)
                 } else if tab.isWatched {

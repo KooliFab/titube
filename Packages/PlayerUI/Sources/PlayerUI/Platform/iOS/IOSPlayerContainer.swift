@@ -211,13 +211,13 @@ final class PlayerContainer: UIViewController, UIGestureRecognizerDelegate {
         pip.onChange = new.onPictureInPictureChange
         pip.restore = { [weak self] in
             guard let player = self?.model?.player, player.current != nil else { return false }
-            player.presentation = .expanded
+            player.expandCurrentPlayback()
             return true
         }
-        let visible = new.presentation != .hidden && new.video != nil
-        pip.attach(visible && !new.usingFallback ? new.playerLayer : nil)
+        let visible = new.presentation != .hidden && (new.video != nil || new.miniVideo != nil)
+        pip.attach(visible && !new.usingFallback && (new.miniVideo ?? new.video) != nil ? new.playerLayer : nil)
 
-        guard visible, let video = new.video else {
+        guard visible, let video = new.video ?? new.miniVideo else {
             stopAnimation()
             hudState.reset()
             detailsLoader.reset()
@@ -315,9 +315,10 @@ final class PlayerContainer: UIViewController, UIGestureRecognizerDelegate {
         mini.rootView = AnyView(
             MiniControls(
                 transport: new.player,
-                video: video,
+                video: new.miniVideo ?? video,
                 showsTitleStrip: isPad,
                 autoHideControlsUntilHover: false,
+                onExpand: { new.player.expandCurrentPlayback() },
                 onTogglePiP: isPad ? { [weak self] in self?.pip.toggle() } : nil,
                 canTogglePiP: new.playerLayer != nil && !new.usingFallback && pip.possible
             )
@@ -332,9 +333,11 @@ final class PlayerContainer: UIViewController, UIGestureRecognizerDelegate {
             VideoHUDOverlay(
                 player: new.player,
                 video: video,
+                standbyTab: new.standbyTab,
+                standbyPosition: new.standbyPosition,
                 pip: pip,
                 hud: hudState,
-                showsPiP: new.playerLayer != nil && !new.usingFallback,
+                showsPiP: new.standbyTab == nil && new.playerLayer != nil && !new.usingFallback,
                 isFullscreen: currentFrames.isFullscreen,
                 safeInsets: edgeInsets,
                 seekInterval: new.seekInterval,
@@ -658,7 +661,7 @@ final class PlayerContainer: UIViewController, UIGestureRecognizerDelegate {
 
     @objc private func expand() {
         TiTubeHaptics.light()
-        model?.player.presentation = .expanded
+        model?.player.expandCurrentPlayback()
     }
 
     @objc private func handlePan(_ pan: UIPanGestureRecognizer) {

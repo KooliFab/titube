@@ -5,6 +5,8 @@ import SwiftUI
 struct VideoHUDOverlay: View {
     let player: any PlayerControlling
     let video: VideoSummary
+    var standbyTab: VideoTab? = nil
+    var standbyPosition: TimeInterval? = nil
     let pip: PictureInPicture
     let hud: PlayerHUDState
     let showsPiP: Bool
@@ -23,13 +25,29 @@ struct VideoHUDOverlay: View {
     @State private var horizontalSeekPreviewActive = false
     @State private var hitSeekBoundary = false
 
+    private var isStandby: Bool {
+        standbyTab != nil
+    }
+
+    private var isDisplayingPlaying: Bool {
+        !isStandby && player.isPlaying
+    }
+
     private var elapsed: TimeInterval {
+        if isStandby {
+            let value = standbyPosition ?? 0
+            return value.isFinite ? max(0, value) : 0
+        }
         if let preview = hud.gestureSeek { return preview.target }
         return player.position.isFinite ? max(0, player.position) : 0
     }
 
     private var duration: TimeInterval {
-        player.duration.isFinite ? max(0, player.duration) : 0
+        if let standbyTab {
+            let value = standbyTab.video.duration ?? 0
+            return value.isFinite ? max(0, value) : 0
+        }
+        return player.duration.isFinite ? max(0, player.duration) : 0
     }
 
     private var progressFraction: Double {
@@ -37,11 +55,11 @@ struct VideoHUDOverlay: View {
     }
 
     private var showsLoader: Bool {
-        player.isLoading || player.isBuffering
+        !isStandby && (player.isLoading || player.isBuffering)
     }
 
     private func handleHorizontalSeek(_ phase: HorizontalSeekPhase) {
-        guard duration > 0, player.playbackError == nil else {
+        guard !isStandby, duration > 0, player.playbackError == nil else {
             if horizontalSeekPreviewActive {
                 player.endScrubPreview(commitTo: nil)
                 horizontalSeekPreviewActive = false
@@ -138,6 +156,10 @@ struct VideoHUDOverlay: View {
 
     var body: some View {
         ZStack {
+            if let standbyTab {
+                StandbyTabBackdrop(tab: standbyTab, snapshot: player.videoTabs?.snapshots[standbyTab.id])
+            }
+
             VideoInteractionSurface(
                 isFullscreen: isFullscreen,
                 onSingleTap: { hud.toggleControls(reduceMotion: reduceMotion) },
@@ -150,12 +172,14 @@ struct VideoHUDOverlay: View {
                     onToggleFullscreen()
                 },
                 onDoubleTapSeek: { direction in
+                    guard !isStandby else { return }
                     let delta = direction == .forward ? seekInterval.seconds : -seekInterval.seconds
                     player.seek(to: max(0, player.position + delta))
                     hud.triggerSeekBurst(direction: direction, stepSeconds: seekInterval.rawValue)
                     TiTubeHaptics.light()
                 },
                 onLongPressChanged: { active in
+                    guard !isStandby else { return }
                     player.setTemporaryBoost(active)
                     if active { TiTubeHaptics.medium() }
                 },
@@ -265,6 +289,7 @@ struct VideoHUDOverlay: View {
 
                     PlaybackSettingsMenu(
                         options: player,
+                        showsAudioTracks: !isStandby,
                         isFullscreen: isFullscreen,
                         fillsScreen: hud.landscapeFill,
                         onToggleFill: {
@@ -381,7 +406,7 @@ struct VideoHUDOverlay: View {
             .transition(.scale(scale: 0.92).combined(with: .opacity))
         }
 
-        if hud.gestureSeek == nil, player.isTemporaryBoostActive {
+        if !isStandby, hud.gestureSeek == nil, player.isTemporaryBoostActive {
             VStack {
                 Label("2× · Fast playback", systemImage: "forward.fill")
                     .font(.caption.weight(.semibold))
@@ -411,7 +436,7 @@ struct VideoHUDOverlay: View {
             .transition(.opacity)
         }
 
-        if hud.gestureSeek == nil, let skip = player.lastSponsorSkip {
+        if !isStandby, hud.gestureSeek == nil, let skip = player.lastSponsorSkip {
             VStack {
                 Spacer()
                 HStack {
@@ -441,7 +466,7 @@ struct VideoHUDOverlay: View {
             .transition(.move(edge: .bottom).combined(with: .opacity))
         }
 
-        if let error = player.playbackError {
+        if !isStandby, let error = player.playbackError {
             VStack(spacing: 10) {
                 Image(systemName: "exclamationmark.triangle.fill")
                     .font(.title3)
@@ -521,12 +546,17 @@ struct VideoHUDOverlay: View {
     }
 
     private var centerTransport: some View {
-        Button {
+        let hideCenter = !isStandby && (showsLoader || (player.isLoading && duration <= 0) || player.playbackError != nil)
+        return Button {
             hud.keepAlive(reduceMotion: reduceMotion)
             TiTubeHaptics.medium()
-            player.togglePlay()
+            if isStandby {
+                player.playSelectedTab(at: nil)
+            } else {
+                player.togglePlay()
+            }
         } label: {
-            Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
+            Image(systemName: isDisplayingPlaying ? "pause.fill" : "play.fill")
                 .font(.system(size: 26, weight: .bold))
                 .foregroundStyle(.white)
                 .contentTransition(.symbolEffect(.replace))
@@ -534,15 +564,16 @@ struct VideoHUDOverlay: View {
                 .titubeGlass(cornerRadius: 999, darkOverlay: true)
         }
         .buttonStyle(TiTubePressStyle(scale: 0.92))
-        .opacity(showsLoader || (player.isLoading && duration <= 0) || player.playbackError != nil ? 0 : 1)
-        .allowsHitTesting(!showsLoader && (!player.isLoading || duration > 0) && player.playbackError == nil)
-        .help(player.isPlaying ? "Pause (Space)" : "Play (Space)")
-        .accessibilityLabel(player.isPlaying ? "Pause" : "Play")
+        .opacity(hideCenter ? 0 : 1)
+        .allowsHitTesting(!hideCenter)
+        .help(isDisplayingPlaying ? "Pause (Space)" : "Play (Space)")
+        .accessibilityLabel(isDisplayingPlaying ? "Pause" : "Play")
         .accessibilityIdentifier("player.playPause")
     }
 
     private var quickAudio: QuickAudioTracks? {
-        QuickAudioTracks.resolve(from: player.audioTracks, selectedID: player.selectedAudioTrackID)
+        guard !isStandby else { return nil }
+        return QuickAudioTracks.resolve(from: player.audioTracks, selectedID: player.selectedAudioTrackID)
     }
 
     private var bottomBar: some View {
@@ -663,9 +694,36 @@ struct VideoHUDOverlay: View {
             }
 
             if duration > 0 {
-                PlayerScrubber(player: player, hud: hud)
+                PlayerScrubber(
+                    player: player,
+                    hud: hud,
+                    standbyElapsed: isStandby ? elapsed : nil,
+                    standbyDuration: isStandby ? duration : nil,
+                    onStandbySeek: isStandby ? { seconds in player.playSelectedTab(at: seconds) } : nil
+                )
             }
         }
+    }
+}
+
+private struct StandbyTabBackdrop: View {
+    let tab: VideoTab
+    let snapshot: CGImage?
+
+    var body: some View {
+        Color.black
+            .overlay {
+                if let snapshot {
+                    Image(decorative: snapshot, scale: 1)
+                        .resizable()
+                        .aspectRatio(contentMode: .fit)
+                } else {
+                    CachedArtwork(url: tab.video.thumbnailURL, symbol: "play.rectangle")
+                }
+            }
+            .clipped()
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
 

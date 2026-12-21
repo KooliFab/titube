@@ -34,7 +34,10 @@ struct MacPlayerOverlay: View {
 
     var body: some View {
         let presentation = player.presentation
-        let video = player.current
+        let playingVideo = player.current
+        let standbyTab = presentation == .expanded ? player.standbyTab : nil
+        let video = presentation == .minimized ? playingVideo : (standbyTab?.video ?? playingVideo)
+        let miniVideo = playingVideo ?? video
 
         GeometryReader { geometry in
             if presentation != .hidden, let video {
@@ -45,12 +48,13 @@ struct MacPlayerOverlay: View {
                     if presentation == .expanded {
                         expandedOverlay(
                             video: video,
+                            standbyTab: standbyTab,
                             channel: channel,
                             size: geometry.size,
                             isTwoColumn: isTwoColumn
                         )
                         .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
-                    } else if presentation == .minimized {
+                    } else if presentation == .minimized, let miniVideo {
                         let bounds = PlayerLayout.miniBounds(
                             in: geometry.size,
                             topInset: 0,
@@ -64,7 +68,7 @@ struct MacPlayerOverlay: View {
                             isWide: true,
                             corner: viewport.miniCorner
                         )
-                        minimizedFloatingCard(video: video, size: miniRect.size)
+                        minimizedFloatingCard(video: miniVideo, size: miniRect.size)
                             .opacity(miniDismissAlpha)
                             .position(
                                 x: miniRect.midX + miniDragOffset.width,
@@ -111,7 +115,12 @@ struct MacPlayerOverlay: View {
                 hudState.reset()
                 detailsLoader.reset()
             }
+            syncHUD()
             syncPiP()
+        }
+        .onChange(of: standbyTab?.id) { _, _ in
+            hudState.revealAndScheduleHide(reduceMotion: reduceMotion)
+            syncHUD()
         }
         .onChange(of: presentation, initial: true) { _, next in
             miniDragOffset = .zero
@@ -139,6 +148,7 @@ struct MacPlayerOverlay: View {
     @ViewBuilder
     private func expandedOverlay(
         video: VideoSummary,
+        standbyTab: VideoTab?,
         channel: ChannelSummary,
         size: CGSize,
         isTwoColumn: Bool
@@ -148,7 +158,7 @@ struct MacPlayerOverlay: View {
                 .ignoresSafeArea()
 
             if viewport.isFullscreen {
-                videoStage(video: video, cornerRadius: 0)
+                videoStage(video: video, standbyTab: standbyTab, cornerRadius: 0)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .ignoresSafeArea()
             } else {
@@ -158,7 +168,13 @@ struct MacPlayerOverlay: View {
                             .padding(.horizontal, 20)
                             .padding(.top, 10)
                     }
-                    windowedContent(video: video, channel: channel, size: size, isTwoColumn: isTwoColumn)
+                    windowedContent(
+                        video: video,
+                        standbyTab: standbyTab,
+                        channel: channel,
+                        size: size,
+                        isTwoColumn: isTwoColumn
+                    )
                 }
             }
         }
@@ -167,6 +183,7 @@ struct MacPlayerOverlay: View {
     @ViewBuilder
     private func windowedContent(
         video: VideoSummary,
+        standbyTab: VideoTab?,
         channel: ChannelSummary,
         size: CGSize,
         isTwoColumn: Bool
@@ -181,7 +198,7 @@ struct MacPlayerOverlay: View {
                 HStack(alignment: .top, spacing: 20) {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 0) {
-                            videoStage(video: video, cornerRadius: PlayerLayout.theaterVideoCornerRadius)
+                            videoStage(video: video, standbyTab: standbyTab, cornerRadius: PlayerLayout.theaterVideoCornerRadius)
                                 .frame(height: videoHeight)
                                 .shadow(color: .black.opacity(colorScheme == .dark ? 0.42 : 0.14), radius: 18, y: 8)
 
@@ -225,7 +242,7 @@ struct MacPlayerOverlay: View {
             } else {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
-                        videoStage(video: video, cornerRadius: PlayerLayout.theaterVideoCornerRadius)
+                        videoStage(video: video, standbyTab: standbyTab, cornerRadius: PlayerLayout.theaterVideoCornerRadius)
                             .aspectRatio(16.0 / 9.0, contentMode: .fit)
                             .padding(.horizontal, 20)
                             .padding(.top, 14)
@@ -250,8 +267,9 @@ struct MacPlayerOverlay: View {
         }
     }
 
-    private func videoStage(video: VideoSummary, cornerRadius: CGFloat) -> some View {
+    private func videoStage(video: VideoSummary, standbyTab: VideoTab?, cornerRadius: CGFloat) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        let standbyPosition = standbyTab.map { library?.position(videoID: $0.id) ?? 0 }
         return ZStack {
             Color.black
             MacVideoSurface(
@@ -263,9 +281,11 @@ struct MacPlayerOverlay: View {
             VideoHUDOverlay(
                 player: player,
                 video: video,
+                standbyTab: standbyTab,
+                standbyPosition: standbyPosition,
                 pip: pip,
                 hud: hudState,
-                showsPiP: playerLayer != nil && !player.usingFallback,
+                showsPiP: standbyTab == nil && playerLayer != nil && !player.usingFallback,
                 isFullscreen: viewport.isFullscreen,
                 safeInsets: EdgeInsets(),
                 seekInterval: settings?.seekInterval ?? .ten,
@@ -297,6 +317,7 @@ struct MacPlayerOverlay: View {
                 video: video,
                 showsTitleStrip: true,
                 autoHideControlsUntilHover: true,
+                onExpand: { player.expandCurrentPlayback() },
                 onTogglePiP: { pip.toggle() },
                 canTogglePiP: playerLayer != nil && !player.usingFallback && pip.possible
             )
@@ -481,13 +502,14 @@ struct MacPlayerOverlay: View {
 
     private func makeKeyboardHandlers() -> MacPlayerKeyboardMonitor.Handlers {
         .init(
-            isExpandedAndActive: { player.presentation == .expanded && player.current != nil },
+            isExpandedAndActive: { player.presentation == .expanded && (player.standbyTab != nil || player.current != nil) },
             seekStep: { settings?.seekInterval ?? .ten },
             togglePlay: {
                 hudState.keepAlive(reduceMotion: reduceMotion)
                 player.togglePlay()
             },
             seekBy: { delta, direction, stepSeconds in
+                guard player.standbyTab == nil else { return }
                 player.seek(to: max(0, player.position + delta))
                 hudState.triggerSeekBurst(direction: direction, stepSeconds: stepSeconds)
                 hudState.keepAlive(reduceMotion: reduceMotion)
@@ -523,12 +545,13 @@ struct MacPlayerOverlay: View {
     }
 
     private func syncHUD() {
+        let isStandby = player.presentation == .expanded && player.standbyTab != nil
         hudState.sync(
             presentation: player.presentation,
-            isPlaying: player.isPlaying,
-            isLoading: player.isLoading,
-            isBuffering: player.isBuffering,
-            hasError: player.playbackError != nil,
+            isPlaying: isStandby ? false : player.isPlaying,
+            isLoading: isStandby ? false : player.isLoading,
+            isBuffering: isStandby ? false : player.isBuffering,
+            hasError: isStandby ? false : (player.playbackError != nil),
             reduceMotion: reduceMotion
         )
     }
@@ -537,7 +560,7 @@ struct MacPlayerOverlay: View {
         pip.onChange = onPictureInPictureChange
         pip.restore = {
             guard player.current != nil else { return false }
-            player.presentation = .expanded
+            player.expandCurrentPlayback()
             return true
         }
         let visible = player.presentation != .hidden && player.current != nil

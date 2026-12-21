@@ -117,6 +117,11 @@ public final class MockPlayerController: PlayerControlling {
 
     public let videoTabs: VideoTabs?
 
+    public var standbyTab: VideoTab? {
+        guard mode == .video, let active = videoTabs?.activeTab, active.id != current?.id else { return nil }
+        return active
+    }
+
     public init(videoTabs: VideoTabs? = nil) {
         self.videoTabs = videoTabs
     }
@@ -125,19 +130,20 @@ public final class MockPlayerController: PlayerControlling {
         if let videoTabs {
             if videoTabs.contains(videoID: video.id) {
                 videoTabs.select(id: video.id)
-            } else if mode == .video, let id = current?.id, videoTabs.activeID == id {
+                videoTabs.updateMetadata(video)
+            } else if presentation == .expanded, mode == .video, videoTabs.activeID != nil {
                 videoTabs.replaceActive(with: video)
             } else {
                 videoTabs.open(video)
             }
         }
-        show(video)
+        show(video, autoplay: true)
     }
 
     public func openInTab(_ video: VideoSummary) {
         guard let videoTabs else { return play(video) }
         videoTabs.open(video)
-        show(video)
+        show(video, autoplay: true)
     }
 
     public func openInBackgroundTab(_ video: VideoSummary) {
@@ -145,16 +151,36 @@ public final class MockPlayerController: PlayerControlling {
     }
 
     public func selectTab(id: String) {
-        guard let tab = videoTabs?.select(id: id) else { return }
-        show(tab.video)
+        guard let videoTabs, let tab = videoTabs.select(id: id) else { return }
+        if mode == .video, current != nil {
+            if presentation == .hidden { presentation = .expanded }
+            return
+        }
+        show(tab.video, autoplay: false)
+    }
+
+    public func playSelectedTab(at seconds: TimeInterval? = nil) {
+        guard let tab = standbyTab else {
+            if let seconds { seek(to: seconds) }
+            if current != nil { isPlaying = true }
+            return
+        }
+        show(tab.video, autoplay: true)
+        if let seconds { seek(to: seconds) }
     }
 
     public func closeTab(id: String) {
         guard let videoTabs, videoTabs.contains(videoID: id) else { return }
-        let closingCurrent = mode == .video && current?.id == id && videoTabs.activeID == id
+        let closingPlaying = mode == .video && current?.id == id
+        let wasViewingClosed = videoTabs.activeID == id
+        let wasPlaying = isPlaying
         let successor = videoTabs.close(id: id)
-        guard closingCurrent else { return }
-        if let successor { show(successor.video) } else { close() }
+        guard closingPlaying else { return }
+        if let successor {
+            show(successor.video, autoplay: wasViewingClosed ? wasPlaying : false)
+        } else {
+            close()
+        }
     }
 
     public func moveTabs(fromOffsets: IndexSet, toOffset: Int) {
@@ -169,7 +195,7 @@ public final class MockPlayerController: PlayerControlling {
         if let id = videoTabs?.previousID { selectTab(id: id) }
     }
 
-    private func show(_ video: VideoSummary) {
+    private func show(_ video: VideoSummary, autoplay: Bool) {
         mode = .video
         if current?.id != video.id {
             current = video
@@ -184,7 +210,7 @@ public final class MockPlayerController: PlayerControlling {
         }
         presentation = .expanded
         playbackError = nil
-        isPlaying = true
+        isPlaying = autoplay
     }
 
     public func playMusic(_ track: MusicTrack, queue: [MusicTrack] = [], startExpanded: Bool = false) {
@@ -301,6 +327,10 @@ public final class MockPlayerController: PlayerControlling {
     }
 
     public func togglePlay() {
+        if presentation == .expanded, standbyTab != nil {
+            playSelectedTab(at: nil)
+            return
+        }
         guard current != nil else { return }
         isPlaying.toggle()
     }

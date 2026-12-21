@@ -83,7 +83,11 @@ public struct PlayerOverlay: View {
 
         ZStack(alignment: .bottom) {
             #if os(iOS)
-            let video = isMusicMode ? nil : player.current
+            let playingVideo = isMusicMode ? nil : player.current
+            let activeStandby = isMusicMode ? nil : player.standbyTab
+            let isStandby = presentation == .expanded && activeStandby != nil
+            let video = isMusicMode ? nil : (presentation == .minimized ? playingVideo : (activeStandby?.video ?? playingVideo))
+            let standbyPosition = isStandby ? (activeStandby.flatMap { library?.position(videoID: $0.id) } ?? 0) : nil
             let videoPresentation: PlayerPresentation = isMusicMode ? .hidden : presentation
             let channel = ChannelSummary(id: video?.channelID ?? "", name: video?.channelName ?? "")
             let isRegular = TiTubeDevice.isPad && horizontalSizeClass == .regular
@@ -93,16 +97,19 @@ public struct PlayerOverlay: View {
                     player: player,
                     viewport: viewport,
                     video: video,
+                    miniVideo: playingVideo ?? video,
+                    standbyTab: isStandby ? activeStandby : nil,
+                    standbyPosition: standbyPosition,
                     presentation: videoPresentation,
-                    isPlaying: player.isPlaying,
+                    isPlaying: isStandby ? false : player.isPlaying,
                     usingFallback: player.usingFallback,
                     playerLayer: isMusicMode ? nil : playerLayer,
                     webView: isMusicMode ? nil : webView,
                     catalog: catalog,
                     miniBottomInset: miniBottomInset,
-                    isLoading: player.isLoading,
-                    isBuffering: player.isBuffering,
-                    playbackError: player.playbackError,
+                    isLoading: isStandby ? false : player.isLoading,
+                    isBuffering: isStandby ? false : player.isBuffering,
+                    playbackError: isStandby ? nil : player.playbackError,
                     channel: channel,
                     library: library,
                     offline: offline,
@@ -208,6 +215,9 @@ struct OverlayBridge: UIViewControllerRepresentable {
     let player: any PlayerControlling
     var viewport: PlayerViewportState = PlayerViewportState()
     let video: VideoSummary?
+    var miniVideo: VideoSummary? = nil
+    var standbyTab: VideoTab? = nil
+    var standbyPosition: TimeInterval? = nil
     let presentation: PlayerPresentation
     var isPlaying: Bool = false
     let usingFallback: Bool

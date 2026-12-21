@@ -51,7 +51,10 @@ public final class PlayerController: PlayerControlling {
     }
 
     public var canPlayPrevious: Bool {
-        if mode == .video { return isPlayingActiveTab && videoTabs?.previousID != nil }
+        if mode == .video {
+            guard let id = current?.id else { return false }
+            return videoTabs?.previousID(before: id) != nil
+        }
         guard mode == .music, !queue.isEmpty else { return false }
         if position > 3 { return true }
         if repeatMode == .all { return queue.count > 1 }
@@ -59,7 +62,10 @@ public final class PlayerController: PlayerControlling {
     }
 
     public var canPlayNext: Bool {
-        if mode == .video { return isPlayingActiveTab && videoTabs?.nextID != nil }
+        if mode == .video {
+            guard let id = current?.id else { return false }
+            return videoTabs?.nextID(after: id) != nil
+        }
         guard mode == .music, !queue.isEmpty else { return false }
         if repeatMode == .all { return queue.count > 1 }
         return (currentQueueIndex ?? 0) + 1 < queue.count
@@ -68,10 +74,17 @@ public final class PlayerController: PlayerControlling {
     /// Open video tabs; `nil` keeps the player to a single video, as before tabs existed.
     public let videoTabs: VideoTabs?
 
-    /// Whether the video on screen is the active tab's.
-    private var isPlayingActiveTab: Bool {
+    /// The selected tab when it differs from the currently loaded video (`current`), meaning the previous video
+    /// continues playing in the background until playback starts on this tab.
+    public var standbyTab: VideoTab? {
+        guard mode == .video, let active = videoTabs?.activeTab, active.id != current?.id else { return nil }
+        return active
+    }
+
+    /// Whether the loaded video belongs to an open tab (on screen or playing in the background of another tab).
+    private var isPlayingOpenTab: Bool {
         guard mode == .video, let id = current?.id else { return false }
-        return videoTabs?.activeID == id
+        return videoTabs?.contains(videoID: id) == true
     }
 
     private let player: AVPlayer
@@ -88,6 +101,7 @@ public final class PlayerController: PlayerControlling {
     private let saveSubtitlesPreference: @MainActor (Bool) -> Void
     private let loadPosition: @MainActor (String) -> TimeInterval?
     private let savePosition: @MainActor (TimeInterval, String) -> Void
+    private let recordWatch: @MainActor (VideoSummary) -> Void
     private let fetchRadioQueue: (@Sendable (String) async throws -> [Core.MusicTrack])?
     @ObservationIgnored private var generation = UUID()
     @ObservationIgnored private var originalQueue: [Core.MusicTrack] = []
@@ -171,6 +185,7 @@ public final class PlayerController: PlayerControlling {
         saveSubtitlesPreference: @escaping @MainActor (Bool) -> Void = { _ in },
         loadPosition: @escaping @MainActor (String) -> TimeInterval? = { _ in nil },
         savePosition: @escaping @MainActor (TimeInterval, String) -> Void = { _, _ in },
+        recordWatch: @escaping @MainActor (VideoSummary) -> Void = { _ in },
         fetchRadioQueue: (@Sendable (String) async throws -> [Core.MusicTrack])? = nil,
         videoTabs: VideoTabs? = nil,
         mediaCache: MediaDiskCache? = nil,
@@ -197,6 +212,7 @@ public final class PlayerController: PlayerControlling {
         self.saveSubtitlesPreference = saveSubtitlesPreference
         self.loadPosition = loadPosition
         self.savePosition = savePosition
+        self.recordWatch = recordWatch
         self.fetchRadioQueue = fetchRadioQueue
         self.videoTabs = videoTabs
         self.mediaCache = videoTabs == nil ? nil : mediaCache
@@ -211,14 +227,14 @@ public final class PlayerController: PlayerControlling {
         }
     }
 
-    /// Plays `video`. With tabs, the video replaces the active tab's when that tab is on screen, selects its tab
-    /// when it is already open, and otherwise opens in a new tab after the active one.
+    /// Plays `video`. With tabs, the video replaces the active tab when the player is expanded, selects its tab
+    /// when it is already open, and opens in a new tab after the active one when hidden or minimized.
     public func play(_ video: VideoSummary) {
         if let videoTabs {
             if videoTabs.contains(videoID: video.id) {
                 videoTabs.select(id: video.id)
                 videoTabs.updateMetadata(video)
-            } else if isPlayingActiveTab {
+            } else if presentation == .expanded, mode == .video, videoTabs.activeID != nil {
                 videoTabs.replaceActive(with: video)
             } else {
                 videoTabs.open(video)
@@ -227,11 +243,17 @@ public final class PlayerController: PlayerControlling {
         playVideo(video, targetPresentation: .expanded)
     }
 
-    private func playVideo(_ video: VideoSummary, targetPresentation: PlayerPresentation, autoplay: Bool = true) {
+    private func playVideo(
+        _ video: VideoSummary,
+        targetPresentation: PlayerPresentation,
+        resumeAt: TimeInterval? = nil,
+        autoplay: Bool = true
+    ) {
         let local = localMedia(for: video.id, audioOnly: false)
         downloadedQueue = false
         if mode == .video, current?.id == video.id, playbackError == nil, playingLocalFile == (local != nil) {
             presentation = targetPresentation
+            if let resumeAt { seek(to: resumeAt) }
             if autoplay { setPlaying(true) }
             updateSystemCommands()
             return
@@ -249,7 +271,7 @@ public final class PlayerController: PlayerControlling {
             video: video,
             album: nil,
             targetPresentation: targetPresentation,
-            resumeAt: nil,
+            resumeAt: resumeAt,
             preferAudioOnly: false,
             autoplay: autoplay
         )
@@ -274,8 +296,25 @@ public final class PlayerController: PlayerControlling {
     }
 
     public func selectTab(id: String) {
-        guard let tab = videoTabs?.select(id: id) else { return }
-        playTab(tab, autoplay: true)
+        guard let videoTabs, let tab = videoTabs.select(id: id) else { return }
+        if mode == .video, current != nil {
+            // Keep the currently loaded video playing in the background until playback starts on this tab.
+            if presentation == .hidden { presentation = .expanded }
+            updateSystemCommands()
+            refreshTabTiers()
+            return
+        }
+        playTab(tab, autoplay: false)
+    }
+
+    public func playSelectedTab(at seconds: TimeInterval? = nil) {
+        guard let tab = standbyTab else {
+            if let seconds { seek(to: seconds) }
+            setPlaying(true)
+            return
+        }
+        let target: PlayerPresentation = presentation == .hidden ? .expanded : presentation
+        playVideo(tab.video, targetPresentation: target, resumeAt: seconds, autoplay: true)
     }
 
     /// Brings back the tab the player showed when the app last ended without a proper exit: selected, in the
@@ -290,7 +329,8 @@ public final class PlayerController: PlayerControlling {
 
     public func closeTab(id: String) {
         guard let videoTabs, videoTabs.contains(videoID: id) else { return }
-        let closingPlayingTab = isPlayingActiveTab && current?.id == id
+        let closingPlayingTab = mode == .video && current?.id == id
+        let wasViewingClosedTab = videoTabs.activeID == id
         let shouldPlay = wantsPlayback || didEnd
         let successor = videoTabs.close(id: id)
         guard closingPlayingTab else {
@@ -299,7 +339,7 @@ public final class PlayerController: PlayerControlling {
             return
         }
         if let successor {
-            playTab(successor, autoplay: shouldPlay)
+            playTab(successor, autoplay: wasViewingClosedTab ? shouldPlay : false)
         } else {
             close()
         }
@@ -327,16 +367,29 @@ public final class PlayerController: PlayerControlling {
         playVideo(tab.video, targetPresentation: target, autoplay: autoplay)
     }
 
-    /// Marks the finished tab watched and, when enabled, moves on to the next unwatched tab.
+    /// Records the finished video in watch history, marks its tab watched, and when auto-advance moves to the next
+    /// unwatched tab, removes the finished tab from the tab bar.
     private func advanceTabsAfterEnd() {
-        guard let videoTabs, isPlayingActiveTab, let id = current?.id else { return }
-        videoTabs.setWatched(true, id: id)
-        guard videoTabs.autoAdvance, let nextID = videoTabs.nextUnwatchedID(after: id) else {
+        guard mode == .video, let finished = current else { return }
+        let finishedVideo = videoTabs?.tab(videoID: finished.id)?.video ?? finished
+        recordWatch(finishedVideo)
+        guard let videoTabs, videoTabs.contains(videoID: finished.id) else { return }
+        videoTabs.setWatched(true, id: finished.id)
+        guard videoTabs.autoAdvance, let nextID = videoTabs.nextUnwatchedID(after: finished.id) else {
             updateSystemCommands()
             refreshTabTiers()
             return
         }
-        selectTab(id: nextID)
+        let wasViewingFinished = videoTabs.activeID == finished.id
+        guard let nextTab = wasViewingFinished
+            ? videoTabs.select(id: nextID)
+            : videoTabs.tab(videoID: nextID) else {
+            updateSystemCommands()
+            refreshTabTiers()
+            return
+        }
+        videoTabs.close(id: finished.id)
+        playTab(nextTab, autoplay: true)
     }
 
     // MARK: - Tab tiers
@@ -347,19 +400,24 @@ public final class PlayerController: PlayerControlling {
         return ContinuousClock.now < memoryConstrainedUntil
     }
 
-    /// Resolves the warm tabs' streams once the active tab is playing natively, and forgets the others'.
+    /// Resolves the warm tabs' streams once the playing tab is ready natively, and forgets the others'.
     private func refreshTabTiers() {
         guard let prefetcher, let videoTabs else { return }
         let height = max(1, maxHeight())
-        guard isPlayingActiveTab, !isMemoryConstrained, !forceWeb(),
+        guard isPlayingOpenTab, !isMemoryConstrained, !forceWeb(),
               !ProcessInfo.processInfo.isLowPowerModeEnabled else {
             prefetcher.prefetch([], maxHeight: height)
             return
         }
-        // Wait for the active video so warming never competes with it.
+        // Wait for the playing video so warming never competes with it.
         guard nativePrepared, !usingFallback else { return }
-        let warm = videoTabs.warmIDs(limit: Self.warmTabLimit).filter { offlineURL($0) == nil }
-        prefetcher.prefetch(warm, maxHeight: height)
+        var warm: [String] = []
+        if let standbyID = standbyTab?.id { warm.append(standbyID) }
+        for id in videoTabs.warmIDs(limit: Self.warmTabLimit) where id != current?.id && !warm.contains(id) {
+            warm.append(id)
+            if warm.count >= Self.warmTabLimit { break }
+        }
+        prefetcher.prefetch(warm.filter { offlineURL($0) == nil }, maxHeight: height)
         videoTabs.trimSnapshots(limit: Self.tabSnapshotLimit)
     }
 
@@ -566,8 +624,9 @@ public final class PlayerController: PlayerControlling {
     }
 
     public func nextTrack() {
-        if mode == .video, isPlayingActiveTab {
-            nextTab()
+        if mode == .video, let videoTabs, let id = current?.id, let nextID = videoTabs.nextID(after: id) {
+            guard let tab = videoTabs.select(id: nextID) else { return }
+            playTab(tab, autoplay: true)
             return
         }
         guard mode == .music, !queue.isEmpty, let index = currentQueueIndex else { return }
@@ -587,8 +646,9 @@ public final class PlayerController: PlayerControlling {
     }
 
     public func previousTrack() {
-        if mode == .video, isPlayingActiveTab {
-            previousTab()
+        if mode == .video, let videoTabs, let id = current?.id, let prevID = videoTabs.previousID(before: id) {
+            guard let tab = videoTabs.select(id: prevID) else { return }
+            playTab(tab, autoplay: true)
             return
         }
         guard mode == .music, !queue.isEmpty, let index = currentQueueIndex else { return }
@@ -811,6 +871,14 @@ public final class PlayerController: PlayerControlling {
     }
 
     public func togglePlay() {
+        if presentation == .expanded, standbyTab != nil {
+            playSelectedTab(at: nil)
+            return
+        }
+        toggleCurrentPlayback()
+    }
+
+    func toggleCurrentPlayback() {
         setPlaying(!wantsPlayback)
     }
 

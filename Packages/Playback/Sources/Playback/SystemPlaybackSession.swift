@@ -24,7 +24,7 @@ final class SystemPlaybackSession {
         let center = MPRemoteCommandCenter.shared()
         add(center.playCommand) { [weak controller] _ in controller?.setPlaying(true) }
         add(center.pauseCommand) { [weak controller] _ in controller?.setPlaying(false) }
-        add(center.togglePlayPauseCommand) { [weak controller] _ in controller?.togglePlay() }
+        add(center.togglePlayPauseCommand) { [weak controller] _ in controller?.toggleCurrentPlayback() }
         for (command, offset) in [(center.skipForwardCommand, 10.0), (center.skipBackwardCommand, -10.0)] {
             command.preferredIntervals = [10]
             add(command) { [weak controller] _ in

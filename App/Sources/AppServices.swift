@@ -79,7 +79,7 @@ final class AppServices {
             }
         }
         guard !Task.isCancelled, requests.pending?.id == request.id else { return }
-        player.play(video)
+        player.openInTab(video)
         if let start = link.startSeconds { player.seek(to: start) }
     }
 
@@ -222,6 +222,7 @@ final class AppServices {
             saveSubtitlesPreference: { settings.subtitlesEnabled = $0 },
             loadPosition: { library.position(videoID: $0) },
             savePosition: { library.savePosition($0, videoID: $1) },
+            recordWatch: { library.recordWatch($0) },
             fetchRadioQueue: { videoID in try await musicCatalog.radioQueue(for: videoID) },
             videoTabs: videoTabs,
             mediaCache: videoCache,

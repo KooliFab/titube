@@ -5,6 +5,7 @@ import SwiftUI
 /// Segregated playback options menu: depends strictly on `PlaybackOptionsControlling`.
 struct PlaybackSettingsMenu: View {
     let options: any PlaybackOptionsControlling
+    var showsAudioTracks: Bool = true
     let isFullscreen: Bool
     let fillsScreen: Bool
     let onToggleFill: () -> Void
@@ -29,27 +30,29 @@ struct PlaybackSettingsMenu: View {
                 }
             }
 
-            Menu("Audio track", systemImage: "waveform") {
-                ForEach(options.audioTracks) { track in
-                    Button {
-                        onInteract()
-                        TiTubeHaptics.selection()
-                        options.selectAudioTrack(id: track.id)
-                    } label: {
-                        if track.id == options.selectedAudioTrackID {
-                            Label(track.title, systemImage: "checkmark")
-                        } else {
-                            Text(track.title)
+            if showsAudioTracks {
+                Menu("Audio track", systemImage: "waveform") {
+                    ForEach(options.audioTracks) { track in
+                        Button {
+                            onInteract()
+                            TiTubeHaptics.selection()
+                            options.selectAudioTrack(id: track.id)
+                        } label: {
+                            if track.id == options.selectedAudioTrackID {
+                                Label(track.title, systemImage: "checkmark")
+                            } else {
+                                Text(track.title)
+                            }
                         }
                     }
-                }
-                if options.canLookForOtherAudioTracks {
-                    Button("Search for other languages in web player") {
-                        onInteract()
-                        options.lookForOtherAudioTracks()
+                    if options.canLookForOtherAudioTracks {
+                        Button("Search for other languages in web player") {
+                            onInteract()
+                            options.lookForOtherAudioTracks()
+                        }
+                    } else if options.audioTracks.count < 2 {
+                        Text("No other tracks available")
                     }
-                } else if options.audioTracks.count < 2 {
-                    Text("No other tracks available")
                 }
             }
 
@@ -97,7 +100,7 @@ struct PlaybackSettingsMenu: View {
         .accessibilityLabel("Playback settings")
         .accessibilityValue([
             options.speed.label,
-            options.audioTracks.first { $0.id == options.selectedAudioTrackID }?.title,
+            showsAudioTracks ? options.audioTracks.first { $0.id == options.selectedAudioTrackID }?.title : nil,
             options.subtitlesEnabled ? String(localized: "Auto subtitles") : String(localized: "Subtitles off")
         ].compactMap { $0 }.joined(separator: ", "))
         .accessibilityIdentifier("player.settings")
