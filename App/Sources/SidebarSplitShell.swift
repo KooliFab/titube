@@ -102,8 +102,7 @@ struct SidebarSplitShell: View {
                         onVideo: { link in services.requests.open(link) },
                         onWatchLater: { action in services.handleHomeWatchLater(action) }
                     )
-                    .navigationTitle(navigation.selectedDestination.title)
-                    .titubeInlineNavigationTitle()
+                    .modifier(HomeVideoTitle(services: services, isActive: isHomeActive))
                     .navigationDestination(item: $channelDestination) { channel in
                         ChannelView(
                             channel: channel,

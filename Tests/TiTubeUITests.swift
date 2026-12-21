@@ -32,6 +32,47 @@ final class TiTubeUITests: XCTestCase {
         XCTAssertTrue(app.buttons["navigation.settings"].exists)
         XCTAssertFalse(app.tabBars.buttons["TV"].exists)
         XCTAssertTrue(app.webViews.firstMatch.waitForExistence(timeout: 6))
+        XCTAssertTrue(app.navigationBars.staticTexts["Videos"].exists)
+    }
+
+    @MainActor
+    func testHomeRestoresTabsAndPlaysOnTap() {
+        let app = makeApp()
+        app.launchArguments += ["--ui-testing-home-tabs", "--ui-testing-tv"]
+        app.launch()
+        let bar = app.navigationBars
+        let last = bar.buttons["videoTabs.tab.home-7"]
+        XCTAssertTrue(last.waitForExistence(timeout: 6))
+        XCTAssertTrue(last.isSelected)
+        XCTAssertFalse(bar.staticTexts["Videos"].exists)
+        XCTAssertFalse(app.buttons["player.minimize"].exists)
+        XCTAssertTrue(app.buttons["navigation.tv"].isHittable)
+        XCTAssertTrue(app.buttons["navigation.settings"].isHittable)
+        XCTAssertTrue(last.isHittable)
+        let first = bar.buttons["videoTabs.tab.home-1"]
+        for _ in 0..<6 {
+            if first.exists && first.isHittable { break }
+            bar.scrollViews.firstMatch.swipeRight()
+        }
+        first.tap()
+        XCTAssertTrue(app.buttons["player.minimize"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.buttons["player.playPause"].label, "Pause")
+        minimizePlayer(app)
+        XCTAssertTrue(first.waitForExistence(timeout: 5))
+        XCTAssertTrue(first.isSelected)
+    }
+
+    @MainActor
+    func testClosingLastHomeTabRestoresTitle() {
+        let app = openMockVideo()
+        XCTAssertTrue(app.buttons["player.minimize"].waitForExistence(timeout: 5))
+        minimizePlayer(app)
+        let chip = app.navigationBars.buttons["videoTabs.tab.M7lc1UVf-VE"]
+        XCTAssertTrue(chip.waitForExistence(timeout: 5))
+        // The tab and its trailing close button form a single VoiceOver element.
+        chip.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+        XCTAssertTrue(app.navigationBars.staticTexts["Videos"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.webViews.firstMatch.exists)
     }
 
     @MainActor

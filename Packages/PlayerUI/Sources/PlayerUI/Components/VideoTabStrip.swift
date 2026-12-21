@@ -151,16 +151,21 @@ public struct VideoTabStrip: View {
     private let tabs: VideoTabs
     private let library: (any LibraryStore)?
     private let tabWidth: CGFloat
+    private let isHomeToolbar: Bool
     @Environment(\.presentTVReceiver) private var presentTVReceiver
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.pureBlackDarkMode) private var pureBlack
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    public init(player: any PlayerControlling, tabs: VideoTabs, library: (any LibraryStore)?, tabWidth: CGFloat = 220) {
+    public init(
+        player: any PlayerControlling, tabs: VideoTabs, library: (any LibraryStore)?,
+        tabWidth: CGFloat = 220, isHomeToolbar: Bool = false
+    ) {
         self.player = player
         self.tabs = tabs
         self.library = library
         self.tabWidth = tabWidth
+        self.isHomeToolbar = isHomeToolbar
     }
 
     public var body: some View {
@@ -174,7 +179,8 @@ public struct VideoTabStrip: View {
                                 tab: tab,
                                 isActive: tab.id == tabs.activeID,
                                 actions: actions,
-                                width: tabWidth
+                                width: tabWidth,
+                                isHomeToolbar: isHomeToolbar
                             )
                             .id(tab.id)
                         }
@@ -190,7 +196,7 @@ public struct VideoTabStrip: View {
                 }
             }
 
-            if actions.suggestsCleanup {
+            if !isHomeToolbar && actions.suggestsCleanup {
                 Button {
                     actions.closeAlmostFinished()
                 } label: {
@@ -207,18 +213,20 @@ public struct VideoTabStrip: View {
                 .accessibilityIdentifier("videoTabs.cleanUp")
             }
 
-            Menu {
-                VideoTabsMenuItems(actions: actions)
-            } label: {
-                Image(systemName: "ellipsis")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(.secondary)
-                    .frame(width: 30, height: 44)
-                    .contentShape(Rectangle())
+            if !isHomeToolbar {
+                Menu {
+                    VideoTabsMenuItems(actions: actions)
+                } label: {
+                    Image(systemName: "ellipsis")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 30, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .titubeBorderlessMenu()
+                .accessibilityLabel("Tab Actions")
+                .accessibilityIdentifier("videoTabs.menu")
             }
-            .titubeBorderlessMenu()
-            .accessibilityLabel("Tab Actions")
-            .accessibilityIdentifier("videoTabs.menu")
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Tabs")
@@ -231,6 +239,7 @@ private struct VideoTabChip: View {
     let isActive: Bool
     let actions: VideoTabActions
     let width: CGFloat
+    let isHomeToolbar: Bool
     @State private var hovered = false
     @State private var dropTargeted = false
     @Environment(\.colorScheme) private var colorScheme
@@ -241,7 +250,11 @@ private struct VideoTabChip: View {
         let title = tab.video.title.isEmpty ? String(localized: "Untitled video") : tab.video.title
         let isPlayingInBackground = tab.id == actions.playingID && actions.player.isPlaying && !isActive
         Button {
-            actions.select(tab.id)
+            if isHomeToolbar {
+                actions.player.play(tab.video)
+            } else {
+                actions.select(tab.id)
+            }
         } label: {
             HStack(spacing: 8) {
                 ZStack(alignment: .bottom) {
@@ -251,7 +264,7 @@ private struct VideoTabChip: View {
                     )
                     VideoTabProgress(tab: tab, actions: actions)
                 }
-                .frame(width: 64, height: 36)
+                .frame(width: isHomeToolbar ? 48 : 64, height: isHomeToolbar ? 27 : 36)
                 .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
                 .overlay(alignment: .topLeading) {
                     if isPlayingInBackground {
@@ -277,10 +290,11 @@ private struct VideoTabChip: View {
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .frame(maxHeight: isHomeToolbar ? 28 : nil)
             }
             .padding(.leading, 5)
-            .padding(.trailing, 24)
-            .padding(.vertical, 5)
+            .padding(.trailing, isHomeToolbar ? 30 : 24)
+            .padding(.vertical, isHomeToolbar ? 4 : 5)
             .frame(width: width, alignment: .leading)
             .contentShape(shape)
         }

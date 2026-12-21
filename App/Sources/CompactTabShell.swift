@@ -54,8 +54,7 @@ struct CompactTabShell: View {
                     onVideo: { link in services.requests.open(link) },
                     onWatchLater: { action in services.handleHomeWatchLater(action) }
                 )
-                .navigationTitle("Videos")
-                .titubeInlineNavigationTitle()
+                .modifier(HomeVideoTitle(services: services, isActive: tab == .home))
                 .toolbar { AppToolbar(services: services, navigation: navigation) }
                 .navigationDestination(item: $homeChannelDestination) { channel in
                     ChannelView(

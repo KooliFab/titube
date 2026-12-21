@@ -97,8 +97,7 @@ struct IPadTabShell: View {
                     onWatchLater: { action in services.handleHomeWatchLater(action) }
                 )
                 .titubeCanvasBackground()
-                .navigationTitle("Videos")
-                .titubeInlineNavigationTitle()
+                .modifier(HomeVideoTitle(services: services, isActive: isHomeActive))
                 .toolbar { AppToolbar(services: services, navigation: navigation) }
                 .navigationDestination(item: $channelDestination) { channel in
                     ChannelView(

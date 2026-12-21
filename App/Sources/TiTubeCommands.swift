@@ -1,6 +1,7 @@
 import Core
 import DesignSystem
 import Observation
+import PlayerUI
 import SwiftUI
 
 enum SidebarDestination: String, CaseIterable, Identifiable, Hashable {
@@ -278,6 +279,38 @@ struct TVSelection: Identifiable {
     let id = UUID()
     var videos: [VideoSummary] = []
     var fromPlayer = false
+}
+
+/// Keep the feed mounted when the first tab opens or the last one closes.
+struct HomeVideoTitle: ViewModifier {
+    let services: AppServices
+    let isActive: Bool
+    @Environment(\.platformPolicy) private var policy
+    @State private var contentWidth: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        let showTabs = isActive && services.player.presentation != .expanded
+            && services.videoTabs?.isEmpty == false
+        content
+            .navigationTitle(showTabs ? Text(verbatim: "") : Text("Videos"))
+            .titubeInlineNavigationTitle()
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { contentWidth = $0 }
+            .toolbar {
+                if showTabs, let tabs = services.videoTabs {
+                    ToolbarItem(placement: .principal) {
+                        // Leave room for the browser controls on Mac and TV/settings on iOS.
+                        let available = max(128, contentWidth - (policy.isDesktop ? 340 : 152))
+                        let width = min(available - 2, policy.isWide ? 196 : 154)
+                        let stripWidth = CGFloat(tabs.tabs.count) * (width + 8) - 6
+                        VideoTabStrip(
+                            player: services.player, tabs: tabs, library: services.library,
+                            tabWidth: width, isHomeToolbar: true
+                        )
+                        .frame(width: min(available, stripWidth), height: 40)
+                    }
+                }
+            }
+    }
 }
 
 struct AppToolbar: ToolbarContent {

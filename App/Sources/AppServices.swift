@@ -167,7 +167,13 @@ final class AppServices {
             } else {
                 remoteTV = nil
             }
-            let tabs = VideoTabs()
+            if arguments.contains("--ui-testing-home-tabs") {
+                let saved = (1...7).map { index in
+                    VideoTab(video: VideoSummary(id: "home-\(index)", title: "Video \(index)"), addedAt: .now)
+                }
+                library.saveVideoTabs(VideoTabsSnapshot(tabs: saved, activeID: saved.last?.id))
+            }
+            let tabs = VideoTabs(store: library)
             let mockPlayer = MockPlayerController(videoTabs: tabs)
             player = mockPlayer
             nativePlayer = nil
