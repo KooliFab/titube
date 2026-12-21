@@ -1011,6 +1011,10 @@ private struct MusicInlineVideoSurface: UIViewRepresentable {
     func updateUIView(_ uiView: VideoSurface, context: Context) {
         uiView.attach(playerLayer: playerLayer, webView: webView, useWeb: useWeb)
     }
+
+    static func dismantleUIView(_ uiView: VideoSurface, coordinator: ()) {
+        uiView.detach()
+    }
 }
 #elseif os(macOS)
 private struct MusicInlineVideoSurface: View {

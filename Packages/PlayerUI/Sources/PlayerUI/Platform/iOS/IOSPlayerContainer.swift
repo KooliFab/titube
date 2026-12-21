@@ -888,7 +888,7 @@ final class PlayerContainer: UIViewController, UIGestureRecognizerDelegate {
             self.foregroundObserver = nil
         }
         pip.attach(nil)
-        surface.attach(playerLayer: nil, webView: nil, useWeb: false)
+        surface.detach()
     }
 }
 /// Shows the tab strip once more than one tab is open, so a single video keeps the plain player.
