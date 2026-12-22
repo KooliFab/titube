@@ -4,8 +4,8 @@ import SwiftUI
 
 public struct MusicRootView: View {
     public enum Section: String, CaseIterable, Identifiable {
-        case library = "Library"
         case discover = "Discover"
+        case library = "My Music"
 
         public var id: String { rawValue }
     }
@@ -16,13 +16,19 @@ public struct MusicRootView: View {
     private let settings: PlaybackSettings
     private let bottomInset: CGFloat
     private let resetTrigger: Int
+    private let onSettings: (() -> Void)?
 
-    @State private var section: Section = .library
+    private enum Route: Hashable {
+        case playlist(MusicPlaylist), artist(MusicArtist), album(MusicAlbum), library(MusicLibraryDestination)
+    }
+    private var route: Route?
+    @State private var next: Route?
+    @State private var section: Section = .discover
     @State private var showSearch = false
-    @State private var selectedPlaylist: MusicPlaylist?
-    @State private var selectedArtist: MusicArtist?
-    @State private var selectedAlbum: MusicAlbum?
-    @State private var libraryDestination: MusicLibraryDestination?
+    @State private var searchTerm = ""
+    @State private var searchFilter: MusicSearchFilter = .all
+    @State private var addedTo: MusicPlaylist?
+    @AccessibilityFocusState private var searchFocused: Bool
     @State private var trackForPlaylistPicker: MusicTrack?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.titubeLayoutMode) private var layoutMode
@@ -33,7 +39,8 @@ public struct MusicRootView: View {
         player: any PlayerControlling,
         settings: PlaybackSettings,
         bottomInset: CGFloat,
-        resetTrigger: Int = 0
+        resetTrigger: Int = 0,
+        onSettings: (() -> Void)? = nil
     ) {
         self.catalog = catalog
         self.musicLibrary = musicLibrary
@@ -41,9 +48,33 @@ public struct MusicRootView: View {
         self.settings = settings
         self.bottomInset = bottomInset
         self.resetTrigger = resetTrigger
+        self.onSettings = onSettings
     }
 
-    public var body: some View {
+    public init(catalog: any MusicCatalog, musicLibrary: any MusicLibraryStore, player: any PlayerControlling,
+                settings: PlaybackSettings, link: MusicLink) {
+        self.init(catalog: catalog, musicLibrary: musicLibrary, player: player, settings: settings, bottomInset: 0)
+        switch link {
+        case .artist(let track):
+            if let id = track.artistID, !id.isEmpty {
+                route = .artist(MusicArtist(id: id, name: track.artist))
+            } else {
+                _searchTerm = State(initialValue: track.artist)
+                _searchFilter = State(initialValue: .artists)
+                _showSearch = State(initialValue: true)
+            }
+        case .album(let track):
+            if let id = track.albumID, !id.isEmpty {
+                route = .album(MusicAlbum(id: id, title: track.album ?? "", artist: track.artist))
+            } else {
+                _searchTerm = State(initialValue: track.album ?? "")
+                _searchFilter = State(initialValue: .albums)
+                _showSearch = State(initialValue: true)
+            }
+        }
+    }
+
+    private var home: some View {
         VStack(spacing: 0) {
             if showsSectionInContent {
                 sectionPicker
@@ -58,13 +89,14 @@ public struct MusicRootView: View {
                     musicLibrary: musicLibrary,
                     player: player,
                     bottomInset: bottomInset,
-                    onOpenPlaylist: { selectedPlaylist = $0 },
-                    onOpenArtist: { selectedArtist = $0 },
+                    onOpenPlaylist: { next = .playlist($0) },
+                    onOpenAlbum: { next = .album($0) },
+                    onOpenArtist: { next = .artist($0) },
                     onAddTrackToPlaylist: { trackForPlaylistPicker = $0 },
                     onSwitchToOfflineLibrary: {
                         TiTubeHaptics.selection()
                         section = .library
-                        libraryDestination = .downloads
+                        next = .library(.downloads)
                     }
                 )
             case .library:
@@ -73,9 +105,10 @@ public struct MusicRootView: View {
                     player: player,
                     settings: settings,
                     bottomInset: bottomInset,
-                    onOpenPlaylist: { selectedPlaylist = $0 },
+                    onOpenPlaylist: { next = .playlist($0) },
                     onAddTrackToPlaylist: { trackForPlaylistPicker = $0 },
-                    onOpen: { libraryDestination = $0 }
+                    onOpenArtist: { next = .artist($0) },
+                    onOpen: { next = .library($0) }
                 )
             }
         }
@@ -83,64 +116,139 @@ public struct MusicRootView: View {
         .titubeCanvasBackground()
         .navigationTitle("Music")
         .titubeInlineNavigationTitle()
-        .toolbar {
-            if !showsSectionInContent {
-                ToolbarItem(placement: .principal) {
-                    sectionPicker.frame(maxWidth: 230)
-                }
-            }
+    }
 
-            ToolbarItemGroup(placement: .primaryAction) {
-                Button {
-                    TiTubeHaptics.light()
-                    showSearch = true
-                } label: {
-                    Image(systemName: "magnifyingglass")
+    public var body: some View {
+        content
+            .accessibilityHidden(showSearch)
+            .disabled(showSearch)
+            .overlay {
+                if showSearch {
+                    ZStack(alignment: .bottom) {
+                        Color.black.opacity(0.32).ignoresSafeArea().onTapGesture { closeSearch() }
+                        search
+                            .clipShape(RoundedRectangle(cornerRadius: 22))
+                            .padding(.top, 22)
+                            .accessibilityAddTraits(.isModal)
+                    }
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
-                .help("Search music")
-                .accessibilityLabel("Search music")
-                .accessibilityIdentifier("music.searchButton")
             }
-        }
-        .navigationDestination(isPresented: $showSearch) {
+            .toolbar {
+                if route == nil && !showsSectionInContent {
+                    ToolbarItem(placement: .principal) { sectionPicker.frame(maxWidth: 250) }
+                }
+                ToolbarItemGroup(placement: .primaryAction) {
+                    Button {
+                        if showSearch { closeSearch() }
+                        else { showSearch = true }
+                    } label: {
+                        Image(systemName: showSearch ? "xmark" : "magnifyingglass")
+                    }
+                    .accessibilityLabel(showSearch ? "Close" : "Search music")
+                    .accessibilityIdentifier(showSearch ? "music.search.close" : "music.searchButton")
+                    .accessibilityFocused($searchFocused)
+                    if let onSettings {
+                        Button("Settings", systemImage: "gearshape", action: onSettings)
+                            .accessibilityIdentifier("navigation.settings")
+                    }
+                }
+            }
+            .navigationDestination(item: $next) { destination in
+                destinationView(destination)
+            }
+            .sheet(item: $trackForPlaylistPicker) { track in
+                AddToMusicPlaylistSheet(track: track, musicLibrary: musicLibrary, onSaved: { addedTo = $0 })
+                    .presentationDetents([.medium, .large])
+                    .presentationDragIndicator(.visible)
+            }
+            .overlay(alignment: .bottom) {
+                if let addedTo {
+                    Button("View playlist") {
+                        next = .playlist(addedTo)
+                        self.addedTo = nil
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .padding(.bottom, bottomInset + 12)
+                    .task(id: addedTo.id) {
+                        do { try await Task.sleep(for: .seconds(5)) } catch { return }
+                        self.addedTo = nil
+                    }
+                }
+            }
+            .onChange(of: section) { _, _ in TiTubeHaptics.selection() }
+            .onChange(of: resetTrigger) { _, _ in
+                next = nil
+                closeSearch()
+            }
+    }
+
+    private func closeSearch() {
+        showSearch = false
+        searchTerm = ""
+        searchFilter = .all
+        searchFocused = true
+    }
+
+    private func destinationView(_ destination: Route) -> MusicRootView {
+        var screen = MusicRootView(catalog: catalog, musicLibrary: musicLibrary, player: player,
+                                   settings: settings, bottomInset: bottomInset, resetTrigger: resetTrigger, onSettings: onSettings)
+        screen.route = destination
+        return screen
+    }
+
+    private var search: some View {
             MusicSearchView(
                 catalog: catalog,
                 musicLibrary: musicLibrary,
                 player: player,
                 settings: settings,
                 bottomInset: bottomInset,
-                onOpenPlaylist: { selectedPlaylist = $0 },
-                onOpenArtist: { selectedArtist = $0 },
-                onOpenAlbum: { selectedAlbum = $0 },
-                onAddTrackToPlaylist: { trackForPlaylistPicker = $0 }
+                onOpenPlaylist: { next = .playlist($0) },
+                onOpenArtist: { next = .artist($0) },
+                onOpenAlbum: { next = .album($0) },
+                onAddTrackToPlaylist: { trackForPlaylistPicker = $0 },
+                query: searchTerm, filter: searchFilter
             )
-        }
-        .navigationDestination(item: $libraryDestination) { destination in
-            libraryScreen(destination)
-        }
-        .navigationDestination(item: $selectedPlaylist) { playlist in
+    }
+
+    @ViewBuilder private var content: some View {
+        switch route {
+        case nil: home
+        case let .library(destination): libraryScreen(destination)
+        case let .playlist(playlist):
             MusicPlaylistDetailView(
                 playlist: playlist,
                 catalog: catalog,
                 musicLibrary: musicLibrary,
                 player: player,
                 bottomInset: bottomInset,
-                onAddTrackToPlaylist: { trackForPlaylistPicker = $0 }
+                onAddTrackToPlaylist: { trackForPlaylistPicker = $0 },
+                onSearch: { showSearch = true }
             )
-        }
-        .navigationDestination(item: $selectedArtist) { artist in
+        case let .artist(artist):
             MusicArtistDetailView(
+                onSimilarArtist: { next = .artist($0) },
                 artist: artist,
                 catalog: catalog,
                 musicLibrary: musicLibrary,
                 player: player,
                 bottomInset: bottomInset,
-                onOpenAlbum: { selectedAlbum = $0 },
+                onOpenAlbum: { next = .album($0) },
                 onAddTrackToPlaylist: { trackForPlaylistPicker = $0 }
             )
-        }
-        .navigationDestination(item: $selectedAlbum) { album in
+        case let .album(album):
             MusicAlbumDetailView(
+                onVersion: { next = .album($0) },
+                onArtist: { name, id in
+                    if let id, !id.isEmpty {
+                        next = .artist(MusicArtist(id: id, name: name))
+                    } else {
+                        searchTerm = name
+                        searchFilter = .artists
+                        showSearch = true
+                    }
+                },
                 album: album,
                 catalog: catalog,
                 musicLibrary: musicLibrary,
@@ -148,22 +256,6 @@ public struct MusicRootView: View {
                 bottomInset: bottomInset,
                 onAddTrackToPlaylist: { trackForPlaylistPicker = $0 }
             )
-        }
-        .sheet(item: $trackForPlaylistPicker) { track in
-            AddToMusicPlaylistSheet(track: track, musicLibrary: musicLibrary)
-                .presentationDetents([.medium])
-                .presentationDragIndicator(.visible)
-        }
-        .onChange(of: section) { _, _ in
-            TiTubeHaptics.selection()
-        }
-        .onChange(of: resetTrigger) { _, _ in
-            showSearch = false
-            selectedPlaylist = nil
-            selectedArtist = nil
-            selectedAlbum = nil
-            libraryDestination = nil
-            section = .library
         }
     }
     @ViewBuilder private func libraryScreen(_ destination: MusicLibraryDestination) -> some View {
@@ -176,22 +268,25 @@ public struct MusicRootView: View {
                 settings: settings,
                 bottomInset: bottomInset,
                 onAddTrackToPlaylist: { trackForPlaylistPicker = $0 },
-                onOpenDownloads: { libraryDestination = .downloads }
+                onOpenDownloads: { next = .library(.downloads) }
             )
         case .playlists:
             MusicPlaylistsScreen(
                 musicLibrary: musicLibrary,
                 bottomInset: bottomInset,
-                onOpenPlaylist: { selectedPlaylist = $0 }
+                onOpenPlaylist: { next = .playlist($0) }
             )
+        case .manage:
+            MusicDownloadManager(settings: settings, bottomInset: bottomInset)
         case .downloads:
             MusicDownloadsView(
                 musicLibrary: musicLibrary,
                 player: player,
                 settings: settings,
                 bottomInset: bottomInset,
-                onOpenPlaylist: { selectedPlaylist = $0 },
-                onAddTrackToPlaylist: { trackForPlaylistPicker = $0 }
+                onOpenPlaylist: { next = .playlist($0) },
+                onAddTrackToPlaylist: { trackForPlaylistPicker = $0 },
+                onManage: { next = .library(.manage) }, onSearch: { showSearch = true }
             )
         }
     }

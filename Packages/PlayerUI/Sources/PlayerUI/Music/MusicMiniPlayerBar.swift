@@ -28,7 +28,7 @@ struct MusicMiniPlayerBar: View {
     }
 
     private var isOfflineSaved: Bool {
-        offline?.savedVideos.contains(where: { $0.id == track.id }) ?? false
+        offline?.musicDownloads.contains(where: { $0.id == track.id }) ?? false
     }
 
     private var accentColor: Color {

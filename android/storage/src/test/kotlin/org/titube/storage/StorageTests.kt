@@ -35,6 +35,47 @@ class StorageTests {
     }
 
     @Test
+    fun upgradesDiskLibraryAndKeepsArtistIdentity() = runTest {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val name = "migration-test.db"
+        fun open() = androidx.room.Room.databaseBuilder(context, TiTubeDatabase::class.java, name)
+            .allowMainThreadQueries().addMigrations(TiTubeDatabase.migration1To2).build()
+        suspend fun withDatabase(block: suspend (TiTubeDatabase) -> Unit) {
+            val database = open()
+            try { block(database) } finally { database.close() }
+        }
+        context.deleteDatabase(name)
+        try {
+            val track = MusicTrack(id = "M7lc1UVf-VE", title = "Original")
+            withDatabase { first ->
+                RoomLibraryStore(first, backgroundScope).setLiked(true, track)
+                val sql = first.openHelper.writableDatabase
+                sql.execSQL("DROP TABLE followed_artists")
+                sql.version = 1
+            }
+            val artist = org.titube.core.MusicArtist("artistA", "Same name")
+            withDatabase { migrated ->
+                val library = RoomLibraryStore(migrated, backgroundScope)
+                library.refreshAll()
+                assertTrue(library.isTrackLiked(track.id))
+                library.setFollowed(artist, true)
+                library.setFollowed(artist, true)
+                library.setFollowed(artist.copy(id = "artistB"), true)
+            }
+            withDatabase { reopened ->
+                val library = RoomLibraryStore(reopened, backgroundScope)
+                library.refreshAll()
+                assertEquals(2, library.followedArtists.value.size)
+                library.setFollowed(artist, false)
+                assertEquals("artistB", library.followedArtists.value.single().id)
+                assertTrue(library.isTrackLiked(track.id))
+            }
+        } finally {
+            context.deleteDatabase(name)
+        }
+    }
+
+    @Test
     fun takeoutCsvImportHandlesFrenchAndEnglishHeaders() = runTest {
         val csv = """
             ID de la chaîne,URL de la chaîne,Titre de la chaîne

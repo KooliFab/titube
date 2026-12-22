@@ -175,6 +175,7 @@ public struct MusicTrack: Identifiable, Hashable, Codable, Sendable {
 }
 
 public struct MusicAlbum: Identifiable, Hashable, Codable, Sendable {
+    public var otherVersions: [MusicAlbum]?
     public let id: String
     public var title: String
     public var artist: String
@@ -203,6 +204,7 @@ public struct MusicAlbum: Identifiable, Hashable, Codable, Sendable {
 }
 
 public struct MusicArtist: Identifiable, Hashable, Codable, Sendable {
+    public var similarArtists: [MusicArtist]?
     public let id: String
     public var name: String
     public var avatarURL: URL?
@@ -259,17 +261,20 @@ public struct MusicHomeFeed: Equatable, Sendable {
     public var moods: [MusicMood]
     public var quickPicks: [MusicTrack]
     public var featuredPlaylists: [MusicPlaylist]
+    public var featuredAlbums: [MusicAlbum]
     public var featuredArtists: [MusicArtist]
 
     public init(
         moods: [MusicMood] = MusicMood.defaults,
         quickPicks: [MusicTrack] = [],
         featuredPlaylists: [MusicPlaylist] = [],
+        featuredAlbums: [MusicAlbum] = [],
         featuredArtists: [MusicArtist] = []
     ) {
         self.moods = moods
         self.quickPicks = quickPicks
         self.featuredPlaylists = featuredPlaylists
+        self.featuredAlbums = featuredAlbums
         self.featuredArtists = featuredArtists
     }
 }
@@ -332,6 +337,10 @@ public protocol PlaybackQueueControlling: AnyObject, Observable {
     var currentTrack: MusicTrack? { get }
     var isShuffled: Bool { get }
     var repeatMode: RepeatMode { get }
+    var downloadedQueue: Bool { get }
+    var radioStartIndex: Int? { get }
+    var canRestoreQueue: Bool { get }
+    func restoreQueue()
     var autoRadioEnabled: Bool { get set }
     var sleepTimerRemaining: TimeInterval? { get }
     var activeSleepTimer: SleepTimerOption { get }
@@ -361,6 +370,10 @@ public extension PlaybackQueueControlling {
     var currentTrack: MusicTrack? { nil }
     var isShuffled: Bool { false }
     var repeatMode: RepeatMode { .off }
+    var downloadedQueue: Bool { false }
+    var radioStartIndex: Int? { nil }
+    var canRestoreQueue: Bool { false }
+    func restoreQueue() {}
     var autoRadioEnabled: Bool {
         get { true }
         set {}
@@ -390,6 +403,8 @@ public extension PlaybackQueueControlling {
 
 @MainActor
 public protocol MusicLibraryStore: AnyObject, Observable {
+    func followedArtists() -> [MusicArtist]
+    func setFollowed(_ followed: Bool, artist: MusicArtist)
     func likedTracks() -> [MusicTrack]
     func isTrackLiked(videoID: String) -> Bool
     func setLiked(_ liked: Bool, track: MusicTrack)
@@ -410,6 +425,11 @@ public protocol MusicLibraryStore: AnyObject, Observable {
 }
 
 /// A playlist read from another service. `sourceID` links later imports to the same local playlist.
+public extension MusicLibraryStore {
+    func followedArtists() -> [MusicArtist] { [] }
+    func setFollowed(_ followed: Bool, artist: MusicArtist) {}
+}
+
 public struct ImportedMusicPlaylist: Hashable, Sendable {
     public let sourceID: String
     public var title: String

@@ -11,6 +11,8 @@ struct MusicPlaylistDetailView: View {
     let onAddTrackToPlaylist: (MusicTrack) -> Void
 
     @Environment(\.presentTVReceiver) private var presentTVReceiver
+    var onSearch: () -> Void = {}
+    @State private var removed: [(Int, MusicTrack)] = []
     @State private var loadedPlaylist: MusicPlaylist?
     @State private var isLoading = false
     @Environment(\.offlineLibrary) private var offline
@@ -24,7 +26,7 @@ struct MusicPlaylistDetailView: View {
     }
 
     private var offlineIDs: Set<String> {
-        Set((offline?.savedVideos ?? []).map(\.id))
+        Set((offline?.musicDownloads ?? []).map(\.id))
     }
 
     var body: some View {
@@ -120,6 +122,18 @@ struct MusicPlaylistDetailView: View {
                 }
             }
 
+            if !removed.isEmpty {
+                Button("Undo") {
+                    for (index, track) in removed {
+                        musicLibrary.addTrack(track, toPlaylistID: current.id)
+                        let count = activePlaylist.tracks.count
+                        if count > index + 1 {
+                            musicLibrary.moveTrack(inPlaylistID: current.id, fromOffsets: IndexSet(integer: count - 1), toOffset: index)
+                        }
+                    }
+                    removed = []
+                }
+            }
             if isLoading && tracks.isEmpty {
                 Section {
                     HStack {
@@ -135,6 +149,7 @@ struct MusicPlaylistDetailView: View {
                         systemImage: "music.note",
                         description: Text("Add tracks from Discover or music search.")
                     )
+                    if current.isLocal { Button("Search music", action: onSearch) }
                 }
             } else {
                 Section("Tracks") {
@@ -154,12 +169,13 @@ struct MusicPlaylistDetailView: View {
                             Button("Add to playlist…", systemImage: "text.badge.plus") { onAddTrackToPlaylist(track) }
                             if let offline, !offlineIDs.contains(track.id) {
                                 Button("Download audio (.m4a)", systemImage: "arrow.down.circle") {
-                                    offline.enqueue(track.videoSummary, quality: .audioOnly)
+                                    offline.enqueueMusic(track, automatic: false)
                                 }
                             }
                             if current.isLocal {
                                 Divider()
                                 Button("Remove from playlist", systemImage: "trash", role: .destructive) {
+                                    removed = [(index, track)]
                                     musicLibrary.removeTrack(videoID: track.id, fromPlaylistID: current.id)
                                 }
                             }
@@ -172,6 +188,7 @@ struct MusicPlaylistDetailView: View {
                     }
                     .onDelete { offsets in
                         guard current.isLocal else { return }
+                        removed = offsets.compactMap { tracks.indices.contains($0) ? ($0, tracks[$0]) : nil }
                         for idx in offsets where tracks.indices.contains(idx) {
                             musicLibrary.removeTrack(videoID: tracks[idx].id, fromPlaylistID: current.id)
                         }
@@ -193,6 +210,7 @@ struct MusicPlaylistDetailView: View {
 }
 
 struct MusicArtistDetailView: View {
+    let onSimilarArtist: (MusicArtist) -> Void
     let artist: MusicArtist
     let catalog: any MusicCatalog
     let musicLibrary: any MusicLibraryStore
@@ -209,7 +227,7 @@ struct MusicArtistDetailView: View {
     private var active: MusicArtist { loaded ?? artist }
 
     private var offlineIDs: Set<String> {
-        Set((offline?.savedVideos ?? []).map(\.id))
+        Set((offline?.musicDownloads ?? []).map(\.id))
     }
 
     var body: some View {
@@ -223,6 +241,16 @@ struct MusicArtistDetailView: View {
                         Text(verbatim: subtitle)
                             .font(.caption)
                             .foregroundStyle(.secondary)
+                    }
+                    if !active.id.isEmpty {
+                        let followed = musicLibrary.followedArtists().contains { $0.id == active.id }
+                        Button {
+                            musicLibrary.setFollowed(!followed, artist: active)
+                        } label: {
+                            Label(followed ? "Following" : "Follow", systemImage: followed ? "checkmark" : "plus")
+                        }
+                        .buttonStyle(.bordered)
+                        .accessibilityIdentifier("music.artist.follow")
                     }
                     if let first = active.topTracks.first {
                         Button {
@@ -314,6 +342,24 @@ struct MusicArtistDetailView: View {
                         }
                     }
                 }
+                if let links = active.similarArtists, !links.isEmpty {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Similar artists").font(.headline)
+                        ForEach(links) { link in
+                            Button {
+                                onSimilarArtist(link)
+                            } label: {
+                                HStack {
+                                    MusicArtworkView(url: link.avatarURL, seed: link.id, cornerRadius: 22)
+                                        .frame(width: 44, height: 44)
+                                    Text(verbatim: link.name).lineLimit(2)
+                                    Spacer()
+                                    Image(systemName: "chevron.right").foregroundStyle(.secondary)
+                                }
+                            }.buttonStyle(.plain)
+                        }
+                    }.padding(.horizontal, 16)
+                }
             }
             .padding(.bottom, bottomInset + 24)
         }
@@ -330,6 +376,8 @@ struct MusicArtistDetailView: View {
 }
 
 struct MusicAlbumDetailView: View {
+    let onVersion: (MusicAlbum) -> Void
+    let onArtist: (String, String?) -> Void
     let album: MusicAlbum
     let catalog: any MusicCatalog
     let musicLibrary: any MusicLibraryStore
@@ -345,7 +393,7 @@ struct MusicAlbumDetailView: View {
     private var active: MusicAlbum { loaded ?? album }
 
     private var offlineIDs: Set<String> {
-        Set((offline?.savedVideos ?? []).map(\.id))
+        Set((offline?.musicDownloads ?? []).map(\.id))
     }
 
     var body: some View {
@@ -357,11 +405,16 @@ struct MusicAlbumDetailView: View {
                     Text(verbatim: active.title)
                         .font(.title3.weight(.bold))
                         .multilineTextAlignment(.center)
-                    let subtitle = [active.artist, active.year].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
-                    if !subtitle.isEmpty {
-                        Text(verbatim: subtitle)
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                    let artist = active.artist.isEmpty ? active.tracks.first?.artist ?? "" : active.artist
+                    if !artist.isEmpty {
+                        Button {
+                            onArtist(artist, active.artistID ?? album.artistID ?? active.tracks.first(where: { $0.artist == artist })?.artistID)
+                        } label: {
+                            Text(verbatim: artist).font(.subheadline.weight(.medium)).frame(minHeight: 44)
+                        }
+                    }
+                    if let year = active.year ?? album.year {
+                        Text(verbatim: year).font(.subheadline).foregroundStyle(.secondary)
                     }
                     if let first = active.tracks.first {
                         MusicDetailActions {
@@ -434,13 +487,31 @@ struct MusicAlbumDetailView: View {
                                 Button("Add to playlist…", systemImage: "text.badge.plus") { onAddTrackToPlaylist(track) }
                                 if let offline, !offlineIDs.contains(track.id) {
                                     Button("Download audio (.m4a)", systemImage: "arrow.down.circle") {
-                                        offline.enqueue(track.videoSummary, quality: .audioOnly)
+                                        offline.enqueueMusic(track, automatic: false)
                                     }
                                 }
                             }
                         }
                     }
                     .padding(.horizontal, 8)
+                }
+                if let links = active.otherVersions, !links.isEmpty {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Other versions").font(.headline)
+                        ForEach(links) { link in
+                            Button {
+                                onVersion(link)
+                            } label: {
+                                HStack {
+                                    MusicArtworkView(url: link.artworkURL, seed: link.id, cornerRadius: 8)
+                                        .frame(width: 44, height: 44)
+                                    Text(verbatim: link.title).lineLimit(2)
+                                    Spacer()
+                                    Image(systemName: "chevron.right").foregroundStyle(.secondary)
+                                }
+                            }.buttonStyle(.plain)
+                        }
+                    }.padding(.horizontal, 16)
                 }
             }
             .padding(.bottom, bottomInset + 24)
@@ -463,6 +534,7 @@ struct AddToMusicPlaylistSheet: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
+    var onSaved: (MusicPlaylist) -> Void = { _ in }
     @State private var showNewAlert = false
     @State private var title = ""
 
@@ -487,6 +559,7 @@ struct AddToMusicPlaylistSheet: View {
                             let alreadyIn = playlist.tracks.contains { $0.id == track.id }
                             Button {
                                 musicLibrary.addTrack(track, toPlaylistID: playlist.id)
+                                onSaved(playlist)
                                 TiTubeHaptics.success()
                                 dismiss()
                             } label: {
@@ -520,7 +593,7 @@ struct AddToMusicPlaylistSheet: View {
             .alert("New playlist", isPresented: $showNewAlert) {
                 TextField("Playlist name", text: $title)
                 Button("Create") {
-                    musicLibrary.createPlaylist(title: title, initialTracks: [track])
+                    onSaved(musicLibrary.createPlaylist(title: title, initialTracks: [track]))
                     TiTubeHaptics.success()
                     dismiss()
                 }

@@ -50,6 +50,8 @@ struct MusicFullPlayerView: View {
     @State private var relatedTracks: [Core.MusicTrack] = []
     @State private var relatedTrackID: String?
     @State private var loadingRelated = false
+    @Environment(\.openMusicLink) private var openMusicLink
+    @State private var relatedSelection: Core.MusicTrack?
     @State private var showPlaylistPicker = false
     @State private var showNewPlaylistAlert = false
     @State private var newPlaylistTitle = ""
@@ -73,7 +75,7 @@ struct MusicFullPlayerView: View {
     }
 
     private var savedOffline: OfflineVideo? {
-        offline?.savedVideos.first(where: { $0.id == track.id })
+        offline?.musicDownloads.first(where: { $0.id == track.id })
     }
 
     private var activeOfflineJob: OfflineJob? {
@@ -88,8 +90,8 @@ struct MusicFullPlayerView: View {
         GeometryReader { geometry in
             let edge: CGFloat = geometry.size.width < 375 ? 16 : 24
             let contentWidth = max(0, geometry.size.width - 2 * edge)
-            let chromeHeight: CGFloat = layoutMode.isWide ? 380 : 520
-            let artworkSide = min(contentWidth, layoutMode.isWide ? 320 : 300, max(132, geometry.size.height - chromeHeight))
+            let chromeHeight: CGFloat = layoutMode.isWide ? 380 : (dynamicTypeSize.isAccessibilitySize ? 720 : 520)
+            let artworkSide = min(contentWidth, layoutMode.isWide ? 320 : 300, max(dynamicTypeSize.isAccessibilitySize ? 76 : 132, geometry.size.height - chromeHeight))
             let scrolls = dynamicTypeSize >= .xxLarge || geometry.size.height < 660
 
             ZStack {
@@ -109,6 +111,23 @@ struct MusicFullPlayerView: View {
         }
         .sheet(item: $activeDrawerTab) { tab in
             drawerSheet(initialTab: tab)
+                .sheet(item: $relatedSelection) { item in
+                    NavigationStack {
+                        List(musicLibrary?.playlists() ?? []) { list in
+                            Button(list.title) {
+                                musicLibrary?.addTrack(item, toPlaylistID: list.id)
+                                relatedSelection = nil
+                            }
+                        }
+                        .navigationTitle("Add to playlist")
+                        .toolbar {
+                            Button("New playlist…") {
+                                musicLibrary?.createPlaylist(title: item.title, initialTracks: [item])
+                                relatedSelection = nil
+                            }
+                        }
+                    }
+                }
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
@@ -270,14 +289,17 @@ struct MusicFullPlayerView: View {
                 } label: {
                     Text(mode.title)
                         .font(.subheadline.weight(.semibold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                         .foregroundStyle(isSelected ? (colorScheme == .dark ? Color.black : Color.white) : Color.secondary)
-                        .padding(.horizontal, 14)
-                        .frame(minHeight: 44)
+                        .padding(.horizontal, 9)
+                        .frame(minWidth: 44, minHeight: 44)
                         .background(isSelected ? accentColor : Color.clear, in: Capsule())
                         .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
+                .disabled(player.downloadedQueue && mode == .video)
                 .accessibilityIdentifier("music.player.mode.\(mode.rawValue)")
             }
         }
@@ -365,16 +387,21 @@ struct MusicFullPlayerView: View {
                     .foregroundStyle(.primary)
                     .lineLimit(2)
 
-                let subtitle = [track.artist, track.album]
-                    .compactMap { $0 }
-                    .filter { !$0.isEmpty }
-                    .joined(separator: " · ")
-                if !subtitle.isEmpty {
-                    Text(verbatim: subtitle)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
+                HStack(spacing: 6) {
+                    if !track.artist.isEmpty {
+                        Button(track.artist) { openMusicLink(.artist(track)) }
+                            .accessibilityIdentifier("music.player.artist")
+                    }
+                    if let album = track.album, !album.isEmpty {
+                        Text("·")
+                        Button(album) { openMusicLink(.album(track)) }
+                            .accessibilityIdentifier("music.player.album")
+                    }
                 }
+                .buttonStyle(.plain)
+                .foregroundStyle(accentColor)
+                .font(.subheadline.weight(.medium))
+                .lineLimit(1)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -525,7 +552,7 @@ struct MusicFullPlayerView: View {
         } else {
             Button {
                 TiTubeHaptics.medium()
-                offline.enqueue(track.videoSummary, quality: .audioOnly)
+                offline.enqueueMusic(track, automatic: false)
             } label: {
                 Label("Offline", systemImage: "arrow.down.circle")
                     .font(.subheadline.weight(.semibold))
@@ -781,7 +808,9 @@ struct MusicFullPlayerView: View {
 
     private var queueDrawerContent: some View {
         List {
-            Section {
+            if player.downloadedQueue {
+                Label("Offline", systemImage: "arrow.down.circle.fill")
+            } else {
                 Toggle(isOn: Binding(
                     get: { player.autoRadioEnabled },
                     set: { player.autoRadioEnabled = $0 }
@@ -798,12 +827,13 @@ struct MusicFullPlayerView: View {
             }
 
             Section("Queue (\(player.queue.count))") {
-                ForEach(Array(player.queue.enumerated()), id: \.element.id) { index, item in
+                ForEach(Array(player.queue.enumerated()), id: \.offset) { index, item in
+                    if player.radioStartIndex == index { Label("Radio", systemImage: "radio") }
                     MusicTrackRow(
                         track: item,
                         isCurrent: index == player.currentQueueIndex,
                         isPlaying: player.isPlaying,
-                        isOffline: offline?.savedVideos.contains(where: { $0.id == item.id }) ?? false,
+                        isOffline: offline?.musicDownloads.contains(where: { $0.id == item.id }) ?? false,
                         isLiked: musicLibrary?.isTrackLiked(videoID: item.id) ?? false,
                         onPlay: {
                             player.playQueueIndex(index)
@@ -889,7 +919,7 @@ struct MusicFullPlayerView: View {
                             track: item,
                             isCurrent: item.id == track.id,
                             isPlaying: player.isPlaying,
-                            isOffline: offline?.savedVideos.contains(where: { $0.id == item.id }) ?? false,
+                            isOffline: offline?.musicDownloads.contains(where: { $0.id == item.id }) ?? false,
                             isLiked: musicLibrary?.isTrackLiked(videoID: item.id) ?? false,
                             onPlay: {
                                 player.playMusic(item, queue: relatedTracks, startExpanded: true)
@@ -901,6 +931,7 @@ struct MusicFullPlayerView: View {
                             Button("Add to queue", systemImage: "text.append") {
                                 player.appendToQueue(item)
                             }
+                            Button("Add to playlist…", systemImage: "text.badge.plus") { relatedSelection = item }
                         }
                         .listRowInsets(EdgeInsets(top: 2, leading: 10, bottom: 2, trailing: 10))
                     }

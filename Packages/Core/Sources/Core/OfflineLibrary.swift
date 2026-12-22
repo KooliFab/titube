@@ -42,10 +42,12 @@ public struct OfflineVideo: Identifiable, Codable, Sendable {
     public let quality: OfflineQuality
     public let byteCount: Int64
     public let savedAt: Date
+    public var musicTrack: MusicTrack?
 
     public var id: String { video.id }
 
-    public init(video: VideoSummary, quality: OfflineQuality, byteCount: Int64, savedAt: Date = .now) {
+    public init(video: VideoSummary, quality: OfflineQuality, byteCount: Int64, savedAt: Date = .now, musicTrack: MusicTrack? = nil) {
+        self.musicTrack = musicTrack
         self.video = video
         self.quality = quality
         self.byteCount = byteCount
@@ -87,12 +89,14 @@ public struct OfflineJob: Identifiable, Sendable {
     public let video: VideoSummary
     public let quality: OfflineQuality
     public var state: State
+    public var musicTrack: MusicTrack?
 
     public var id: String { video.id }
 
     public let replacesExisting: Bool
 
-    public init(video: VideoSummary, quality: OfflineQuality, state: State, replacesExisting: Bool = false) {
+    public init(video: VideoSummary, quality: OfflineQuality, state: State, replacesExisting: Bool = false, musicTrack: MusicTrack? = nil) {
+        self.musicTrack = musicTrack
         self.video = video
         self.quality = quality
         self.state = state
@@ -108,6 +112,12 @@ public protocol OfflineLibrary: AnyObject, Observable, Sendable {
     func enqueue(_ video: VideoSummary, quality: OfflineQuality)
     /// Queues a download that, when `wifiOnly`, waits for Wi-Fi instead of using cellular data.
     func enqueue(_ video: VideoSummary, quality: OfflineQuality, wifiOnly: Bool)
+    func enqueueMusic(_ track: MusicTrack, automatic: Bool)
+    func includeInMusic(videoID: String)
+    var excludedMusicIDs: Set<String> { get }
+    var canUndoMusicRemoval: Bool { get }
+    func undoMusicRemoval()
+    func removeMusic(ids: Set<String>)
     func replace(_ video: VideoSummary, quality: OfflineQuality)
     func cancel(videoID: String)
     func remove(videoID: String)
@@ -115,6 +125,19 @@ public protocol OfflineLibrary: AnyObject, Observable, Sendable {
 }
 
 public extension OfflineLibrary {
+    var musicDownloads: [OfflineVideo] {
+        var seen = Set<String>()
+        return savedVideos.filter { $0.quality.isAudioOnly && $0.musicTrack?.id == $0.id && seen.insert($0.id).inserted }
+    }
+    var downloadedTracks: [MusicTrack] { musicDownloads.compactMap(\.musicTrack) }
+    var excludedMusicIDs: Set<String> { [] }
+    var canUndoMusicRemoval: Bool { false }
+    func undoMusicRemoval() {}
+    func removeMusic(ids: Set<String>) { for id in ids { remove(videoID: id) } }
+    func includeInMusic(videoID: String) {}
+    func enqueueMusic(_ track: MusicTrack, automatic: Bool = false) {
+        enqueue(track.videoSummary, quality: .audioOnly, wifiOnly: automatic)
+    }
     func setForeground(_ foreground: Bool) {}
 
     func enqueue(_ video: VideoSummary, quality: OfflineQuality, wifiOnly: Bool) {
@@ -122,7 +145,9 @@ public extension OfflineLibrary {
     }
 
     func retry(_ job: OfflineJob) {
-        if job.replacesExisting {
+        if let track = job.musicTrack {
+            enqueueMusic(track, automatic: false)
+        } else if job.replacesExisting {
             replace(job.video, quality: job.quality)
         } else {
             enqueue(job.video, quality: job.quality)

@@ -11,6 +11,7 @@ struct MusicLibraryView: View {
     let bottomInset: CGFloat
     let onOpenPlaylist: (MusicPlaylist) -> Void
     let onAddTrackToPlaylist: (MusicTrack) -> Void
+    let onOpenArtist: (MusicArtist) -> Void
     let onOpen: (MusicLibraryDestination) -> Void
 
     @Environment(\.presentTVReceiver) private var presentTVReceiver
@@ -28,15 +29,16 @@ struct MusicLibraryView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 if let offline {
-                    MusicDownloadsBanner(jobs: offline.jobs.filter { $0.quality.isAudioOnly }) {
+                    OfflineMusicCard(tracks: offline.downloadedTracks, player: player) { onOpen(.downloads) }
+                        .padding(.horizontal, 16)
+                    MusicDownloadsBanner(jobs: offline.jobs.filter { $0.musicTrack != nil }) {
                         onOpen(.downloads)
                     }
                     .padding(.horizontal, 16)
                 }
 
-                entries(liked: liked, playlists: playlists)
+                entries(liked: liked)
 
-                playlistsPreview(playlists)
 
                 if !recent.isEmpty {
                     VStack(alignment: .leading, spacing: 10) {
@@ -54,6 +56,23 @@ struct MusicLibraryView: View {
                         .padding(.horizontal, 16)
                     }
                 }
+                playlistsPreview(playlists)
+                let followed = musicLibrary.followedArtists()
+                if !followed.isEmpty {
+                    MusicLibrarySectionHeader("Followed artists")
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        LazyHStack(spacing: 16) {
+                            ForEach(followed) { artist in
+                                Button { onOpenArtist(artist) } label: {
+                                    VStack {
+                                        ChannelAvatarView(url: artist.avatarURL, name: artist.name, size: 80)
+                                        Text(verbatim: artist.name).font(.caption.bold()).lineLimit(2)
+                                    }.frame(width: 96)
+                                }.buttonStyle(.plain)
+                            }
+                        }.padding(.horizontal, 16)
+                    }
+                }
             }
             .padding(.top, 8)
             .padding(.bottom, bottomInset + 24)
@@ -63,14 +82,11 @@ struct MusicLibraryView: View {
 
     // MARK: Entries
 
-    private func entries(liked: [MusicTrack], playlists: [MusicPlaylist]) -> some View {
-        let saved = (offline?.savedVideos ?? []).filter { $0.quality.isAudioOnly }
+    private func entries(liked: [MusicTrack]) -> some View {
+        let saved = offline?.musicDownloads ?? []
         let savedIDs = Set(saved.map(\.id))
         let likedOffline = Set(liked.map(\.id)).intersection(savedIDs).count
         let likedCount = liked.count == 1 ? String(localized: "1 track") : String(localized: "\(liked.count) tracks")
-        var downloads = MusicDownloadsView.summary(saved)
-        if settings.downloadLikedMusicOnWiFi { downloads += " · " + String(localized: "Auto on Wi-Fi") }
-
         return VStack(spacing: 0) {
             entry(
                 .liked,
@@ -78,32 +94,6 @@ struct MusicLibraryView: View {
                 subtitle: likedOffline > 0 ? "\(likedCount) · \(String(localized: "\(likedOffline) offline"))" : likedCount,
                 symbol: "heart.fill",
                 tint: .pink
-            )
-            Divider().padding(.leading, 62)
-            entry(
-                .playlists,
-                title: String(localized: "Playlists"),
-                subtitle: playlists.count == 1 ? String(localized: "1 playlist") : String(localized: "\(playlists.count) playlists"),
-                symbol: "music.note.list",
-                tint: .purple
-            )
-            if offline != nil {
-                Divider().padding(.leading, 62)
-                entry(
-                    .downloads,
-                    title: String(localized: "Downloads"),
-                    subtitle: downloads,
-                    symbol: "arrow.down.circle.fill",
-                    tint: .green
-                )
-            }
-            Divider().padding(.leading, 62)
-            entry(
-                .recent,
-                title: String(localized: "Recently played"),
-                subtitle: nil,
-                symbol: "clock.arrow.circlepath",
-                tint: .blue
             )
         }
         .musicCard()

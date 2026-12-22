@@ -55,6 +55,7 @@ enum OfflineError: LocalizedError {
 struct PendingOfflineVideo: Codable {
     let video: VideoSummary
     let quality: OfflineQuality
+    var musicTrack: MusicTrack?
     var attempt = UUID()
     var replacesExisting: Bool?
     /// Downloads started automatically wait for Wi-Fi instead of using cellular data.
@@ -112,7 +113,78 @@ public final class OfflineDownloads: OfflineLibrary {
     nonisolated static let defaultChunkSize: Int64 = 8 * 1024 * 1024
     private static let logger = Logger(subsystem: "org.titube.app", category: "OfflineDownloads")
 
-    public private(set) var savedVideos: [OfflineVideo] = []
+    private var files: [OfflineVideo] = []
+    public var savedVideos: [OfflineVideo] {
+        removals.pending.isEmpty ? files : files.filter { removals.pending[$0.id] == nil }
+    }
+    private struct RemovalState: Codable {
+        struct Entry: Codable {
+            let savedAt: Date
+            let deadline: Date
+            let alreadyExcluded: Bool
+        }
+        var excluded: Set<String> = []
+        var pending: [String: Entry] = [:]
+    }
+    private var removals = RemovalState()
+    @ObservationIgnored private var removalTask: Task<Void, Never>?
+    @ObservationIgnored public var playingID: () -> String? = { nil }
+    public var excludedMusicIDs: Set<String> { removals.excluded }
+    public var canUndoMusicRemoval: Bool { removals.pending.values.contains { $0.deadline > .now } }
+    private var removalURL: URL { directory.appending(path: "music-removals.json") }
+
+    @discardableResult
+    private func persistRemovals(_ next: RemovalState) -> Bool {
+        do {
+            try JSONEncoder().encode(next).write(to: removalURL, options: .atomic)
+            removals = next
+            return true
+        } catch {
+            errorMessage = String(localized: "Unable to remove the video from this device.")
+            return false
+        }
+    }
+
+    public func undoMusicRemoval() {
+        var next = removals
+        for (id, entry) in removals.pending where entry.deadline > .now {
+            next.pending[id] = nil
+            if !entry.alreadyExcluded { next.excluded.remove(id) }
+        }
+        persistRemovals(next)
+        finishRemovals()
+    }
+
+    /// Never unlink a file while the player is using it, even when paused.
+    public func finishRemovals() {
+        removalTask?.cancel()
+        guard !removals.pending.isEmpty else { return }
+        let now = Date()
+        var next = removals
+        var wake: Date?
+        for (id, entry) in removals.pending {
+            guard let saved = files.first(where: { $0.id == id }), saved.savedAt == entry.savedAt else {
+                next.pending[id] = nil
+                continue
+            }
+            if entry.deadline > now {
+                wake = min(wake ?? entry.deadline, entry.deadline)
+                continue
+            }
+            if playingID() == id { continue }
+            next.pending[id] = nil
+            if !erase(id), !entry.alreadyExcluded { next.excluded.remove(id) }
+        }
+        if next.pending.count != removals.pending.count { persistRemovals(next) }
+        else { removals = next }
+        if let wake {
+            removalTask = Task { [weak self] in
+                do { try await Task.sleep(for: .seconds(max(0, wake.timeIntervalSinceNow))) }
+                catch { return }
+                self?.finishRemovals()
+            }
+        }
+    }
     public private(set) var jobs: [OfflineJob] = []
     public private(set) var errorMessage: String?
 
@@ -151,7 +223,7 @@ public final class OfflineDownloads: OfflineLibrary {
         isForeground = foreground
 
         let folders = (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []
-        savedVideos = folders.compactMap { folder in
+        files = folders.compactMap { folder in
             guard YouTubeID.isValidVideo(folder.lastPathComponent),
                   let data = try? Data(contentsOf: folder.appending(path: "video.json")),
                   let saved = try? JSONDecoder().decode(OfflineVideo.self, from: data),
@@ -162,6 +234,11 @@ public final class OfflineDownloads: OfflineLibrary {
             return saved
         }.sorted { $0.savedAt > $1.savedAt }
 
+        if let data = try? Data(contentsOf: removalURL),
+           let state = try? JSONDecoder().decode(RemovalState.self, from: data) {
+            removals = state
+            finishRemovals()
+        }
         if let data = try? Data(contentsOf: manifest),
            let records = try? JSONDecoder().decode([PendingOfflineVideo].self, from: data) {
             let savedByID = Dictionary(uniqueKeysWithValues: savedVideos.map { ($0.id, $0) })
@@ -179,7 +256,7 @@ public final class OfflineDownloads: OfflineLibrary {
         restoring = Set(pending.filter { $0.failure == nil && $0.tracks != nil }.map(\.attempt))
         jobs = pending.map { record in
             let state = record.failure.map(OfflineJob.State.failed) ?? transferState(for: record)
-            return OfflineJob(video: record.video, quality: record.quality, state: state, replacesExisting: record.replacesExisting == true)
+            return OfflineJob(video: record.video, quality: record.quality, state: state, replacesExisting: record.replacesExisting == true, musicTrack: record.musicTrack)
         }
         self.transfer.receive = { [weak self] in self?.receive($0) }
         self.transfer.recoverKey = { [weak self] in self?.key(forTaskID: $0) }
@@ -206,8 +283,37 @@ public final class OfflineDownloads: OfflineLibrary {
     }
 
     public func enqueue(_ video: VideoSummary, quality: OfflineQuality, wifiOnly: Bool) {
-        guard localURL(videoID: video.id) == nil else { return }
+        guard removals.pending[video.id] == nil, localURL(videoID: video.id) == nil else { return }
         queue(video, quality: quality, replacing: false, wifiOnly: wifiOnly)
+    }
+
+    public func includeInMusic(videoID: String) {
+        guard let file = files.first(where: { $0.id == videoID }), file.quality.isAudioOnly else { return }
+        enqueueMusic(MusicTrack(video: file.video), automatic: false)
+    }
+
+    public func enqueueMusic(_ track: MusicTrack, automatic: Bool) {
+        guard !automatic || !excludedMusicIDs.contains(track.id) else { return }
+        if let index = files.firstIndex(where: { $0.id == track.id }) {
+            guard !automatic, files[index].quality.isAudioOnly else { return }
+            var file = files[index]
+            file.musicTrack = track
+            do {
+                try JSONEncoder().encode(file).write(to: folder(for: track.id).appending(path: "video.json"), options: .atomic)
+                files[index] = file
+                clearExclusion(track.id)
+            } catch { errorMessage = String(localized: "Unable to prepare the download on this device.") }
+            return
+        }
+        queue(track.videoSummary, quality: .audioOnly, replacing: false, wifiOnly: automatic, musicTrack: track)
+    }
+
+    private func clearExclusion(_ id: String) {
+        guard removals.excluded.contains(id) else { return }
+        var next = removals
+        next.excluded.remove(id)
+        next.pending[id] = nil
+        persistRemovals(next)
     }
 
     public func replace(_ video: VideoSummary, quality: OfflineQuality) {
@@ -216,16 +322,16 @@ public final class OfflineDownloads: OfflineLibrary {
         queue(saved.video, quality: quality, replacing: true)
     }
 
-    private func queue(_ video: VideoSummary, quality: OfflineQuality, replacing: Bool, wifiOnly: Bool = false) {
+    private func queue(_ video: VideoSummary, quality: OfflineQuality, replacing: Bool, wifiOnly: Bool = false, musicTrack: Core.MusicTrack? = nil) {
         guard YouTubeID.isValidVideo(video.id),
               !pending.contains(where: { $0.id == video.id && $0.failure == nil }) else { return }
         let record = PendingOfflineVideo(
-            video: video, quality: quality, replacesExisting: replacing ? true : nil, wifiOnly: wifiOnly ? true : nil
+            video: video, quality: quality, musicTrack: musicTrack, replacesExisting: replacing ? true : nil, wifiOnly: wifiOnly ? true : nil
         )
         do {
             try commit(pending.filter { $0.id != video.id } + [record])
             jobs.removeAll { $0.id == video.id }
-            jobs.append(OfflineJob(video: video, quality: quality, state: .queued, replacesExisting: replacing))
+            jobs.append(OfflineJob(video: video, quality: quality, state: .queued, replacesExisting: replacing, musicTrack: musicTrack))
             advance(record)
         } catch {
             errorMessage = String(localized: "Unable to prepare the download on this device.")
@@ -249,13 +355,41 @@ public final class OfflineDownloads: OfflineLibrary {
             cancel(videoID: videoID)
             guard !pending.contains(where: { $0.id == videoID }) else { return }
         }
+        if savedVideos.contains(where: { $0.id == videoID && $0.musicTrack != nil }) {
+            removeMusic(ids: [videoID])
+        } else {
+            _ = erase(videoID)
+        }
+    }
+
+    public func removeMusic(ids: Set<String>) {
+        let selected = musicDownloads.filter { ids.contains($0.id) }
+        guard !selected.isEmpty else { return }
+        var next = removals
+        let deadline = Date.now.addingTimeInterval(5)
+        for (id, item) in removals.pending where item.deadline > .now {
+            next.pending[id] = .init(savedAt: item.savedAt, deadline: deadline, alreadyExcluded: item.alreadyExcluded)
+        }
+        for file in selected {
+            if pending.contains(where: { $0.id == file.id }) { cancel(videoID: file.id) }
+            guard !pending.contains(where: { $0.id == file.id }) else { continue }
+            next.pending[file.id] = .init(savedAt: file.savedAt, deadline: deadline,
+                                          alreadyExcluded: next.excluded.contains(file.id))
+            next.excluded.insert(file.id)
+        }
+        if persistRemovals(next) { finishRemovals() }
+    }
+
+    private func erase(_ videoID: String) -> Bool {
         errorMessage = nil
         do {
             let folder = folder(for: videoID)
             if FileManager.default.fileExists(atPath: folder.path) { try FileManager.default.removeItem(at: folder) }
-            savedVideos.removeAll { $0.id == videoID }
+            files.removeAll { $0.id == videoID }
+            return true
         } catch {
             errorMessage = String(localized: "Unable to remove the video from this device.")
+            return false
         }
     }
 
@@ -306,8 +440,9 @@ public final class OfflineDownloads: OfflineLibrary {
             update(record.id, state: .compressing)
             run(record) {
                 let saved = try await self.finish(record)
-                self.savedVideos.removeAll { $0.id == saved.id }
-                self.savedVideos.insert(saved, at: 0)
+                self.files.removeAll { $0.id == saved.id }
+                self.files.insert(saved, at: 0)
+                if saved.musicTrack != nil { self.clearExclusion(saved.id) }
                 let remaining = self.pending.filter { $0.attempt != record.attempt }
                 if (try? self.commit(remaining)) == nil { self.pending = remaining }
                 self.jobs.removeAll { $0.id == record.id }
@@ -560,7 +695,7 @@ public final class OfflineDownloads: OfflineLibrary {
             videoInput: input, audioInput: audio, output: output, quality: record.quality
         )
 
-        let saved = OfflineVideo(video: record.video, quality: record.quality, byteCount: byteCount)
+        let saved = OfflineVideo(video: record.video, quality: record.quality, byteCount: byteCount, musicTrack: record.musicTrack)
         try JSONEncoder().encode(saved).write(to: draft.appending(path: "video.json"), options: .atomic)
         let target = folder(for: record.id)
         try Task.checkCancellation()

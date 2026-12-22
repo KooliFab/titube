@@ -22,7 +22,7 @@ struct MusicDownloadStatus: Equatable {
 
     @MainActor
     init(tracks: [MusicTrack], offline: any OfflineLibrary) {
-        self.init(tracks: tracks, savedIDs: Set(offline.savedVideos.map(\.id)), jobs: offline.jobs)
+        self.init(tracks: tracks, savedIDs: Set(offline.musicDownloads.map(\.id)), jobs: offline.jobs)
     }
 
     var isComplete: Bool { total > 0 && saved == total }
@@ -82,14 +82,14 @@ struct MusicDownloadButton: View {
     /// Queues the tracks that are not saved yet, and retries the ones that failed.
     @MainActor
     static func download(_ tracks: [MusicTrack], offline: any OfflineLibrary) {
-        let saved = Set(offline.savedVideos.map(\.id))
+        let saved = Set(offline.musicDownloads.map(\.id))
         let jobs = Dictionary(offline.jobs.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         var seen = Set<String>()
         for track in tracks where !saved.contains(track.id) && seen.insert(track.id).inserted {
             if let job = jobs[track.id] {
                 if job.state.canRetry { offline.retry(job) }
             } else {
-                offline.enqueue(track.videoSummary, quality: .audioOnly)
+                offline.enqueueMusic(track, automatic: false)
             }
         }
     }

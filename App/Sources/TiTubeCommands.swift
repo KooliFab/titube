@@ -316,16 +316,21 @@ struct HomeVideoTitle: ViewModifier {
 struct AppToolbar: ToolbarContent {
     let services: AppServices
     let navigation: AppNavigationState
+    var isMusic = false
 
     var body: some ToolbarContent {
-        ToolbarItemGroup(placement: .primaryAction) {
+        ToolbarItemGroup(placement: isMusic ? .navigation : .primaryAction) {
             if services.remoteTV != nil && services.remoteTV?.hasReceiverActivity != true {
                 Button("TV", systemImage: "tv") { navigation.tvSheet = TVSelection() }
                     .accessibilityIdentifier("navigation.tv")
             }
+        }
+        ToolbarItemGroup(placement: .primaryAction) {
             #if os(iOS)
-            Button("Settings", systemImage: "gearshape") { navigation.showSettings = true }
-                .accessibilityIdentifier("navigation.settings")
+            if !isMusic {
+                Button("Settings", systemImage: "gearshape") { navigation.showSettings = true }
+                    .accessibilityIdentifier("navigation.settings")
+            }
             #else
             SettingsLink { Label("Settings", systemImage: "gearshape") }
             #endif

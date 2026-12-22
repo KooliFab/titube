@@ -96,6 +96,44 @@ class TiTubePlayerController(
     private var activeResolvedStream: ResolvedMediaStream? = null
     private var originalQueue: List<MusicTrack> = emptyList()
     private var downloadedQueue = false
+    private var prior: PlaybackState? = null
+    private var undo: Job? = null
+    @Volatile var occupiedFileId: String? = null
+        private set
+    var onFileReleased: () -> Unit = {}
+
+    private fun releaseLocal() {
+        if (occupiedFileId == null) return
+        occupiedFileId = null
+        onFileReleased()
+    }
+
+    private fun beforeReplacement(queue: List<MusicTrack>) {
+        radioFetchJob?.cancel()
+        val previous = state.value
+        if (previous.mode != PlaybackMode.MUSIC || previous.queue.isEmpty() || previous.queue == queue) return
+        prior = previous
+        undo?.cancel()
+        updateState { it.copy(canRestoreQueue = true) }
+        undo = scope.launch {
+            delay(5000)
+            prior = null
+            updateState { it.copy(canRestoreQueue = false) }
+        }
+    }
+
+    override fun restoreQueue() {
+        val saved = prior ?: return
+        val track = saved.currentTrack ?: return
+        if (saved.downloadedQueue && offlineFilePath(track.id) == null) return
+        radioFetchJob?.cancel()
+        undo?.cancel()
+        prior = null
+        originalQueue = saved.queue
+        downloadedQueue = saved.downloadedQueue
+        updateState { saved.copy(canRestoreQueue = false, presentation = it.presentation) }
+        loadMusicTrackInternal(track, state.value.presentation, saved.positionSeconds, autoplay = saved.isPlaying)
+    }
     private var playingLocalFile = false
     private var suppressedSponsorRanges = mutableListOf<Pair<Double, Double>>()
     private var lastSavedPosMs = 0L
@@ -359,10 +397,20 @@ class TiTubePlayerController(
         exoPlayer.clearMediaItems()
         activeResolvedStream = null
         playingLocalFile = false
+        releaseLocal()
         journal?.clear()
+        downloadedQueue = false
+        prior = null
+        undo?.cancel()
+        originalQueue = emptyList()
         updateState {
             it.copy(
                 current = null,
+                queue = emptyList(),
+                currentQueueIndex = null,
+                downloadedQueue = false,
+                canRestoreQueue = false,
+                radioStartIndex = null,
                 presentation = PlayerPresentation.HIDDEN,
                 isPlaying = false,
                 positionSeconds = 0.0,
@@ -462,6 +510,7 @@ class TiTubePlayerController(
     override fun playMusic(track: MusicTrack, queue: List<MusicTrack>, startExpanded: Boolean) {
         val resolvedQueue = queue.ifEmpty { listOf(track) }
         val index = resolvedQueue.indexOfFirst { it.id == track.id }.takeIf { it >= 0 } ?: 0
+        beforeReplacement(resolvedQueue)
         originalQueue = resolvedQueue
         downloadedQueue = false
         val targetPres = if (startExpanded) PlayerPresentation.EXPANDED else {
@@ -471,6 +520,8 @@ class TiTubePlayerController(
             it.copy(
                 mode = PlaybackMode.MUSIC,
                 queue = resolvedQueue,
+                downloadedQueue = false,
+                radioStartIndex = null,
                 currentQueueIndex = index,
                 isShuffled = false,
                 standbyTab = null,
@@ -481,21 +532,25 @@ class TiTubePlayerController(
     }
 
     override fun playDownloadedMusic(tracks: List<MusicTrack>, shuffled: Boolean) {
-        if (tracks.isEmpty()) return
-        val ordered = if (shuffled) tracks.shuffled() else tracks
-        originalQueue = tracks
+        val available = tracks.filter { offlineFilePath(it.id) != null }
+        if (available.isEmpty()) return
+        val ordered = if (shuffled) available.shuffled() else available
+        beforeReplacement(ordered)
+        originalQueue = available
         downloadedQueue = true
         updateState {
             it.copy(
                 mode = PlaybackMode.MUSIC,
                 musicVisualMode = MusicVisualMode.SONG,
                 queue = ordered,
+                downloadedQueue = true,
+                radioStartIndex = null,
                 currentQueueIndex = 0,
                 isShuffled = shuffled,
                 standbyTab = null,
             )
         }
-        loadMusicTrackInternal(ordered.first(), PlayerPresentation.EXPANDED, resumeSeconds = 0.0)
+        loadMusicTrackInternal(ordered.first(), PlayerPresentation.MINIMIZED, resumeSeconds = 0.0)
     }
 
     override fun enqueueNext(track: MusicTrack) {
@@ -524,6 +579,7 @@ class TiTubePlayerController(
     override fun playQueueIndex(index: Int) {
         val s = _state.value
         val track = s.queue.getOrNull(index) ?: return
+        if (downloadedQueue && offlineFilePath(track.id) == null) return
         updateState { it.copy(currentQueueIndex = index) }
         loadMusicTrackInternal(track, s.presentation, resumeSeconds = 0.0)
         maybeFetchAutoRadio(track.id)
@@ -574,6 +630,13 @@ class TiTubePlayerController(
         }
         if (s.queue.isEmpty()) return
         val cur = s.currentQueueIndex ?: 0
+        if (downloadedQueue) {
+            val next = s.nextLocalIndex { offlineFilePath(it) != null }
+            if (next != null) playQueueIndex(next)
+            else if (s.currentTrack?.let { offlineFilePath(it.id) } == null) close()
+            else pause()
+            return
+        }
         val nextIndex = when {
             cur + 1 < s.queue.size -> cur + 1
             s.repeatMode == RepeatMode.ALL -> 0
@@ -594,6 +657,10 @@ class TiTubePlayerController(
         }
         if (s.queue.isEmpty()) return
         val cur = s.currentQueueIndex ?: 0
+        if (downloadedQueue) {
+            s.nextLocalIndex(backward = true) { offlineFilePath(it) != null }?.let(::playQueueIndex)
+            return
+        }
         val prevIndex = when {
             cur > 0 -> cur - 1
             s.repeatMode == RepeatMode.ALL -> s.queue.lastIndex
@@ -628,7 +695,7 @@ class TiTubePlayerController(
 
     override fun setMusicVisualMode(mode: MusicVisualMode) {
         val s = _state.value
-        if (s.musicVisualMode == mode) return
+        if (downloadedQueue || s.musicVisualMode == mode) return
         updateState { it.copy(musicVisualMode = mode) }
         if (s.mode == PlaybackMode.MUSIC && s.currentTrack != null) {
             loadMusicTrackInternal(s.currentTrack!!, s.presentation, resumeSeconds = s.positionSeconds)
@@ -673,10 +740,14 @@ class TiTubePlayerController(
         suppressedSponsorRanges.clear()
         activeResolvedStream = null
         playingLocalFile = false
+        releaseLocal()
 
+        downloadedQueue = false
+        prior = null
         val settings = settingsProvider()
         updateState {
             it.copy(
+                downloadedQueue = false, canRestoreQueue = false, radioStartIndex = null,
                 current = video,
                 mode = PlaybackMode.VIDEO,
                 presentation = targetPresentation,
@@ -708,6 +779,7 @@ class TiTubePlayerController(
             if (localPath != null && File(localPath).exists()) {
                 if (generation != token) return@launch
                 playingLocalFile = true
+                occupiedFileId = video.id
                 prepareLocalFile(video, localPath, startPosMs, autoplay)
                 return@launch
             }
@@ -758,6 +830,7 @@ class TiTubePlayerController(
         track: MusicTrack,
         targetPresentation: PlayerPresentation,
         resumeSeconds: Double,
+        autoplay: Boolean = true,
     ) {
         val token = UUID.randomUUID()
         generation = token
@@ -766,6 +839,7 @@ class TiTubePlayerController(
         suppressedSponsorRanges.clear()
         activeResolvedStream = null
         playingLocalFile = false
+        releaseLocal()
 
         val video = track.toVideoSummary()
         val wantAudioOnly = _state.value.musicVisualMode == MusicVisualMode.SONG
@@ -790,7 +864,7 @@ class TiTubePlayerController(
         }
 
         scope.launch { recordMusicPlay(track) }
-        fetchSponsorSegmentsAsync(track.id, isMusic = true, token = token)
+        if (!downloadedQueue) fetchSponsorSegmentsAsync(track.id, isMusic = true, token = token)
 
         resolveJob = scope.launch {
             val startPosMs = (resumeSeconds * 1000.0).toLong().coerceAtLeast(0L)
@@ -798,10 +872,15 @@ class TiTubePlayerController(
             if (localPath != null && File(localPath).exists()) {
                 if (generation != token) return@launch
                 playingLocalFile = true
-                prepareLocalFile(video, localPath, startPosMs, autoplay = true)
+                occupiedFileId = video.id
+                prepareLocalFile(video, localPath, startPosMs, autoplay = autoplay)
                 return@launch
             }
 
+            if (downloadedQueue) {
+                if (generation == token) close()
+                return@launch
+            }
             try {
                 if (wantAudioOnly) {
                     val audio = resolver.resolveAudioOnly(track.id)
@@ -811,7 +890,7 @@ class TiTubePlayerController(
                     exoPlayer.setMediaSource(source, startPosMs)
                     applyEffectiveSpeed()
                     exoPlayer.prepare()
-                    exoPlayer.playWhenReady = true
+                    exoPlayer.playWhenReady = autoplay
                 } else {
                     val resolved = resolver.resolve(track.id, settingsProvider().maxHeight)
                     if (generation != token) return@launch
@@ -825,7 +904,7 @@ class TiTubePlayerController(
                         selectedAudioId = defaultAudio?.id,
                         audioOnly = false,
                         startPositionMs = startPosMs,
-                        autoplay = true,
+                        autoplay = autoplay,
                     )
                 }
             } catch (e: Exception) {
@@ -1009,6 +1088,21 @@ class TiTubePlayerController(
         val s = _state.value
         val cur = s.current ?: return
         if (s.mode == PlaybackMode.MUSIC) {
+            if (downloadedQueue) {
+                if (s.repeatMode == RepeatMode.ONE && offlineFilePath(cur.id) != null) {
+                    seekTo(0.0)
+                    exoPlayer.play()
+                } else {
+                    releaseLocal()
+                    nextTrack()
+                }
+                return
+            }
+            if (playingLocalFile && offlineFilePath(cur.id) == null) {
+                val next = (s.currentQueueIndex ?: 0) + 1
+                if (next in s.queue.indices) playQueueIndex(next) else close()
+                return
+            }
             when (s.repeatMode) {
                 RepeatMode.ONE -> {
                     seekTo(0.0)
@@ -1045,9 +1139,10 @@ class TiTubePlayerController(
         val curIdx = s.currentQueueIndex ?: 0
         if (!playFirstOnArrival && s.queue.size - curIdx > 3) return
         radioFetchJob?.cancel()
+        val request = generation
         radioFetchJob = scope.launch {
             val incoming = runCatching { fetchRadioQueue(videoId) }.getOrDefault(emptyList())
-            if (incoming.isEmpty()) return@launch
+            if (generation != request || downloadedQueue || !state.value.autoRadioEnabled || incoming.isEmpty()) return@launch
             val curState = _state.value
             val existingIds = curState.queue.map { it.id }.toSet()
             val toAppend = incoming.filter { it.id !in existingIds }
@@ -1055,7 +1150,7 @@ class TiTubePlayerController(
             val startIndex = curState.queue.size
             val updated = curState.queue + toAppend
             originalQueue = updated
-            updateState { it.copy(queue = updated) }
+            updateState { it.copy(queue = updated, radioStartIndex = it.radioStartIndex ?: startIndex) }
             if (playFirstOnArrival) {
                 playQueueIndex(startIndex)
             }
@@ -1095,4 +1190,11 @@ class TiTubePlayerController(
     companion object {
         private const val TAG = "TiTubePlayer"
     }
+}
+
+internal fun PlaybackState.nextLocalIndex(backward: Boolean = false, available: (String) -> Boolean): Int? {
+    val index = currentQueueIndex ?: return null
+    val order = if (backward) queue.indices.reversed() else queue.indices
+    return order.firstOrNull { (if (backward) it < index else it > index) && available(queue[it].id) }
+        ?: if (repeatMode == RepeatMode.ALL) order.firstOrNull { available(queue[it].id) } else null
 }

@@ -76,9 +76,10 @@ struct CompactTabShell: View {
                     player: player,
                     settings: settings,
                     bottomInset: reservedHeight,
-                    resetTrigger: navigation.musicResetTrigger
+                    resetTrigger: navigation.musicResetTrigger,
+                    onSettings: { navigation.showSettings = true }
                 )
-                .toolbar { AppToolbar(services: services, navigation: navigation) }
+                .toolbar { AppToolbar(services: services, navigation: navigation, isMusic: true) }
             }
             .tabItem { Label("Music", systemImage: "music.note") }
             .tag(Tab.music)

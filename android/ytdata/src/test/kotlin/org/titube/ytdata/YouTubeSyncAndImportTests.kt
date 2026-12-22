@@ -75,6 +75,8 @@ class YouTubeSyncAndImportTests {
         var importedLikesCount = 0
         var importedPlaylistsCount = 0
         val fakeMusicStore = object : MusicLibraryStore {
+            override val followedArtists = MutableStateFlow(emptyList<org.titube.core.MusicArtist>())
+            override suspend fun setFollowed(artist: org.titube.core.MusicArtist, followed: Boolean) = Unit
             override val likedTracks: StateFlow<List<MusicTrack>> = MutableStateFlow(emptyList())
             override val musicHistory: StateFlow<List<MusicTrack>> = MutableStateFlow(emptyList())
             override val playlists: StateFlow<List<MusicPlaylist>> = MutableStateFlow(emptyList())

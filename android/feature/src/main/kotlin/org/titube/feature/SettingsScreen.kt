@@ -90,6 +90,7 @@ fun SettingsScreen(
     accountCallbacks: AccountUiCallbacks?,
     versionLabel: String,
     onBack: () -> Unit,
+    onOpenMusicManager: () -> Unit,
     onOpenTvSettings: () -> Unit,
     onOpenSubscribedChannels: () -> Unit,
     onOpenSubscriptionsFeed: () -> Unit,
@@ -382,6 +383,11 @@ fun SettingsScreen(
                             onCheckedChange = { v -> scope.launch { settingsStore.update { it.copy(downloadLikedMusicOnWiFi = v) } } },
                         )
                         HorizontalDivider(color = colors.hairline)
+                        SettingsNavRow(
+                            title = stringResource(R.string.music_manage_downloads),
+                            trailing = trackCount(offlineState?.musicDownloads.orEmpty().size),
+                            onClick = onOpenMusicManager,
+                        )
                         SettingsInfoRow(
                             title = stringResource(R.string.settings_offline_videos),
                             value = PlaybackDurationFormat.formatBytes(offlineState?.totalBytes ?: 0L),

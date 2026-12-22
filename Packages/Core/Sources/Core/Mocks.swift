@@ -481,7 +481,8 @@ public struct MockMusicCatalog: MusicCatalog {
             id: "UC0000000000000000000002",
             name: "Neon Pulse",
             subtitle: "Synthwave",
-            topTracks: [sampleTracks[1], sampleTracks[3]]
+            topTracks: [sampleTracks[1], sampleTracks[3]],
+            albums: [MusicAlbum(id: "MPREb_mock", title: "Nightcall Sessions", artist: "Neon Pulse", year: "2023")]
         ),
         MusicArtist(
             id: "UC0000000000000000000005",
@@ -566,13 +567,22 @@ public struct MockMusicCatalog: MusicCatalog {
     }
 
     public func album(id: String) async throws -> MusicAlbum {
-        MusicAlbum(id: id, title: String(localized: "Album"), artist: String(localized: "Artist"), tracks: Array(Self.sampleTracks.prefix(4)))
+        if id == "MPREb_mock" {
+            return MusicAlbum(id: id, title: "Nightcall Sessions", artist: "Neon Pulse", year: "2023", tracks: [Self.sampleTracks[1]])
+        }
+        return MusicAlbum(id: id, title: String(localized: "Album"), artist: String(localized: "Artist"), tracks: Array(Self.sampleTracks.prefix(4)))
     }
 }
 
 @MainActor
 @Observable
 public final class InMemoryMusicLibraryStore: MusicLibraryStore {
+    private var artists: [MusicArtist] = []
+    public func followedArtists() -> [MusicArtist] { artists }
+    public func setFollowed(_ followed: Bool, artist: MusicArtist) {
+        artists.removeAll { $0.id == artist.id }
+        if followed { artists.insert(artist, at: 0) }
+    }
     private var liked: [MusicTrack] = []
     private var history: [MusicTrack] = []
     private var userPlaylists: [MusicPlaylist] = []

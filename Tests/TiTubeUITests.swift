@@ -115,6 +115,7 @@ final class TiTubeUITests: XCTestCase {
         app.launch()
         let music = app.buttons["ipad.tab.music"].exists ? app.buttons["ipad.tab.music"] : app.tabBars.buttons["Music"]
         music.tap()
+        app.buttons["My Music"].tap()
         let playlist = app.buttons.containing(.staticText, identifier: "Walk").firstMatch
         XCTAssertTrue(playlist.waitForExistence(timeout: 5))
         playlist.tap()
@@ -199,6 +200,69 @@ final class TiTubeUITests: XCTestCase {
     }
 
     @MainActor
+    func testFrenchMusicLibraryAndOfflineAccess() {
+        let app = makeApp()
+        app.launchArguments = ["--ui-testing", "--ui-testing-tv", "--ui-testing-offline",
+                               "-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR", "-AppleInterfaceStyle", "Dark"]
+        app.launch()
+        app.tabBars.buttons["Musique"].tap()
+        app.buttons["Ma musique"].tap()
+        let card = app.buttons["music.library.downloads"]
+        XCTAssertTrue(card.waitForExistence(timeout: 5))
+        XCTAssertTrue(card.label.contains("Hors connexion"))
+        capture(app, name: "music-library-fr")
+        card.tap()
+        XCTAssertTrue(app.buttons["music.downloads.manage"].waitForExistence(timeout: 5))
+        capture(app, name: "music-offline-fr")
+    }
+
+    @MainActor
+    func testMusicOfflineCardAndSearchOverlay() {
+        let app = makeApp()
+        app.launchArguments += ["--ui-testing-tv", "--ui-testing-offline", "--ui-testing-playlist"]
+        app.launch()
+        app.tabBars.buttons["Music"].tap()
+        app.buttons["My Music"].tap()
+        let card = app.buttons["music.library.downloads"]
+        XCTAssertTrue(card.waitForExistence(timeout: 5))
+        let search = app.buttons["music.searchButton"]
+        let settings = app.buttons["navigation.settings"]
+        XCTAssertTrue(search.isHittable && settings.isHittable)
+        XCTAssertLessThan(search.frame.midX, settings.frame.midX)
+        capture(app, name: "music-library-en")
+        app.buttons["music.offline.play"].tap()
+        XCTAssertTrue(app.buttons["music.miniExpand"].waitForExistence(timeout: 5))
+        app.buttons["music.searchButton"].tap()
+        let field = app.textFields["music.search.field"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.typeText("Neon Pulse\n")
+        app.buttons["Artists"].tap()
+        let artist = app.buttons.containing(.staticText, identifier: "Neon Pulse").firstMatch
+        XCTAssertTrue(artist.waitForExistence(timeout: 5))
+        artist.tap()
+        let follow = app.buttons["music.artist.follow"]
+        XCTAssertTrue(follow.waitForExistence(timeout: 5))
+        follow.tap()
+        XCTAssertTrue(app.buttons["Following"].exists || follow.label == "Following")
+        let album = app.buttons.containing(.staticText, identifier: "Nightcall Sessions").firstMatch
+        XCTAssertTrue(album.waitForExistence(timeout: 5))
+        album.tap()
+        XCTAssertTrue(app.staticTexts["Nightcall Sessions"].waitForExistence(timeout: 5))
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(follow.waitForExistence(timeout: 5))
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertEqual(field.value as? String, "Neon Pulse")
+        capture(app, name: "music-search-return")
+        app.buttons["music.search.close"].tap()
+        XCTAssertTrue(card.waitForExistence(timeout: 5))
+        card.tap()
+        capture(app, name: "music-offline-en")
+        app.buttons["music.downloads.manage"].tap()
+        XCTAssertTrue(app.buttons["Select all"].waitForExistence(timeout: 5))
+        capture(app, name: "music-management")
+    }
+
+    @MainActor
     func testMusicTabPlaysTrackShowsMiniBarAndExpandsToFullPlayer() {
         let app = makeApp()
         app.launch()
@@ -221,6 +285,7 @@ final class TiTubeUITests: XCTestCase {
         XCTAssertTrue(minimize.waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["music.player.mode.song"].exists)
         XCTAssertTrue(app.buttons["music.player.mode.video"].exists)
+        capture(app, name: "music-player")
 
         minimize.tap()
         XCTAssertTrue(miniExpand.waitForExistence(timeout: 5))
@@ -233,6 +298,7 @@ final class TiTubeUITests: XCTestCase {
         app.launch()
         let pad = app.buttons["ipad.tab.music"]
         (pad.exists ? pad : app.tabBars.buttons["Music"]).tap()
+        app.buttons["My Music"].tap()
         let playlist = app.buttons.containing(.staticText, identifier: "Walk").firstMatch
         XCTAssertTrue(playlist.waitForExistence(timeout: 8))
         playlist.tap()

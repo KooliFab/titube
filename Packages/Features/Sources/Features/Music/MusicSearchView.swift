@@ -13,8 +13,9 @@ struct MusicSearchView: View {
     let onOpenAlbum: (MusicAlbum) -> Void
     let onAddTrackToPlaylist: (MusicTrack) -> Void
 
-    @State private var query = ""
-    @State private var filter: MusicSearchFilter = .all
+    @State var query: String
+    @State var filter: MusicSearchFilter
+    @State private var lastSearch: String?
     @State private var results = CatalogResults<MusicSearchResult>(id: \.id)
     @FocusState private var fieldFocused: Bool
 
@@ -23,7 +24,7 @@ struct MusicSearchView: View {
     @Environment(\.pureBlackDarkMode) private var pureBlack
 
     private var offlineIDs: Set<String> {
-        Set((offline?.savedVideos ?? []).map(\.id))
+        Set((offline?.musicDownloads ?? []).map(\.id))
     }
 
     private var tracksInResults: [MusicTrack] {
@@ -122,6 +123,14 @@ struct MusicSearchView: View {
                     Label("Search unavailable", systemImage: "wifi.exclamationmark")
                 } description: {
                     Text("Unable to load music results.")
+                    let local = offline?.downloadedTracks.filter {
+                        ($0.title + " " + $0.artist).localizedCaseInsensitiveContains(trimmed)
+                    } ?? []
+                    ForEach(local.prefix(5)) { track in
+                        Button(track.title) {
+                            player.playDownloadedMusic([track] + local.filter { $0.id != track.id }, shuffled: false)
+                        }
+                    }
                 } actions: {
                     Button("Retry") {
                         Task { await runSearch(term: trimmed, activeFilter: filter, debounce: .zero) }
@@ -144,14 +153,18 @@ struct MusicSearchView: View {
         .navigationTitle("Music Search")
         .titubeInlineNavigationTitle()
         .onAppear {
-            fieldFocused = true
+            if query.isEmpty { fieldFocused = true }
         }
         .task(id: "\(trimmed)|\(filter.rawValue)") {
             guard !trimmed.isEmpty else {
                 results.clear()
+                lastSearch = nil
                 return
             }
+            let key = "\(trimmed)|\(filter.rawValue)"
+            guard lastSearch != key else { return }
             await runSearch(term: trimmed, activeFilter: filter, debounce: .milliseconds(300))
+            if !Task.isCancelled { lastSearch = key }
         }
     }
 
@@ -245,7 +258,7 @@ struct MusicSearchView: View {
                 Button("Add to playlist…", systemImage: "text.badge.plus") { onAddTrackToPlaylist(track) }
                 if let offline, !offlineIDs.contains(track.id) {
                     Button("Download audio (.m4a)", systemImage: "arrow.down.circle") {
-                        offline.enqueue(track.videoSummary, quality: .audioOnly)
+                        offline.enqueueMusic(track, automatic: false)
                     }
                 }
             }

@@ -4,7 +4,7 @@ import SwiftUI
 
 /// The screens the Music library opens from its home.
 enum MusicLibraryDestination: Hashable, Identifiable {
-    case liked, playlists, downloads, recent
+    case liked, playlists, downloads, recent, manage
 
     var id: Self { self }
 }
@@ -40,10 +40,11 @@ struct MusicLibraryTrackRows: View {
     let player: any PlayerControlling
     let onAddTrackToPlaylist: (MusicTrack) -> Void
 
+    var downloaded = false
     @Environment(\.offlineLibrary) private var offline
 
     var body: some View {
-        let offlineIDs = Set((offline?.savedVideos ?? []).map(\.id))
+        let offlineIDs = Set((offline?.musicDownloads ?? []).map(\.id))
         LazyVStack(spacing: 4) {
             ForEach(tracks) { track in
                 MusicTrackRow(
@@ -53,7 +54,11 @@ struct MusicLibraryTrackRows: View {
                     isOffline: offlineIDs.contains(track.id),
                     isLiked: musicLibrary.isTrackLiked(videoID: track.id),
                     onPlay: {
-                        player.playMusic(track, queue: tracks, startExpanded: false)
+                        if downloaded, let index = tracks.firstIndex(where: { $0.id == track.id }) {
+                            player.playDownloadedMusic(Array(tracks[index...]) + Array(tracks[..<index]), shuffled: false)
+                        } else {
+                            player.playMusic(track, queue: tracks, startExpanded: false)
+                        }
                     }
                 ) {
                     Button("Play next", systemImage: "text.insert") {
@@ -73,7 +78,7 @@ struct MusicLibraryTrackRows: View {
                             }
                         } else {
                             Button("Download audio (.m4a)", systemImage: "arrow.down.circle") {
-                                offline.enqueue(track.videoSummary, quality: .audioOnly)
+                                offline.enqueueMusic(track, automatic: false)
                             }
                         }
                     }
@@ -274,7 +279,7 @@ struct MusicTrackListScreen: View {
     }
 
     private func header(_ tracks: [MusicTrack]) -> some View {
-        let savedIDs = Set((offline?.savedVideos ?? []).map(\.id))
+        let savedIDs = Set((offline?.musicDownloads ?? []).map(\.id))
         let saved = Set(tracks.map(\.id)).intersection(savedIDs).count
         let countText = tracks.count == 1 ? String(localized: "1 track") : String(localized: "\(tracks.count) tracks")
         return VStack(alignment: .leading, spacing: 12) {
@@ -427,6 +432,8 @@ struct MusicDownloadsView: View {
 
     @Environment(\.offlineLibrary) private var offline
     @Environment(\.colorScheme) private var colorScheme
+    var onManage: () -> Void
+    var onSearch: () -> Void
     @State private var showAllActive = false
     @State private var expandedFailure: String?
     @State private var savedTab: SavedTab = .tracks
@@ -447,25 +454,22 @@ struct MusicDownloadsView: View {
             .padding(.bottom, bottomInset + 24)
         }
         .titubeCanvasBackground()
-        .navigationTitle("Downloads")
+        .navigationTitle("Offline")
         .titubeInlineNavigationTitle()
         .accessibilityIdentifier("music.downloads")
     }
 
     @ViewBuilder private func content(_ offline: any OfflineLibrary) -> some View {
-        let jobs = offline.jobs.filter { $0.quality.isAudioOnly }
+        let jobs = offline.jobs.filter { $0.musicTrack != nil }
         let active = jobs.filter { !$0.state.canRetry }
         let failures = MusicDownloadFailureGroup.groups(jobs)
-        let saved = offline.savedVideos
-            .filter { $0.quality.isAudioOnly }
-            .sorted { $0.savedAt > $1.savedAt }
+        let saved = offline.musicDownloads
 
-        Text(verbatim: Self.summary(saved))
-            .font(.subheadline)
-            .foregroundStyle(.secondary)
-            .padding(.horizontal, 16)
-
-        automaticCard
+        MusicLibrarySectionHeader("On this device") {
+            Button("Manage", action: onManage).accessibilityIdentifier("music.downloads.manage")
+        }
+        Text(verbatim: OfflineMusicCard.summary(offline.downloadedTracks))
+            .font(.subheadline).foregroundStyle(.secondary).padding(.horizontal, 16)
 
         if !active.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
@@ -504,8 +508,8 @@ struct MusicDownloadsView: View {
         }
 
         VStack(alignment: .leading, spacing: 10) {
-            MusicLibrarySectionHeader("On this device")
             if saved.isEmpty {
+                Button("Search music", action: onSearch).padding(.horizontal, 16)
                 Text("Tap \"Audio .m4a\" on a track or playlist to listen offline.")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
@@ -519,14 +523,14 @@ struct MusicDownloadsView: View {
 
                 switch savedTab {
                 case .tracks:
-                    let tracks = saved.map { MusicTrack(video: $0.video) }
+                    let tracks = saved.compactMap(\.musicTrack)
                     MusicPlayButtons(tracks: tracks, player: player, downloaded: true)
                         .padding(.horizontal, 16)
                     MusicLibraryTrackRows(
                         tracks: tracks,
                         musicLibrary: musicLibrary,
                         player: player,
-                        onAddTrackToPlaylist: onAddTrackToPlaylist
+                        onAddTrackToPlaylist: onAddTrackToPlaylist, downloaded: true
                     )
                     .padding(.horizontal, 16)
                 case .playlists:
@@ -543,9 +547,7 @@ struct MusicDownloadsView: View {
                                 MusicPlaylistRow(playlist: playlist, onOpen: { onOpenPlaylist(playlist) }) {
                                     Button("Remove downloads", systemImage: "trash", role: .destructive) {
                                         TiTubeHaptics.warning()
-                                        for track in playlist.tracks where savedIDs.contains(track.id) {
-                                            offline.remove(videoID: track.id)
-                                        }
+                                        offline.removeMusic(ids: savedIDs.intersection(playlist.tracks.map(\.id)))
                                     }
                                 }
                                 if playlist.id != playlists.last?.id { Divider().padding(.leading, 76) }
@@ -556,24 +558,6 @@ struct MusicDownloadsView: View {
                 }
             }
         }
-    }
-
-    private var automaticCard: some View {
-        @Bindable var settings = settings
-        return Toggle(isOn: $settings.downloadLikedMusicOnWiFi) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Download liked songs on Wi-Fi")
-                    .font(.subheadline.weight(.semibold))
-                Text("Each song you like is saved, never over cellular data.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-        }
-        .tint(TiTubeColors.accent(colorScheme: colorScheme))
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .musicCard()
-        .accessibilityIdentifier("music.liked.autoDownload")
     }
 
     private func failureCard(_ group: MusicDownloadFailureGroup, offline: any OfflineLibrary) -> some View {

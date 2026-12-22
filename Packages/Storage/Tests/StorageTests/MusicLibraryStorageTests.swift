@@ -17,6 +17,10 @@ import Testing
     let trackB = MusicTrack(id: "dQw4w9WgXcQ", title: "Lofi Rain", artist: "Studio Lofi", duration: 198)
 
     let store = try SwiftDataLibraryStore(url: url)
+    let artist = MusicArtist(id: "artist-a", name: "M83")
+    store.setFollowed(true, artist: artist)
+    store.setFollowed(true, artist: artist)
+    store.setFollowed(true, artist: MusicArtist(id: "artist-b", name: "M83"))
     store.setLiked(true, track: trackA)
     store.recordMusicPlay(trackA)
     store.recordMusicPlay(trackB)
@@ -33,6 +37,9 @@ import Testing
 
     // Reopen from disk to verify SwiftData persistence
     let reopened = try SwiftDataLibraryStore(url: url)
+    #expect(Set(reopened.followedArtists().map(\.id)) == ["artist-a", "artist-b"])
+    reopened.setFollowed(false, artist: artist)
+    #expect(reopened.followedArtists().map(\.id) == ["artist-b"])
     #expect(reopened.isTrackLiked(videoID: trackA.id))
     #expect(reopened.likedTracks().first?.title == "Midnight City")
     #expect(reopened.musicHistory().map(\.id) == [trackB.id, trackA.id])

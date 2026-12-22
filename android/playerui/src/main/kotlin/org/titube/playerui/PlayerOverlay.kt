@@ -64,6 +64,8 @@ import org.titube.designsystem.VideoThumbnail
 
 @Composable
 fun PlayerOverlay(
+    onArtist: (MusicTrack) -> Unit,
+    onAlbum: (MusicTrack) -> Unit,
     player: PlayerControlling,
     exoPlayer: Player?,
     catalog: VideoCatalog,
@@ -126,6 +128,9 @@ fun PlayerOverlay(
         PlayerPresentation.EXPANDED -> {
             if (state.mode == PlaybackMode.MUSIC) {
                 MusicFullPlayerView(
+                    onArtist = onArtist,
+                    onAlbum = onAlbum,
+                    offline = offline,
                     player = player,
                     exoPlayer = exoPlayer,
                     state = state,

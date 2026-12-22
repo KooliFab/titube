@@ -11,6 +11,8 @@ enum MusicCatalogParser {
         var seenTrackIDs = Set<String>()
         var playlists: [MusicPlaylist] = []
         var seenPlaylistIDs = Set<String>()
+        var albums: [MusicAlbum] = []
+        var seenAlbumIDs = Set<String>()
         var artists: [MusicArtist] = []
         var seenArtistIDs = Set<String>()
 
@@ -51,15 +53,7 @@ enum MusicCatalogParser {
                     playlists.append(playlist)
                 }
             case let .album(album):
-                if seenPlaylistIDs.insert(album.id).inserted {
-                    playlists.append(MusicPlaylist(
-                        id: album.id,
-                        title: album.title,
-                        subtitle: [album.artist, album.year].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "),
-                        artworkURL: album.artworkURL,
-                        tracks: album.tracks
-                    ))
-                }
+                if seenAlbumIDs.insert(album.id).inserted { albums.append(album) }
             case let .artist(artist):
                 if seenArtistIDs.insert(artist.id).inserted {
                     artists.append(artist)
@@ -71,6 +65,7 @@ enum MusicCatalogParser {
             moods: moods,
             quickPicks: Array(quickPicks.prefix(32)),
             featuredPlaylists: Array(playlists.prefix(16)),
+            featuredAlbums: Array(albums.prefix(16)),
             featuredArtists: Array(artists.prefix(12))
         )
     }
@@ -209,6 +204,20 @@ enum MusicCatalogParser {
         )
     }
 
+    // Keep related releases separate from the general recommendations on an album page.
+    private static func linkedItems(_ root: JSONNode, headings: Set<String>) -> [MusicSearchResult] {
+        var seen = Set<String>()
+        var links: [MusicSearchResult] = []
+        for shelf in collectNodes(named: "musicCarouselShelfRenderer", in: root) {
+            let title = shelf["header"]["musicCarouselShelfBasicHeaderRenderer"]["title"].text
+            guard let title, headings.contains(title.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()) else { continue }
+            for node in collectNodes(named: "musicTwoRowItemRenderer", in: shelf["contents"]) {
+                if let link = parseTwoRowItem(node), seen.insert(link.id).inserted { links.append(link) }
+            }
+        }
+        return links
+    }
+
     static func parseAlbum(_ root: JSONNode, id: String) -> MusicAlbum {
         let header = extractHeader(from: root)
         let tracks = parseTracks(root).map { track -> MusicTrack in
@@ -216,17 +225,26 @@ enum MusicCatalogParser {
             if copy.album == nil { copy.album = header.title }
             if copy.albumID == nil { copy.albumID = id }
             if copy.artworkURL == nil { copy.artworkURL = header.artworkURL }
-            if copy.artist.isEmpty, let subtitle = header.subtitle { copy.artist = subtitle }
+            if copy.artist.isEmpty {
+                copy.artist = header.artist ?? ""
+                copy.artistID = header.artistID
+            }
             return copy
         }
-        return MusicAlbum(
+        var result = MusicAlbum(
             id: id,
             title: header.title ?? String(localized: "Album"),
-            artist: header.subtitle ?? tracks.first?.artist ?? "",
+            artist: header.artist ?? tracks.first?.artist ?? "",
+            artistID: header.artistID ?? (header.artist == nil ? tracks.first?.artistID : nil),
             year: header.year,
             artworkURL: header.artworkURL ?? tracks.first?.artworkURL,
             tracks: tracks
         )
+        result.otherVersions = linkedItems(root, headings: ["other versions", "autres versions"]).compactMap {
+            if case let .album(album) = $0, album.id != id { return album }
+            return nil
+        }
+        return result
     }
 
     static func parseArtist(_ root: JSONNode, id: String) -> MusicArtist {
@@ -239,7 +257,7 @@ enum MusicCatalogParser {
                 albums.append(album)
             }
         }
-        return MusicArtist(
+        var result = MusicArtist(
             id: id,
             name: header.title ?? String(localized: "Artist"),
             avatarURL: header.artworkURL,
@@ -247,6 +265,13 @@ enum MusicCatalogParser {
             topTracks: topTracks,
             albums: albums
         )
+        result.similarArtists = linkedItems(root, headings: [
+            "fans might also like", "similar artists", "artistes similaires", "les fans aiment aussi"
+        ]).compactMap {
+            if case let .artist(artist) = $0, artist.id != id { return artist }
+            return nil
+        }
+        return result
     }
 
     // MARK: - Internal Renderers
@@ -513,6 +538,8 @@ enum MusicCatalogParser {
     }
 
     private struct HeaderMetadata {
+        var artist: String?
+        var artistID: String?
         var title: String?
         var subtitle: String?
         var year: String?
@@ -532,6 +559,7 @@ enum MusicCatalogParser {
             let title = header["title"].text
             let subtitleRuns = header["subtitle"]["runs"].array
             let meta = parseMetadataRuns(subtitleRuns)
+            let byline = parseMetadataRuns(header["straplineTextOne"]["runs"].array)
             let subtitleText = meta.artist.isEmpty
                 ? subtitleRuns.compactMap { $0["text"].string }.joined()
                 : meta.artist
@@ -539,6 +567,8 @@ enum MusicCatalogParser {
                 ?? bestThumbnail(from: header["thumbnail"]["croppedSquareThumbnailRenderer"]["thumbnail"]["thumbnails"])
             if title != nil || artwork != nil {
                 return HeaderMetadata(
+                    artist: byline.artist.isEmpty ? (meta.artist.isEmpty ? nil : meta.artist) : byline.artist,
+                    artistID: byline.artistID ?? meta.artistID,
                     title: title,
                     subtitle: subtitleText.isEmpty ? nil : subtitleText,
                     year: meta.year,

@@ -36,6 +36,21 @@ struct LikedMusicOfflineSyncTests {
         #expect(offline.enqueued.count == LikedMusicOfflineSync.batchSize + 1)
     }
 
+    @Test func manualRemovalSurvivesNetworkChangesAndReliking() {
+        let library = InMemoryMusicLibraryStore()
+        let offline = OfflineLibrarySpy()
+        offline.excludedMusicIDs = [ids[0]]
+        let network = NetworkStub(isUnmetered: true)
+        liked(library, [ids[0]])
+        let sync = LikedMusicOfflineSync(music: library, offline: offline, network: network, isEnabled: { true })
+        network.set(unmetered: false)
+        library.setLiked(false, track: MusicTrack(id: ids[0], title: "A"))
+        liked(library, Array(ids.prefix(2)))
+        network.set(unmetered: true)
+        sync.reconcile()
+        #expect(offline.enqueued.map(\.id) == [ids[1]])
+    }
+
     @Test func skipsSavedAndFailedSongs() {
         let library = InMemoryMusicLibraryStore()
         liked(library, Array(ids.prefix(3)))
@@ -126,6 +141,7 @@ private final class NetworkStub: UnmeteredNetworkObserving {
 private final class OfflineLibrarySpy: OfflineLibrary {
     struct Request { let id: String; let quality: OfflineQuality; let wifiOnly: Bool }
 
+    var excludedMusicIDs: Set<String> = []
     var savedVideos: [OfflineVideo] = []
     var jobs: [OfflineJob] = []
     var errorMessage: String?

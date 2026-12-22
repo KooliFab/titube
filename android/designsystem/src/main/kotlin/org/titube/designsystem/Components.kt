@@ -414,6 +414,7 @@ fun MusicArtwork(
         if (!artworkUrl.isNullOrEmpty()) {
             AsyncImage(
                 model = artworkUrl,
+                error = androidx.compose.ui.graphics.vector.rememberVectorPainter(Icons.Filled.MusicNote),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),

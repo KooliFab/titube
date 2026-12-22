@@ -56,6 +56,14 @@ import Testing
                           },
                           {
                             "musicTwoRowItemRenderer": {
+                              "title": { "runs": [{ "text": "Studio Album" }] },
+                              "navigationEndpoint": { "browseEndpoint": { "browseId": "MPREb_test",
+                                "browseEndpointContextSupportedConfigs": { "browseEndpointContextMusicConfig": { "pageType": "MUSIC_PAGE_TYPE_ALBUM" } }
+                              } }
+                            }
+                          },
+                          {
+                            "musicTwoRowItemRenderer": {
                               "title": { "runs": [{ "text": "Deep Focus Mix" }] },
                               "subtitle": { "runs": [{ "text": "Playlist • TiTube" }] },
                               "navigationEndpoint": {
@@ -108,6 +116,8 @@ import Testing
     #expect(track.album == "Hurry Up")
     #expect(track.duration == 243)
     #expect(track.artworkURL?.absoluteString.contains("w544-h544") == true)
+    #expect(feed.featuredAlbums.first?.id == "MPREb_test")
+    #expect(feed.featuredPlaylists.count == 1)
     #expect(feed.featuredPlaylists.first?.id == "VLPL12345")
     #expect(feed.featuredArtists.first?.name == "Daft Punk")
 }
@@ -332,4 +342,37 @@ import Testing
     #expect(songs.first?.title == "The Son of Flynn")
     #expect(songs.first?.artist == "Daft Punk")
     #expect(songs.first?.artistID == "UC_kRDKYrUlrbtrSiyu5Tflg")
+}
+
+@Test func albumUsesLinkedBylineInsteadOfReleaseTypeAndYear() throws {
+    let fixture = """
+        {
+          "header": {"musicResponsiveHeaderRenderer": {
+            "title": {"runs": [{"text":"Studio record"}]},
+            "subtitle": {"runs": [{"text":"Album"},{"text":" • "},{"text":"2013"}]},
+            "straplineTextOne": {"runs": [{"text":"Studio artist","navigationEndpoint":{"browseEndpoint":{"browseId":"UCtestArtist"}}}]}
+          }}
+        }
+        """
+    let album = MusicCatalogParser.parseAlbum(JSONNode(try JSONSerialization.jsonObject(with: Data(fixture.utf8))), id: "MPREb_test")
+    #expect(album.artist == "Studio artist")
+    #expect(album.artistID == "UCtestArtist")
+    #expect(album.year == "2013")
+}
+
+@Test func relatedLinksRequireMatchingShelfAndType() throws {
+    let fixture = """
+    [{"musicCarouselShelfRenderer":{
+      "header":{"musicCarouselShelfBasicHeaderRenderer":{"title":{"runs":[{"text":"Other versions"}]}}},
+      "contents":[{"musicTwoRowItemRenderer":{"title":{"runs":[{"text":"Deluxe"}]},
+                   "navigationEndpoint":{"browseEndpoint":{"browseId":"MPREb_deluxe"}}}}]}},
+     {"musicCarouselShelfRenderer":{
+      "header":{"musicCarouselShelfBasicHeaderRenderer":{"title":{"runs":[{"text":"Similar artists"}]}}},
+      "contents":[{"musicTwoRowItemRenderer":{"title":{"runs":[{"text":"Second artist"}]},
+                   "navigationEndpoint":{"browseEndpoint":{"browseId":"UCsecond"}}}}]}}]
+    """
+    let root = JSONNode(try JSONSerialization.jsonObject(with: Data(fixture.utf8)))
+    #expect(MusicCatalogParser.parseAlbum(root, id: "MPREb_base").otherVersions?.first?.id == "MPREb_deluxe")
+    #expect(MusicCatalogParser.parseArtist(root, id: "UCfirst").similarArtists?.first?.id == "UCsecond")
+    #expect(MusicCatalogParser.parseArtist(root, id: "UCsecond").similarArtists?.isEmpty == true)
 }

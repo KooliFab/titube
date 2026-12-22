@@ -9,6 +9,15 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface TiTubeDao {
+    @Query("SELECT * FROM followed_artists ORDER BY followedAt DESC, catalogId ASC")
+    suspend fun artists(): List<FollowedArtistEntity>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun follow(artist: FollowedArtistEntity)
+
+    @Query("DELETE FROM followed_artists WHERE catalogId = :id")
+    suspend fun unfollow(id: String)
+
     // Subscriptions
     @Query("SELECT * FROM subscriptions ORDER BY addedAtEpochMs DESC, channelId ASC")
     suspend fun getAllSubscriptions(): List<SubscriptionEntity>

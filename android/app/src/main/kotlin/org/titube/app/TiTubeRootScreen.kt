@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
@@ -21,6 +22,7 @@ import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.automirrored.filled.LibraryBooks
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.PlayCircle
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Tab
@@ -68,6 +70,7 @@ import org.titube.feature.AddToMusicPlaylistSheet
 import org.titube.feature.ChannelScreen
 import org.titube.feature.LibraryScreen
 import org.titube.feature.MusicRootScreen
+import org.titube.feature.MusicNavigation
 import org.titube.feature.SearchScreen
 import org.titube.feature.SettingsScreen
 import org.titube.feature.SubscribedChannelsScreen
@@ -80,6 +83,7 @@ private enum class MainTab { VIDEOS, MUSIC, LIBRARY, TV }
 private sealed interface OverlayRoute {
     data object Search : OverlayRoute
     data object Settings : OverlayRoute
+    data object MusicDownloads : OverlayRoute
     data object SubscribedChannels : OverlayRoute
     data object SubscriptionsFeed : OverlayRoute
     data class Channel(val channel: ChannelSummary) : OverlayRoute
@@ -108,6 +112,8 @@ fun TiTubeRootScreen(
     val tvState by container.remoteTV.state.collectAsState()
     val syncState by container.subscriptionSync.state.collectAsState()
 
+    val musicNav = remember { MusicNavigation() }
+    val downloads by container.offlineLibrary.state.collectAsState()
     var currentTab by remember { mutableStateOf(MainTab.VIDEOS) }
     var overlayStack by remember { mutableStateOf<List<OverlayRoute>>(emptyList()) }
     var tvSheetPayload by remember { mutableStateOf<TvSheetPayload?>(null) }
@@ -194,7 +200,14 @@ fun TiTubeRootScreen(
                             onStreamToTv = { v -> tvSheetPayload = TvSheetPayload(listOf(v)) },
                         )
 
+                        OverlayRoute.MusicDownloads -> Box(Modifier.systemBarsPadding()) {
+                            org.titube.feature.MusicManager(
+                                container.offlineLibrary, container.settingsStore, miniBarReservedDp,
+                                onBack = { overlayStack = overlayStack.dropLast(1) },
+                            )
+                        }
                         OverlayRoute.Settings -> SettingsScreen(
+                            onOpenMusicManager = { pushOverlay(OverlayRoute.MusicDownloads) },
                             settingsStore = container.settingsStore,
                             library = container.libraryStore,
                             offline = container.offlineLibrary,
@@ -283,15 +296,23 @@ fun TiTubeRootScreen(
                                 colors = TopAppBarDefaults.topAppBarColors(containerColor = colors.canvas),
                                 title = { Text(tabLabel(currentTab)) },
                                 actions = {
-                                    IconButton(onClick = { pushOverlay(OverlayRoute.Search) }) {
-                                        Icon(Icons.Filled.Search, contentDescription = stringResource(R.string.nav_search))
-                                    }
                                     IconButton(onClick = { tvSheetPayload = TvSheetPayload(emptyList()) }) {
                                         Icon(
                                             imageVector = Icons.Filled.Tv,
                                             contentDescription = stringResource(R.string.tv_title),
                                             tint = if (tvState.isReachable) colors.accent else MaterialTheme.colorScheme.onSurface,
                                         )
+                                    }
+                                    val searching = currentTab == MainTab.MUSIC && musicNav.searching
+                                    IconButton(onClick = {
+                                        when {
+                                            searching -> musicNav.back()
+                                            currentTab == MainTab.MUSIC -> musicNav.search()
+                                            else -> pushOverlay(OverlayRoute.Search)
+                                        }
+                                    }) {
+                                        if (searching) Icon(Icons.Filled.Close, stringResource(R.string.music_close_search))
+                                        else Icon(Icons.Filled.Search, contentDescription = stringResource(R.string.nav_search))
                                     }
                                     IconButton(onClick = { pushOverlay(OverlayRoute.Settings) }) {
                                         Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.nav_settings))
@@ -331,6 +352,7 @@ fun TiTubeRootScreen(
                                 )
 
                                 MainTab.MUSIC -> MusicRootScreen(
+                                    navigation = musicNav,
                                     catalog = container.musicCatalog,
                                     musicLibrary = container.libraryStore,
                                     player = container.playerController,
@@ -369,7 +391,14 @@ fun TiTubeRootScreen(
 
         // Unified Player Overlay (Mini-Player / Expanded Video / Music Full / PiP)
         val miniBottomPadding = if (layoutMode.isWide || overlayStack.isNotEmpty()) 12.dp else 84.dp
+        fun showMusic() {
+            container.playerController.setPresentation(PlayerPresentation.MINIMIZED)
+            currentTab = MainTab.MUSIC
+            overlayStack = emptyList()
+        }
         PlayerOverlay(
+            onArtist = { showMusic(); musicNav.artist(it) },
+            onAlbum = { showMusic(); musicNav.album(it) },
             player = container.playerController,
             exoPlayer = container.playerController.exoPlayer,
             catalog = container.catalog,
@@ -388,6 +417,17 @@ fun TiTubeRootScreen(
             onStreamToTv = { videos, startSec -> tvSheetPayload = TvSheetPayload(videos, startSec) },
             onAddTrackToPlaylist = { trackForPlaylistSheet = it },
         )
+        if (!isInPiPMode && (downloads.canUndoRemoval || playerState.canRestoreQueue)) {
+            androidx.compose.material3.Button(
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = miniBottomPadding + 68.dp),
+                onClick = {
+                    if (downloads.canUndoRemoval) container.offlineLibrary.undoMusicRemoval()
+                    else container.playerController.restoreQueue()
+                },
+            ) {
+                Text(stringResource(if (downloads.canUndoRemoval) R.string.music_undo_removal else R.string.music_restore_queue))
+            }
+        }
     }
 
     // TV Receiver Modal Bottom Sheet
@@ -411,6 +451,13 @@ fun TiTubeRootScreen(
     // Add to Music Playlist Sheet
     trackForPlaylistSheet?.let { track ->
         AddToMusicPlaylistSheet(
+            onView = {
+                trackForPlaylistSheet = null
+                container.playerController.setPresentation(PlayerPresentation.MINIMIZED)
+                currentTab = MainTab.MUSIC
+                overlayStack = emptyList()
+                musicNav.playlist(it)
+            },
             track = track,
             musicLibrary = container.libraryStore,
             onDismiss = { trackForPlaylistSheet = null },

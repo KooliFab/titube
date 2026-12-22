@@ -82,11 +82,12 @@ public final class LikedMusicOfflineSync {
         let room = Self.batchSize - active
         guard room > 0 else { return }
         var known = Set(offline.savedVideos.map(\.id))
+        known.formUnion(offline.excludedMusicIDs)
         known.formUnion(offline.jobs.map(\.id))
         let missing = music.likedTracks().filter { YouTubeID.isValidVideo($0.id) && known.insert($0.id).inserted }
         for track in missing.prefix(room) {
             queued.insert(track.id)
-            offline.enqueue(track.videoSummary, quality: .audioOnly, wifiOnly: true)
+            offline.enqueueMusic(track, automatic: true)
         }
     }
 

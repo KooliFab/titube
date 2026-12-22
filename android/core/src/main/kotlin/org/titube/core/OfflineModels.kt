@@ -28,6 +28,7 @@ data class OfflineVideo(
     val quality: OfflineQuality,
     val byteCount: Long,
     val savedAtEpochMs: Long = System.currentTimeMillis(),
+    val musicTrack: MusicTrack? = null,
 ) {
     val id: String get() = video.id
 }
@@ -50,6 +51,7 @@ data class OfflineJob(
     val quality: OfflineQuality,
     val state: OfflineJobState,
     val replacesExisting: Boolean = false,
+    val musicTrack: MusicTrack? = null,
 ) {
     val id: String get() = video.id
 }

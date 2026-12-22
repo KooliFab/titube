@@ -159,7 +159,7 @@ final class AppServices {
                         MusicTrack(id: $0.element, title: "Track \($0.offset + 1)", artist: "Artist")
                     }
                     library.createPlaylist(title: "Walk", initialTracks: tracks)
-                    for track in tracks.prefix(2) { offlineDownloads?.enqueue(track.videoSummary, quality: .audioOnly) }
+                    for track in tracks.prefix(2) { offlineDownloads?.enqueueMusic(track, automatic: false) }
                 }
                 let client = RemoteTVClient(defaults: nil, tokenStore: nil) { try await receiver.respond($0) }
                 client.selectDevice(RemoteTVDevice.parseManualAddress("livingroom.test"))
@@ -234,6 +234,8 @@ final class AppServices {
             mediaCache: videoCache,
             journal: journal
         )
+        downloads.playingID = { [weak playback] in playback?.occupiedFileID }
+        playback.onFileReleased = { [weak downloads] in downloads?.finishRemovals() }
         catalog = YouTubeCatalog()
         self.musicCatalog = musicCatalog
         self.library = library
@@ -306,6 +308,12 @@ private final class OfflineLibraryFixture: OfflineLibrary {
         } else {
             savedVideos.append(OfflineVideo(video: video, quality: quality, byteCount: 1_024))
         }
+    }
+
+    func enqueueMusic(_ track: MusicTrack, automatic: Bool) {
+        enqueue(track.videoSummary, quality: .audioOnly)
+        if let i = savedVideos.firstIndex(where: { $0.id == track.id }) { savedVideos[i].musicTrack = track }
+        if let i = jobs.firstIndex(where: { $0.id == track.id }) { jobs[i].musicTrack = track }
     }
 
     func replace(_ video: VideoSummary, quality: OfflineQuality) {

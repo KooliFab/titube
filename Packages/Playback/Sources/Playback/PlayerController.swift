@@ -139,7 +139,38 @@ public final class PlayerController: PlayerControlling {
     @ObservationIgnored private var scrubLastDispatchedAt: ContinuousClock.Instant?
     @ObservationIgnored private var scrubSeekInFlight = false
     @ObservationIgnored private var scrubThrottleTask: Task<Void, Never>?
-    private var downloadedQueue = false
+    public private(set) var downloadedQueue = false
+    public private(set) var radioStartIndex: Int?
+    public var occupiedFileID: String? { playingLocalFile && !didEnd ? current?.id : nil }
+    @ObservationIgnored public var onFileReleased: (() -> Void)?
+    private struct PriorQueue {
+        let items: [Core.MusicTrack]
+        let index: Int
+        let local: Bool
+        let time: TimeInterval
+        let playing: Bool
+    }
+    private var priorQueue: PriorQueue?
+    @ObservationIgnored private var undoTask: Task<Void, Never>?
+    public var canRestoreQueue: Bool { priorQueue != nil }
+
+    public func restoreQueue() {
+        guard let prior = priorQueue else { return }
+        priorQueue = nil
+        if prior.local {
+            let items = prior.items.filter { offlineURL($0.id) != nil }
+            guard !items.isEmpty else { return }
+            playDownloadedMusic(items, shuffled: false)
+            if let index = items.firstIndex(where: { $0.id == prior.items[prior.index].id }), index != 0 {
+                playQueueIndex(index)
+            }
+        } else {
+            playMusic(prior.items[prior.index], queue: prior.items, startExpanded: false)
+        }
+        priorQueue = nil
+        if current?.id == prior.items[prior.index].id { seek(to: prior.time) }
+        if !prior.playing { pause() }
+    }
     private var playingLocalFile = false
     /// Resolves warm tabs' streams ahead of time; `nil` without tabs.
     @ObservationIgnored private let prefetcher: StreamPrefetcher?
@@ -261,6 +292,9 @@ public final class PlayerController: PlayerControlling {
         captureTabSnapshot()
         mode = .video
         musicVisualMode = .song
+        priorQueue = nil
+        downloadedQueue = false
+        radioStartIndex = nil
         queue = []
         originalQueue = []
         currentQueueIndex = nil
@@ -516,7 +550,18 @@ public final class PlayerController: PlayerControlling {
     public func playMusic(_ track: Core.MusicTrack, queue incomingQueue: [Core.MusicTrack] = [], startExpanded: Bool = false) {
         captureTabSnapshot()
         radioFetchTask?.cancel()
+        radioStartIndex = nil
+        let wasDownloaded = downloadedQueue
         downloadedQueue = false
+        if mode == .music, let index = currentQueueIndex, queue.indices.contains(index),
+           !queue.isEmpty, queue.map(\.id) != incomingQueue.map(\.id) {
+            priorQueue = PriorQueue(items: queue, index: index, local: wasDownloaded, time: position, playing: wantsPlayback)
+            undoTask?.cancel()
+            undoTask = Task { [weak self] in
+                do { try await Task.sleep(for: .seconds(5)) } catch { return }
+                self?.priorQueue = nil
+            }
+        }
         let resolvedQueue: [Core.MusicTrack]
         if incomingQueue.isEmpty {
             resolvedQueue = [track]
@@ -587,6 +632,8 @@ public final class PlayerController: PlayerControlling {
 
     public func playQueueIndex(_ index: Int) {
         guard queue.indices.contains(index) else { return }
+        if downloadedQueue && offlineURL(queue[index].id) == nil { return }
+        radioFetchTask?.cancel()
         mode = .music
         currentQueueIndex = index
         let track = queue[index]
@@ -641,6 +688,20 @@ public final class PlayerController: PlayerControlling {
             return
         }
         guard mode == .music, !queue.isEmpty, let index = currentQueueIndex else { return }
+        if downloadedQueue {
+            let remaining = queue.indices.filter { offlineURL(queue[$0].id) != nil }
+            if repeatMode == .one && remaining.contains(index) {
+                seek(to: 0)
+                setPlaying(true)
+            } else if let next = remaining.first(where: { $0 > index }) ?? (repeatMode == .all ? remaining.first : nil) {
+                playQueueIndex(next)
+            } else if offlineURL(queue[index].id) == nil {
+                close()
+            } else {
+                pause()
+            }
+            return
+        }
         if repeatMode == .one {
             seek(to: 0)
             setPlaying(true)
@@ -663,6 +724,13 @@ public final class PlayerController: PlayerControlling {
             return
         }
         guard mode == .music, !queue.isEmpty, let index = currentQueueIndex else { return }
+        if downloadedQueue && position <= 3 {
+            let options = queue.indices.filter { offlineURL(queue[$0].id) != nil }
+            if let previous = options.last(where: { $0 < index }) ?? (repeatMode == .all ? options.last : nil) {
+                playQueueIndex(previous)
+            } else { seek(to: 0) }
+            return
+        }
         if position > 3 {
             seek(to: 0)
             return
@@ -708,7 +776,7 @@ public final class PlayerController: PlayerControlling {
     }
 
     public func setMusicVisualMode(_ nextMode: MusicVisualMode) {
-        guard musicVisualMode != nextMode else { return }
+        guard !downloadedQueue, musicVisualMode != nextMode else { return }
         musicVisualMode = nextMode
         guard mode == .music, let track = currentTrack else { return }
         let resumeAt = position
@@ -864,11 +932,12 @@ public final class PlayerController: PlayerControlling {
         guard mode == .music, !downloadedQueue, autoRadioEnabled, let seedID = current?.id, let fetchRadioQueue else { return }
         radioFetchTask?.cancel()
         radioFetchTask = Task { [weak self] in
-            guard let tracks = try? await fetchRadioQueue(seedID), !Task.isCancelled, let self else { return }
+            guard let tracks = try? await fetchRadioQueue(seedID), !Task.isCancelled, let self, self.current?.id == seedID, !self.downloadedQueue, self.autoRadioEnabled else { return }
             let existingIDs = Set(self.queue.map(\.id))
             let additions = tracks.filter { !existingIDs.contains($0.id) }
             guard !additions.isEmpty else { return }
             let nextIndex = self.queue.count
+            if self.radioStartIndex == nil { self.radioStartIndex = nextIndex }
             self.queue.append(contentsOf: additions)
             self.originalQueue.append(contentsOf: additions)
             self.playQueueIndex(nextIndex)
@@ -1213,6 +1282,9 @@ public final class PlayerController: PlayerControlling {
         sleepTimerRemaining = nil
         mode = .video
         musicVisualMode = .song
+        priorQueue = nil
+        downloadedQueue = false
+        radioStartIndex = nil
         queue = []
         originalQueue = []
         currentQueueIndex = nil
@@ -1245,7 +1317,9 @@ public final class PlayerController: PlayerControlling {
         web?.onEvent = nil
         if usingFallback { web?.stop() }
         usingFallback = false
+        let released = playingLocalFile
         playingLocalFile = false
+        if released { onFileReleased?() }
         wantsPlayback = false
         isPlaying = false
         didEnd = false
@@ -1490,8 +1564,17 @@ public final class PlayerController: PlayerControlling {
         if duration > 0 { position = duration }
         persist()
         updateSystem()
+        if playingLocalFile { onFileReleased?() }
         if mode == .music {
-            if repeatMode == .one {
+            if downloadedQueue {
+                nextTrack()
+            } else if playingLocalFile, let id = current?.id, offlineURL(id) == nil {
+                if let index = currentQueueIndex, queue.indices.contains(index + 1) {
+                    playQueueIndex(index + 1)
+                } else {
+                    close()
+                }
+            } else if repeatMode == .one {
                 seek(to: 0)
                 setPlaying(true)
             } else if canPlayNext {

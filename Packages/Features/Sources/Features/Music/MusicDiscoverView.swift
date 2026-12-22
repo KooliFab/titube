@@ -8,12 +8,14 @@ struct MusicDiscoverView: View {
     let player: any PlayerControlling
     let bottomInset: CGFloat
     let onOpenPlaylist: (MusicPlaylist) -> Void
+    let onOpenAlbum: (MusicAlbum) -> Void
     let onOpenArtist: (MusicArtist) -> Void
     let onAddTrackToPlaylist: (MusicTrack) -> Void
     let onSwitchToOfflineLibrary: () -> Void
 
     @State private var selectedMood: MusicMood = .all
     @State private var feed = MusicHomeFeed()
+    @State private var suggestions: [MusicTrack] = []
     @State private var isLoading = false
     @State private var loadError: String?
     @State private var loadedMoodID: String?
@@ -24,11 +26,11 @@ struct MusicDiscoverView: View {
     @Environment(\.titubeLayoutMode) private var layoutMode
 
     private var offlineIDs: Set<String> {
-        Set((offline?.savedVideos ?? []).map(\.id))
+        Set((offline?.musicDownloads ?? []).map(\.id))
     }
 
     private var audioOfflineCount: Int {
-        (offline?.savedVideos ?? []).filter { $0.quality.isAudioOnly }.count
+        offline?.musicDownloads.count ?? 0
     }
 
     var body: some View {
@@ -42,7 +44,7 @@ struct MusicDiscoverView: View {
                 }
                 .padding(.top, 2)
 
-                if let loadError, feed.quickPicks.isEmpty {
+                if let loadError {
                     offlineOrErrorCard(message: loadError)
                         .padding(.horizontal, 16)
                 }
@@ -58,6 +60,24 @@ struct MusicDiscoverView: View {
                     .padding(.vertical, 48)
                 }
 
+                if !feed.featuredAlbums.isEmpty {
+                    MusicLibrarySectionHeader("Featured albums")
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        LazyHStack(alignment: .top, spacing: 14) {
+                            ForEach(feed.featuredAlbums) { album in
+                                Button { onOpenAlbum(album) } label: {
+                                    VStack(alignment: .leading, spacing: 6) {
+                                        MusicArtworkView(url: album.artworkURL, seed: album.id, cornerRadius: 14)
+                                            .frame(width: 146, height: 146)
+                                        Text(verbatim: album.title).font(.subheadline.bold()).lineLimit(2)
+                                        Text(verbatim: [album.artist, album.year].compactMap { $0 }.joined(separator: " · "))
+                                            .font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                                    }.frame(width: 146, alignment: .leading)
+                                }.buttonStyle(.plain)
+                            }
+                        }.padding(.horizontal, 16)
+                    }
+                }
                 if !feed.quickPicks.isEmpty {
                     quickPicksSection
                 }
@@ -67,6 +87,14 @@ struct MusicDiscoverView: View {
                     listenAgainSection(tracks: Array(recent.prefix(12)))
                 }
 
+                if !suggestions.isEmpty && selectedMood.id == MusicMood.all.id {
+                    VStack(alignment: .leading, spacing: 8) {
+                        MusicLibrarySectionHeader("More like this")
+                        MusicLibraryTrackRows(tracks: suggestions, musicLibrary: musicLibrary, player: player,
+                                              onAddTrackToPlaylist: onAddTrackToPlaylist)
+                            .padding(.horizontal, 16)
+                    }
+                }
                 if !feed.featuredPlaylists.isEmpty {
                     featuredPlaylistsSection
                 }
@@ -92,6 +120,13 @@ struct MusicDiscoverView: View {
         }
         .refreshable {
             await loadFeed(force: true)
+        }
+        .task(id: musicLibrary.musicHistory().first?.id) {
+            suggestions = []
+            guard let id = musicLibrary.musicHistory().first?.id else { return }
+            let related = try? await catalog.related(for: id)
+            guard !Task.isCancelled else { return }
+            suggestions = Array((related ?? []).filter { $0.id != id }.prefix(4))
         }
         .task(id: selectedMood.id) {
             await loadFeed(force: false)
@@ -363,7 +398,7 @@ struct MusicDiscoverView: View {
                 }
             } else {
                 Button("Download audio (.m4a)", systemImage: "arrow.down.circle") {
-                    offline.enqueue(track.videoSummary, quality: .audioOnly)
+                    offline.enqueueMusic(track, automatic: false)
                 }
             }
         }
@@ -379,6 +414,10 @@ struct MusicDiscoverView: View {
         do {
             let loaded = try await catalog.homeFeed(mood: targetMood.id == MusicMood.all.id ? nil : targetMood)
             guard !Task.isCancelled, selectedMood.id == targetMood.id else { return }
+            if loaded.quickPicks.isEmpty && loaded.featuredAlbums.isEmpty &&
+                loaded.featuredPlaylists.isEmpty && loaded.featuredArtists.isEmpty {
+                loadError = String(localized: "No results")
+            }
             feed = loaded
             loadedMoodID = targetMood.id
         } catch {

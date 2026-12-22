@@ -176,6 +176,11 @@ fun LibraryScreen(
                                     onRemove = { offline?.remove(item.id) },
                                 ),
                             )
+                            if (offline != null && item.quality.isAudioOnly && item.musicTrack == null) {
+                                androidx.compose.material3.TextButton(onClick = {
+                                    offline.enqueueMusic(org.titube.core.MusicTrack.fromVideo(item.video))
+                                }) { Text(stringResource(R.string.music_add_legacy)) }
+                            }
                         }
                     }
                 }

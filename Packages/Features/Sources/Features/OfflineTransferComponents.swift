@@ -85,6 +85,11 @@ struct OfflineCollectionContent: View {
     @ViewBuilder private func savedActions(_ saved: OfflineVideo, video: VideoSummary) -> some View {
         DownloadReplacementAction(saved: saved, offline: offline)
         if saved.quality.isAudioOnly, library is any MusicLibraryStore {
+            if saved.musicTrack == nil {
+                Button("Add to My Music", systemImage: "music.note.list") {
+                    offline.includeInMusic(videoID: saved.id)
+                }
+            }
             Button("Add to playlist…", systemImage: "music.note.list") {
                 trackForPlaylist = MusicTrack(video: saved.video)
             }

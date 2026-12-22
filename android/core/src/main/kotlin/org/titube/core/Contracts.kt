@@ -103,6 +103,9 @@ data class PlaybackState(
     val autoRadioEnabled: Boolean = true,
     val sleepTimerRemainingSeconds: Double? = null,
     val activeSleepTimer: SleepTimerOption = SleepTimerOption.OFF,
+    val downloadedQueue: Boolean = false,
+    val radioStartIndex: Int? = null,
+    val canRestoreQueue: Boolean = false,
     val standbyTab: VideoTab? = null,
 ) {
     val currentTrack: MusicTrack?
@@ -166,6 +169,7 @@ interface PlayerControlling {
 
     // Music queue
     fun playMusic(track: MusicTrack, queue: List<MusicTrack> = emptyList(), startExpanded: Boolean = false)
+    fun restoreQueue()
     fun playDownloadedMusic(tracks: List<MusicTrack>, shuffled: Boolean)
     fun enqueueNext(track: MusicTrack)
     fun appendToQueue(track: MusicTrack)
@@ -232,6 +236,8 @@ interface YouTubeSubscriptionStore {
 }
 
 interface MusicLibraryStore {
+    val followedArtists: StateFlow<List<MusicArtist>>
+    suspend fun setFollowed(artist: MusicArtist, followed: Boolean)
     val likedTracks: StateFlow<List<MusicTrack>>
     val musicHistory: StateFlow<List<MusicTrack>>
     val playlists: StateFlow<List<MusicPlaylist>>
@@ -264,8 +270,13 @@ interface VideoCacheManaging {
 data class OfflineState(
     val savedVideos: List<OfflineVideo> = emptyList(),
     val jobs: List<OfflineJob> = emptyList(),
+    val canUndoRemoval: Boolean = false,
+    val removalFailed: Boolean = false,
     val errorMessage: String? = null,
 ) {
+    val musicDownloads: List<MusicTrack> get() = savedVideos.mapNotNull { file ->
+        file.musicTrack?.takeIf { file.quality.isAudioOnly && it.id == file.id }
+    }.distinctBy { it.id }
     val totalBytes: Long get() = savedVideos.sumOf { it.byteCount }
 }
 
@@ -275,8 +286,12 @@ interface OfflineLibrary {
     fun enqueue(video: VideoSummary, quality: OfflineQuality, wifiOnly: Boolean = false)
     fun replace(video: VideoSummary, quality: OfflineQuality)
     fun cancel(videoId: String)
+    fun enqueueMusic(track: MusicTrack, automatic: Boolean = false)
     fun remove(videoId: String)
+    fun removeMusic(ids: Set<String>)
+    fun undoMusicRemoval()
     fun retry(job: OfflineJob) {
+        job.musicTrack?.let { enqueueMusic(it); return }
         if (job.replacesExisting) replace(job.video, job.quality) else enqueue(job.video, job.quality)
     }
 }

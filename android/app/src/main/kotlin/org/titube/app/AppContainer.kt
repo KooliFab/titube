@@ -99,6 +99,8 @@ class AppContainer(context: Context) {
             journal = tabJournal,
         )
 
+        offlineLibrary.playingId = { playerController.occupiedFileId }
+        playerController.onFileReleased = { appScope.launch(Dispatchers.IO) { offlineLibrary.finishRemovals() } }
         playerController.restoreLastTabIfNeeded()
     }
 

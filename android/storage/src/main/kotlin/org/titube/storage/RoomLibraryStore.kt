@@ -19,6 +19,7 @@ import org.titube.core.LibraryStore
 import org.titube.core.MusicLibraryImportResult
 import org.titube.core.MusicLibraryStore
 import org.titube.core.MusicPlaylist
+import org.titube.core.MusicArtist
 import org.titube.core.MusicTrack
 import org.titube.core.VideoSummary
 import org.titube.core.VideoTab
@@ -59,6 +60,20 @@ class RoomLibraryStore(
     override val watchLater: StateFlow<List<VideoSummary>> = _watchLater.asStateFlow()
     @Volatile private var watchLaterIds: Set<String> = emptySet()
 
+    private val artists = MutableStateFlow<List<MusicArtist>>(emptyList())
+    override val followedArtists = artists.asStateFlow()
+
+    private suspend fun loadArtists() {
+        artists.value = dao.artists().map { MusicArtist(it.catalogId, it.name, it.image) }
+    }
+
+    override suspend fun setFollowed(artist: MusicArtist, followed: Boolean) = mutex.withLock {
+        if (artist.id.isBlank()) return@withLock
+        if (followed) dao.follow(FollowedArtistEntity(artist.id, artist.name, artist.avatarUrl, nowEpochMs()))
+        else dao.unfollow(artist.id)
+        loadArtists()
+    }
+
     private val _likedTracks = MutableStateFlow<List<MusicTrack>>(emptyList())
     override val likedTracks: StateFlow<List<MusicTrack>> = _likedTracks.asStateFlow()
     @Volatile private var likedTrackIds: Set<String> = emptySet()
@@ -77,6 +92,7 @@ class RoomLibraryStore(
         reloadSubscriptionsLocked()
         reloadYouTubeSnapshotLocked()
         reloadVideosLocked()
+        loadArtists()
         reloadMusicLocked()
     }
 

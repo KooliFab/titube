@@ -347,3 +347,24 @@ public enum MusicPalette {
         gradient(for: seed)[1]
     }
 }
+
+public enum MusicLink: Identifiable {
+    case artist(MusicTrack), album(MusicTrack)
+    public var id: String {
+        switch self {
+        case .artist(let track): "artist." + track.id
+        case .album(let track): "album." + track.id
+        }
+    }
+}
+
+private struct OpenMusicLink: EnvironmentKey {
+    static let defaultValue: @MainActor @Sendable (MusicLink) -> Void = { _ in }
+}
+
+public extension EnvironmentValues {
+    var openMusicLink: @MainActor @Sendable (MusicLink) -> Void {
+        get { self[OpenMusicLink.self] }
+        set { self[OpenMusicLink.self] = newValue }
+    }
+}

@@ -136,6 +136,7 @@ public final class SwiftDataLibraryStore: LibraryStore, YouTubeSubscriptionStore
             PlaybackPosition.self,
             YouTubeSubscriptions.self,
             LibraryVideo.self,
+            FollowedMusicArtist.self,
             MusicTrackRecord.self,
             MusicPlaylistRecord.self,
             OpenTab.self
@@ -145,6 +146,8 @@ public final class SwiftDataLibraryStore: LibraryStore, YouTubeSubscriptionStore
         context.autosaveEnabled = false
         try refreshSubscriptions()
         loadInitialVideoCache(try context.fetch(FetchDescriptor<LibraryVideo>()))
+        artistRecords = try context.fetch(FetchDescriptor<FollowedMusicArtist>(
+            sortBy: [SortDescriptor(\.followedAt, order: .reverse)]))
         loadInitialMusicCache(
             tracks: try context.fetch(FetchDescriptor<MusicTrackRecord>()),
             playlists: try context.fetch(FetchDescriptor<MusicPlaylistRecord>())
@@ -462,6 +465,32 @@ public final class SwiftDataLibraryStore: LibraryStore, YouTubeSubscriptionStore
     }
 
     // MARK: - MusicLibraryStore
+
+    private var artistRecords: [FollowedMusicArtist] = []
+
+    public func followedArtists() -> [MusicArtist] {
+        artistRecords.map { MusicArtist(id: $0.catalogID, name: $0.name, avatarURL: $0.image) }
+    }
+
+    public func setFollowed(_ followed: Bool, artist: MusicArtist) {
+        guard !artist.id.isEmpty else { return }
+        do {
+            if let index = artistRecords.firstIndex(where: { $0.catalogID == artist.id }) {
+                guard !followed else { return }
+                context.delete(artistRecords[index])
+                try context.save()
+                artistRecords.remove(at: index)
+            } else if followed {
+                let record = FollowedMusicArtist(artist)
+                context.insert(record)
+                try context.save()
+                artistRecords.insert(record, at: 0)
+            }
+        } catch {
+            context.rollback()
+            logger.error("Failed to save followed artists: \(error.localizedDescription)")
+        }
+    }
 
     public func likedTracks() -> [MusicTrack] { likedMusic }
 

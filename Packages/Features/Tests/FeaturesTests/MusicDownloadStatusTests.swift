@@ -44,3 +44,10 @@ import Testing
     #expect(MusicDownloadsBanner.title(active: 2, failed: 0) == String(localized: "Downloading 2 tracks"))
     #expect(MusicDownloadsBanner.title(active: 0, failed: 3) == String(localized: "3 downloads failed"))
 }
+
+@MainActor
+@Test func offlineCardShowsOnlyKnownDurations() {
+    let track = MusicTrack(id: "one", title: "Track")
+    #expect(OfflineMusicCard.summary([track]) == String(localized: "1 track"))
+    #expect(OfflineMusicCard.summary([track, MusicTrack(id: "two", title: "Song", duration: 180)]).contains("3"))
+}

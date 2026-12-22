@@ -213,6 +213,9 @@ public struct SettingsView<AccountSection: View>: View {
                         }
                     }
                     .accessibilityIdentifier("settings.downloadLikedMusic")
+                    NavigationLink("Manage downloads") {
+                        MusicDownloadManager(settings: settings, bottomInset: 0)
+                    }
 
                     if let onPlay {
                         NavigationLink {

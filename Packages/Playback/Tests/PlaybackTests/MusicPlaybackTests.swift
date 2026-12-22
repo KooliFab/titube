@@ -134,6 +134,43 @@ struct MusicPlaybackTests {
         #expect(audioTracks.count == 1)
     }
 
+    @Test func offlineProvenanceUndoAndDeferredRemoval() async throws {
+        let dir = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let track = Core.MusicTrack(id: "M7lc1UVf-VE", title: "Local", albumID: "album")
+        let folder = dir.appending(path: track.id)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let legacy = OfflineVideo(video: track.videoSummary, quality: .audioOnly, byteCount: 3)
+        try JSONEncoder().encode(legacy).write(to: folder.appending(path: "video.json"))
+        let file = folder.appending(path: "video.m4a")
+        try Data([1, 2, 3]).write(to: file)
+        func open() -> OfflineDownloads {
+            OfflineDownloads(directory: dir, foreground: false) { _, _ in throw URLError(.notConnectedToInternet) }
+        }
+        let library = open()
+        #expect(library.downloadedTracks.isEmpty)
+        library.includeInMusic(videoID: track.id)
+        #expect(open().downloadedTracks.first?.id == track.id)
+        library.remove(videoID: track.id)
+        #expect(library.savedVideos.isEmpty)
+        #expect(library.canUndoMusicRemoval)
+        library.undoMusicRemoval()
+        #expect(library.excludedMusicIDs.isEmpty)
+        library.playingID = { track.id }
+        library.remove(videoID: track.id)
+        try await Task.sleep(for: .milliseconds(5200))
+        #expect(!library.canUndoMusicRemoval)
+        #expect(FileManager.default.fileExists(atPath: file.path))
+        library.playingID = { nil }
+        library.finishRemovals()
+        #expect(!FileManager.default.fileExists(atPath: file.path))
+        let reopened = open()
+        reopened.enqueueMusic(track, automatic: true)
+        #expect(reopened.jobs.isEmpty)
+        reopened.enqueueMusic(track, automatic: false)
+        #expect(open().jobs.first?.musicTrack?.albumID == "album")
+    }
+
     @Test func innerTubeExtractorSupportsAudioOnlyQuality() throws {
         let json = """
         {

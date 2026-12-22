@@ -114,6 +114,7 @@ data class MusicAlbum(
     val year: String? = null,
     val artworkUrl: String? = null,
     val tracks: List<MusicTrack> = emptyList(),
+    val otherVersions: List<MusicAlbum> = emptyList(),
 )
 
 @Serializable
@@ -124,6 +125,7 @@ data class MusicArtist(
     val subtitle: String? = null,
     val topTracks: List<MusicTrack> = emptyList(),
     val albums: List<MusicAlbum> = emptyList(),
+    val similarArtists: List<MusicArtist> = emptyList(),
 )
 
 @Serializable
@@ -145,6 +147,7 @@ data class MusicHomeFeed(
     val quickPicks: List<MusicTrack> = emptyList(),
     val featuredPlaylists: List<MusicPlaylist> = emptyList(),
     val featuredArtists: List<MusicArtist> = emptyList(),
+    val featuredAlbums: List<MusicAlbum> = emptyList(),
 )
 
 enum class MusicSearchFilter {

@@ -64,3 +64,11 @@ data class OpenTabEntity(
     val watched: Boolean,
     val isActive: Boolean,
 )
+
+@Entity(tableName = "followed_artists")
+data class FollowedArtistEntity(
+    @PrimaryKey val catalogId: String,
+    val name: String,
+    val image: String?,
+    val followedAt: Long,
+)

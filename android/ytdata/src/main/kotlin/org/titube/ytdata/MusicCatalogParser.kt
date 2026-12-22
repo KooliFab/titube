@@ -36,6 +36,7 @@ object MusicCatalogParser {
             val hue = ((index * 19 + 46) % 100) / 100.0
             moods.add(MusicMood(id = id, title = title, params = params, queryHint = "$title music", accentHue = hue))
         }
+        val albums = mutableListOf<MusicAlbum>()
         val finalMoods = if (moods.size <= 1) MusicMood.DEFAULTS else moods
 
         for (item in root.collectNamed("musicResponsiveListItemRenderer")) {
@@ -47,18 +48,7 @@ object MusicCatalogParser {
             when (val parsed = parseTwoRowItem(item)) {
                 is MusicSearchResult.Track -> if (seenTrackIds.add(parsed.track.id)) quickPicks.add(parsed.track)
                 is MusicSearchResult.Playlist -> if (seenPlaylistIds.add(parsed.playlist.id)) playlists.add(parsed.playlist)
-                is MusicSearchResult.Album -> if (seenPlaylistIds.add(parsed.album.id)) {
-                    playlists.add(
-                        MusicPlaylist(
-                            id = parsed.album.id,
-                            title = parsed.album.title,
-                            subtitle = listOfNotNull(parsed.album.artist, parsed.album.year)
-                                .filter { it.isNotEmpty() }.joinToString(" · "),
-                            artworkUrl = parsed.album.artworkUrl,
-                            tracks = parsed.album.tracks,
-                        )
-                    )
-                }
+                is MusicSearchResult.Album -> albums.add(parsed.album)
                 is MusicSearchResult.Artist -> if (seenArtistIds.add(parsed.artist.id)) artists.add(parsed.artist)
                 null -> Unit
             }
@@ -68,6 +58,7 @@ object MusicCatalogParser {
             moods = finalMoods,
             quickPicks = quickPicks.take(32),
             featuredPlaylists = playlists.take(16),
+            featuredAlbums = albums.distinctBy { it.id }.take(16),
             featuredArtists = artists.take(12),
         )
     }
@@ -179,6 +170,15 @@ object MusicCatalogParser {
         )
     }
 
+    private fun linkedItems(root: JsonNode, headings: Set<String>): List<MusicSearchResult> =
+        root.collectNamed("musicCarouselShelfRenderer")
+            .filter { shelf ->
+                shelf["header"]["musicCarouselShelfBasicHeaderRenderer"]["title"].text?.trim()?.lowercase() in headings
+            }
+            .flatMap { it["contents"].collectNamed("musicTwoRowItemRenderer") }
+            .mapNotNull(::parseTwoRowItem)
+            .distinctBy { it.id }
+
     fun parseAlbum(root: JsonNode, id: String): MusicAlbum {
         val header = extractHeader(root)
         val tracks = parseTracks(root).map { track ->
@@ -186,16 +186,20 @@ object MusicCatalogParser {
                 album = track.album ?: header.title,
                 albumId = track.albumId ?: id,
                 artworkUrl = track.artworkUrl ?: header.artworkUrl,
-                artist = track.artist.ifEmpty { header.subtitle.orEmpty() },
+                artist = track.artist.ifEmpty { header.artist.orEmpty() },
+                artistId = track.artistId ?: header.artistId?.takeIf { track.artist.isEmpty() },
             )
         }
         return MusicAlbum(
             id = id,
             title = header.title ?: "Album",
-            artist = header.subtitle ?: tracks.firstOrNull()?.artist.orEmpty(),
+            artist = header.artist ?: tracks.firstOrNull()?.artist.orEmpty(),
+            artistId = header.artistId ?: tracks.firstOrNull()?.artistId?.takeIf { header.artist == null },
             year = header.year,
             artworkUrl = header.artworkUrl ?: tracks.firstOrNull()?.effectiveArtworkUrl,
             tracks = tracks,
+            otherVersions = linkedItems(root, setOf("other versions", "autres versions"))
+                .mapNotNull { (it as? MusicSearchResult.Album)?.album }.filterNot { it.id == id },
         )
     }
 
@@ -215,6 +219,9 @@ object MusicCatalogParser {
             subtitle = header.subtitle,
             topTracks = topTracks,
             albums = albums,
+            similarArtists = linkedItems(root, setOf(
+                "fans might also like", "similar artists", "artistes similaires", "les fans aiment aussi",
+            )).mapNotNull { (it as? MusicSearchResult.Artist)?.artist }.filterNot { it.id == id },
         )
     }
 
@@ -476,6 +483,8 @@ object MusicCatalogParser {
     }
 
     private data class HeaderMetadata(
+        val artist: String? = null,
+        val artistId: String? = null,
         val title: String? = null,
         val subtitle: String? = null,
         val year: String? = null,
@@ -495,11 +504,14 @@ object MusicCatalogParser {
             val title = header["title"].text
             val subtitleRuns = header["subtitle"]["runs"].array
             val meta = parseMetadataRuns(subtitleRuns)
+            val byline = parseMetadataRuns(header["straplineTextOne"]["runs"].array)
             val subtitleText = meta.artist.ifEmpty { subtitleRuns.mapNotNull { it["text"].string }.joinToString("") }
             val artwork = bestThumbnail(header["thumbnail"]["musicThumbnailRenderer"]["thumbnail"]["thumbnails"])
                 ?: bestThumbnail(header["thumbnail"]["croppedSquareThumbnailRenderer"]["thumbnail"]["thumbnails"])
             if (title != null || artwork != null) {
                 return HeaderMetadata(
+                    artist = byline.artist.ifBlank { meta.artist }.ifBlank { null },
+                    artistId = byline.artistId ?: meta.artistId,
                     title = title,
                     subtitle = subtitleText.ifEmpty { null },
                     year = meta.year,

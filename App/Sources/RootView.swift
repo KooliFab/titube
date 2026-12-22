@@ -23,6 +23,7 @@ struct RootView: View {
     @State private var invalidDirectLink = false
     @State private var watchReporter = YouTubeWatchReporter()
     /// The track whose play was already counted, so resuming after a pause does not count it again.
+    @State private var musicLink: MusicLink?
     @State private var countedMusicPlayID: String?
 
     private var policy: PlatformPolicy {
@@ -151,9 +152,32 @@ struct RootView: View {
             .environment(\.remoteTVCaster, services.remoteTV)
             .environment(\.titubeLayoutMode, currentPolicy.layoutMode)
             .environment(\.platformPolicy, currentPolicy)
+            .environment(\.openMusicLink, { link in musicLink = link })
             #if os(iOS)
             .ignoresSafeArea(.keyboard)
             #endif
+        }
+        .overlay(alignment: .bottom) {
+            if services.offlineDownloads?.canUndoMusicRemoval == true || player.canRestoreQueue {
+                HStack {
+                    if let downloads = services.offlineDownloads, downloads.canUndoMusicRemoval {
+                        Button("Undo removal") { downloads.undoMusicRemoval() }
+                            .accessibilityIdentifier("music.undoRemoval")
+                    } else {
+                        Button("Restore queue") { player.restoreQueue() }
+                    }
+                }
+                .buttonStyle(.borderedProminent)
+                .padding(.bottom, player.presentation == .expanded ? 64 : reservedHeight + miniBottomInset + 6)
+            }
+        }
+        .sheet(item: $musicLink) { link in
+            NavigationStack {
+                MusicRootView(catalog: services.musicCatalog, musicLibrary: services.musicLibrary,
+                              player: player, settings: settings, link: link)
+                    .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { musicLink = nil } } }
+            }
+            .environment(\.offlineLibrary, services.offlineDownloads)
         }
     }
 

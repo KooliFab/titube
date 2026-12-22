@@ -41,3 +41,18 @@ final class MusicPlaylistRecord {
         self.sourceID = sourceID
     }
 }
+
+@Model
+final class FollowedMusicArtist {
+    @Attribute(.unique) var catalogID: String
+    var name: String
+    var image: URL?
+    var followedAt: Date
+
+    init(_ artist: MusicArtist) {
+        catalogID = artist.id
+        name = artist.name
+        image = artist.avatarURL
+        followedAt = .now
+    }
+}
