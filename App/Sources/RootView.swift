@@ -22,9 +22,7 @@ struct RootView: View {
     @State private var directLinkText = ""
     @State private var invalidDirectLink = false
     @State private var watchReporter = YouTubeWatchReporter()
-    /// The track whose play was already counted, so resuming after a pause does not count it again.
     @State private var musicLink: MusicLink?
-    @State private var countedMusicPlayID: String?
 
     private var policy: PlatformPolicy {
         #if os(macOS)
@@ -94,19 +92,8 @@ struct RootView: View {
             services.setOfflineForeground(phase == .active)
             services.setRemoteTVForeground(phase == .active)
         }
-        .onChange(of: player.current?.id) { _, id in
-            if id != countedMusicPlayID { countedMusicPlayID = nil }
-        }
         .onChange(of: player.isPlaying ? player.current : nil, initial: true) { _, video in
-            if let video {
-                if player.mode == .music {
-                    guard countedMusicPlayID != video.id else { return }
-                    countedMusicPlayID = video.id
-                    services.musicLibrary.recordMusicPlay(player.currentTrack ?? MusicTrack(video: video))
-                } else {
-                    library.recordWatch(video)
-                }
-            }
+            if let video, player.mode != .music { library.recordWatch(video) }
         }
         .modifier(WatchReportingModifier(
             reporter: watchReporter,

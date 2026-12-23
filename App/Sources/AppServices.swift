@@ -26,6 +26,10 @@ final class OfflineDownloadAppDelegate: NSObject, UIApplicationDelegate {
 /// Application composition root (DIP): wires concrete storage, catalog, playback, and auth implementations.
 @MainActor
 final class AppServices {
+    /// The services of this run, created on first use. The phone's window and the car's screen share them: a second
+    /// set would mean a second player.
+    static let shared = Result { try AppServices() }
+
     let catalog: any VideoCatalog
     let musicCatalog: any MusicCatalog
     let library: any LibraryStore & YouTubeSubscriptionStore
@@ -46,6 +50,8 @@ final class AppServices {
     let offlineDownloads: (any OfflineLibrary)?
     /// Saves liked songs for offline listening over Wi-Fi when Settings allows it; `nil` in UI tests.
     let likedMusicSync: LikedMusicOfflineSync?
+    /// Fills the music history. It follows the player directly, so it also works when only the car shows the app.
+    let musicPlays: MusicPlayRecorder
     let remoteTV: (any RemoteTVCasting)?
     let requests: SharedVideoRequests
     let useTestYouTubeBrowser: Bool
@@ -176,6 +182,7 @@ final class AppServices {
             let tabs = VideoTabs(store: library)
             let mockPlayer = MockPlayerController(videoTabs: tabs)
             player = mockPlayer
+            musicPlays = MusicPlayRecorder(player: mockPlayer, library: library)
             nativePlayer = nil
             videoTabs = tabs
             tabOpener = PlayerTabOpener(player: mockPlayer)
@@ -250,6 +257,7 @@ final class AppServices {
         )
         remoteTV = RemoteTVClient(defaults: liveVideoID == nil ? .standard : nil)
         player = playback
+        musicPlays = MusicPlayRecorder(player: playback, library: library)
         nativePlayer = playback
         self.videoTabs = videoTabs
         tabOpener = PlayerTabOpener(player: playback)

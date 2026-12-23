@@ -28,6 +28,7 @@
 		000000000000000000000049 /* DesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000000000048 /* DesignSystem */; };
 		00000000000000000000004B /* TiTubeCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000004A /* TiTubeCommands.swift */; };
 		00000000000000000000004E /* AppServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000004D /* AppServices.swift */; };
+		000000000000000000000070 /* CarPlayScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000071 /* CarPlayScene.swift */; };
 		000000000000000000000050 /* CompactTabShell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000004F /* CompactTabShell.swift */; };
 		00000000000000000000005C /* IPadTabShell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000005B /* IPadTabShell.swift */; };
 		000000000000000000000052 /* SidebarSplitShell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000051 /* SidebarSplitShell.swift */; };
@@ -77,6 +78,8 @@
 		00000000000000000000005D /* YouTubeWatchReporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YouTubeWatchReporter.swift; sourceTree = "<group>"; };
 		000000000000000000000060 /* Local.xcconfig.example */ = {isa = PBXFileReference; lastKnownFileType = text; path = Local.xcconfig.example; sourceTree = "<group>"; };
 		000000000000000000000061 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		000000000000000000000071 /* CarPlayScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarPlayScene.swift; sourceTree = "<group>"; };
+		000000000000000000000072 /* TiTube-CarPlay.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "TiTube-CarPlay.entitlements"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -120,6 +123,7 @@
 			children = (
 				000000000000000000000001 /* TiTubeApp.swift */,
 				00000000000000000000004D /* AppServices.swift */,
+				000000000000000000000071 /* CarPlayScene.swift */,
 				000000000000000000000002 /* RootView.swift */,
 				00000000000000000000004F /* CompactTabShell.swift */,
 				00000000000000000000005B /* IPadTabShell.swift */,
@@ -144,6 +148,7 @@
 			children = (
 				000000000000000000000011 /* Info.plist */,
 				00000000000000000000004C /* TiTube-macOS.entitlements */,
+				000000000000000000000072 /* TiTube-CarPlay.entitlements */,
 				000000000000000000000003 /* Assets.xcassets */,
 				000000000000000000000061 /* Localizable.xcstrings */,
 			);
@@ -300,6 +305,7 @@
 			files = (
 				000000000000000000000017 /* TiTubeApp.swift in Sources */,
 				00000000000000000000004E /* AppServices.swift in Sources */,
+				000000000000000000000070 /* CarPlayScene.swift in Sources */,
 				000000000000000000000018 /* RootView.swift in Sources */,
 				000000000000000000000050 /* CompactTabShell.swift in Sources */,
 				00000000000000000000005C /* IPadTabShell.swift in Sources */,

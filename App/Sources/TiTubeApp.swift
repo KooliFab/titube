@@ -24,7 +24,7 @@ struct TiTubeApp: App {
             UIWindow.appearance().tintColor = accent
         }
         #endif
-        _launch = State(initialValue: Result { try AppServices() })
+        _launch = State(initialValue: AppServices.shared)
     }
 
     private var activeServices: AppServices? {

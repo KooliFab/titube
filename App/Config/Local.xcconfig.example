@@ -9,3 +9,7 @@ PRODUCT_BUNDLE_IDENTIFIER = com.yourdomain.titube
 // Optional: part of your Google OAuth iOS client ID before ".apps.googleusercontent.com"
 // to enable Google subscription sync.
 // TITUBE_GOOGLE_OAUTH_CLIENT_KEY = YOUR_OAUTH_CLIENT_PREFIX
+
+// Optional: show TiTube's music in CarPlay. Apple has to grant the CarPlay audio entitlement to your team first
+// (https://developer.apple.com/contact/carplay); without it, signing for a device fails with this line on.
+// CODE_SIGN_ENTITLEMENTS[sdk=iphone*] = App/Resources/TiTube-CarPlay.entitlements

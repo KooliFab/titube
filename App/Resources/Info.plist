@@ -37,6 +37,27 @@
         <key>NSAllowsLocalNetworking</key><true/>
     </dict>
     <key>UIBackgroundModes</key><array><string>audio</string></array>
+    <!-- The car's screen is a second scene. SwiftUI supplies the window scene, and iPads, which have no CarPlay, keep
+         a single window. -->
+    <key>UIApplicationSceneManifest</key>
+    <dict>
+        <key>UIApplicationSupportsMultipleScenes</key><true/>
+        <key>UISceneConfigurations</key>
+        <dict>
+            <key>CPTemplateApplicationSceneSessionRoleApplication</key>
+            <array>
+                <dict>
+                    <key>UISceneClassName</key><string>CPTemplateApplicationScene</string>
+                    <key>UISceneConfigurationName</key><string>CarPlay</string>
+                    <key>UISceneDelegateClassName</key><string>$(PRODUCT_MODULE_NAME).CarPlaySceneDelegate</string>
+                </dict>
+            </array>
+        </dict>
+    </dict>
+    <key>UIApplicationSceneManifest~ipad</key>
+    <dict>
+        <key>UIApplicationSupportsMultipleScenes</key><false/>
+    </dict>
     <key>UILaunchScreen</key><dict/>
     <key>UIRequiresFullScreen</key><false/>
     <key>UISupportedInterfaceOrientations</key>
