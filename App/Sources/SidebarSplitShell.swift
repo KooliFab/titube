@@ -19,6 +19,10 @@ struct SidebarSplitShell: View {
     @State private var takeoutImporter = SettingsViewModel()
     @State private var showImportFeedback = false
     @State private var searchQuery = ""
+    #if os(macOS)
+    @State private var sidebarMouseDown: NSEvent?
+    @State private var isDraggingWindow = false
+    #endif
     @Environment(\.platformPolicy) private var policy
 
     var body: some View {
@@ -36,6 +40,9 @@ struct SidebarSplitShell: View {
         let selectionBinding = Binding<SidebarDestination?>(
             get: { navigation.selectedDestination },
             set: { next in
+                #if os(macOS)
+                guard !isDraggingWindow else { return }
+                #endif
                 guard let next else { return }
                 channelDestination = nil
                 navigation.select(next)
@@ -71,6 +78,9 @@ struct SidebarSplitShell: View {
                 }
             }
             .listStyle(.sidebar)
+            #if os(macOS)
+            .simultaneousGesture(sidebarWindowDrag)
+            #endif
             .navigationTitle("TiTube")
             .navigationSplitViewColumnWidth(min: 205, ideal: 232, max: 280)
             .toolbar {
@@ -169,11 +179,41 @@ struct SidebarSplitShell: View {
         }
     }
 
+    #if os(macOS)
+    private var sidebarWindowDrag: some Gesture {
+        DragGesture(minimumDistance: 0)
+            .onChanged { value in
+                guard let event = NSApp.currentEvent else { return }
+                if event.type == .leftMouseDown {
+                    // AppKit needs the original mouse-down once movement crosses the click threshold.
+                    sidebarMouseDown = event
+                    isDraggingWindow = false
+                } else if event.type == .leftMouseDragged, let start = sidebarMouseDown,
+                          hypot(value.translation.width, value.translation.height) >= 4 {
+                    sidebarMouseDown = nil
+                    isDraggingWindow = true
+                    start.window?.performDrag(with: start)
+                }
+            }
+            .onEnded { _ in
+                sidebarMouseDown = nil
+                // The list processes the same mouse-up after the gesture finishes.
+                if isDraggingWindow {
+                    DispatchQueue.main.async { isDraggingWindow = false }
+                }
+            }
+    }
+    #endif
+
     private func sidebarRow(_ destination: SidebarDestination, badge: Int? = nil) -> some View {
         NavigationLink(value: destination) {
             Label(destination.title, systemImage: destination.symbol)
         }
         .badge(badge ?? 0)
+        #if os(macOS)
+        .tag(destination)
+        .selectionDisabled(isDraggingWindow)
+        #endif
     }
 
     @ViewBuilder
