@@ -35,7 +35,9 @@ public final class PlayerController: PlayerControlling {
     public private(set) var currentQueueIndex: Int?
     public private(set) var isShuffled = false
     public private(set) var repeatMode: RepeatMode = .off
-    public var autoRadioEnabled = true
+    public var autoRadioEnabled = true {
+        didSet { updateSystemCommands() }
+    }
     public private(set) var sleepTimerRemaining: TimeInterval?
     public private(set) var activeSleepTimer: SleepTimerOption = .off
     public let playerLayer: AVPlayerLayer
@@ -68,7 +70,9 @@ public final class PlayerController: PlayerControlling {
         }
         guard mode == .music, !queue.isEmpty else { return false }
         if repeatMode == .all { return queue.count > 1 }
-        return (currentQueueIndex ?? 0) + 1 < queue.count
+        if (currentQueueIndex ?? 0) + 1 < queue.count { return true }
+        // Past the last track, the radio carries on.
+        return autoRadioEnabled && !downloadedQueue && fetchRadioQueue != nil
     }
 
     /// Open video tabs; `nil` keeps the player to a single video, as before tabs existed.
@@ -109,6 +113,10 @@ public final class PlayerController: PlayerControlling {
     @ObservationIgnored private var sleepTimerTask: Task<Void, Never>?
     @ObservationIgnored private var wantsPlayback = false
     @ObservationIgnored private var didEnd = false
+    /// The current track is only shown, as after a relaunch: nothing is loaded until playback is asked for.
+    @ObservationIgnored private var awaitsLoad = false
+    @ObservationIgnored private var failedRun: FailedRun?
+    @ObservationIgnored private let queueStore: MusicQueueStore?
     @ObservationIgnored private var lastSave = ContinuousClock.now
     @ObservationIgnored private var resolution: Task<Void, Never>?
     @ObservationIgnored private var watchdog: Task<Void, Never>?
@@ -119,6 +127,8 @@ public final class PlayerController: PlayerControlling {
     private let autoResumeDelay: Duration
     /// How long the native player may take to get going before the web player takes over.
     private let startupTimeout: Duration
+    /// How long the web player may then take to start a music track, which nobody may be watching, before it is skipped.
+    private let webStartupTimeout: Duration
     @ObservationIgnored private var suppressedSponsorRanges: [Range<TimeInterval>] = []
     @ObservationIgnored private var pendingSkip: (range: Range<TimeInterval>, sent: ContinuousClock.Instant)?
     @ObservationIgnored private var sponsorToastDismiss: Task<Void, Never>?
@@ -129,7 +139,8 @@ public final class PlayerController: PlayerControlling {
     @ObservationIgnored private var didChooseWebAudio = false
     @ObservationIgnored private var nativeSubtitlesGroup: AVMediaSelectionGroup?
     @ObservationIgnored private var nativeMediaLoading: Task<Void, Never>?
-    @ObservationIgnored private var localAudioDuration: TimeInterval?
+    /// The real length of the audio being played, when it is known from something other than the player.
+    @ObservationIgnored private var mediaDuration: TimeInterval?
     @ObservationIgnored private var isBackgrounded = false
     @ObservationIgnored private var isScrubbingPreview = false
     @ObservationIgnored private var scrubOrigin: TimeInterval = 0
@@ -143,6 +154,12 @@ public final class PlayerController: PlayerControlling {
     public private(set) var radioStartIndex: Int?
     public var occupiedFileID: String? { playingLocalFile && !didEnd ? current?.id : nil }
     @ObservationIgnored public var onFileReleased: (() -> Void)?
+    /// Tracks that failed one after the other, starting with the one to come back to if none plays.
+    private struct FailedRun {
+        let trackID: String
+        let position: TimeInterval
+        var count = 0
+    }
     private struct PriorQueue {
         let items: [Core.MusicTrack]
         let index: Int
@@ -196,6 +213,8 @@ public final class PlayerController: PlayerControlling {
     static let tabSnapshotLimit = 8
     /// How long tabs stay cold after the system reports memory pressure.
     static let memoryPressureCooldown: Duration = .seconds(180)
+    /// How many tracks in a row may fail before the queue stops skipping ahead.
+    static let maxFailedTracks = 3
     #if os(iOS) || os(macOS)
     @ObservationIgnored private var systemSession: SystemPlaybackSession?
     #endif
@@ -221,8 +240,10 @@ public final class PlayerController: PlayerControlling {
         videoTabs: VideoTabs? = nil,
         mediaCache: MediaDiskCache? = nil,
         journal: TabSessionJournal? = nil,
+        queueStore: MusicQueueStore? = nil,
         autoResumeDelay: Duration = .milliseconds(700),
-        startupTimeout: Duration = .seconds(8)
+        startupTimeout: Duration = .seconds(8),
+        webStartupTimeout: Duration = .seconds(20)
     ) {
         let player = AVPlayer()
         player.defaultRate = Float(initialSpeed.rawValue)
@@ -252,6 +273,8 @@ public final class PlayerController: PlayerControlling {
         hlsProxy?.start()
         self.autoResumeDelay = autoResumeDelay
         self.startupTimeout = startupTimeout
+        self.webStartupTimeout = webStartupTimeout
+        self.queueStore = queueStore
         prefetcher = videoTabs == nil ? nil : StreamPrefetcher(resolver: resolver)
         if videoTabs != nil {
             memoryMonitor = MemoryPressureMonitor { [weak self] in self?.handleMemoryPressure() }
@@ -299,6 +322,7 @@ public final class PlayerController: PlayerControlling {
         originalQueue = []
         currentQueueIndex = nil
         isShuffled = false
+        queueStore?.clear()
         radioFetchTask?.cancel()
         radioFetchTask = nil
         startItem(
@@ -607,6 +631,82 @@ public final class PlayerController: PlayerControlling {
         originalQueue = available
         isShuffled = shuffled
         downloadedQueue = true
+        updateSystemCommands()
+    }
+
+    /// Brings back the queue of the previous run, paused where it stopped. Nothing loads, and other apps keep the
+    /// audio, until playback is asked for.
+    public func restoreSavedQueue() {
+        guard current == nil, let saved = queueStore?.load() else { return }
+        var tracks = saved.tracks
+        var original = saved.originalTracks
+        if saved.isDownloaded {
+            tracks.removeAll { offlineURL($0.id) == nil }
+            original.removeAll { offlineURL($0.id) == nil }
+        }
+        let savedID = saved.tracks[saved.index].id
+        guard !tracks.isEmpty else {
+            queueStore?.clear()
+            return
+        }
+        let match = tracks.indices.contains(saved.index) && tracks[saved.index].id == savedID
+            ? saved.index : tracks.firstIndex { $0.id == savedID }
+        queue = tracks
+        originalQueue = original
+        isShuffled = saved.isShuffled
+        repeatMode = saved.repeatMode
+        downloadedQueue = saved.isDownloaded
+        mode = .music
+        presentation = .minimized
+        #if os(iOS)
+        // The car and the Lock Screen can then resume playback without the app being opened first.
+        if systemSession == nil { systemSession = SystemPlaybackSession(controller: self) }
+        #endif
+        showUnloaded(index: match ?? 0, position: match == nil ? 0 : loadPosition(savedID) ?? 0)
+    }
+
+    /// Shows a queued track, paused, without loading it.
+    private func showUnloaded(index: Int, position start: TimeInterval) {
+        let track = queue[index]
+        resetMedia()
+        currentQueueIndex = index
+        current = track.videoSummary
+        duration = Self.validTime(track.duration) ?? 0
+        position = bounded(start)
+        if duration > 0, position >= duration { position = 0 }
+        awaitsLoad = true
+        updateLayer()
+        #if os(iOS) || os(macOS)
+        systemSession?.setVideo(track.videoSummary, album: track.album, mode: .music)
+        #endif
+        updateSystemCommands()
+        updateSystem()
+    }
+
+    /// Loads the current track where it stopped: it was only shown so far, or it failed and is worth another try.
+    private func reloadCurrentTrack() {
+        guard let track = currentTrack, !downloadedQueue || offlineURL(track.id) != nil else { return }
+        startItem(
+            video: track.videoSummary,
+            album: track.album,
+            targetPresentation: presentation == .hidden ? .minimized : presentation,
+            resumeAt: position,
+            preferAudioOnly: musicVisualMode == .song
+        )
+    }
+
+    /// Moves on from a track that cannot play. When several fail in a row the network is the likely cause, so the
+    /// queue goes back to the first of them and waits, paused.
+    private func skipFailedTrack() {
+        guard mode == .music, repeatMode != .one, let id = current?.id else { return }
+        var run = failedRun ?? FailedRun(trackID: id, position: position)
+        run.count += 1
+        if run.count < Self.maxFailedTracks, canPlayNext {
+            nextTrack()
+            failedRun = run
+        } else if run.count > 1, let index = queue.firstIndex(where: { $0.id == run.trackID }) {
+            showUnloaded(index: index, position: run.position)
+        }
     }
 
     public func enqueueNext(_ track: Core.MusicTrack) {
@@ -771,7 +871,11 @@ public final class PlayerController: PlayerControlling {
     }
 
     public func cycleRepeatMode() {
-        repeatMode = repeatMode.next
+        setRepeatMode(repeatMode.next)
+    }
+
+    func setRepeatMode(_ next: RepeatMode) {
+        repeatMode = next
         updateSystemCommands()
     }
 
@@ -870,7 +974,7 @@ public final class PlayerController: PlayerControlling {
                 resolution = Task { [weak self] in
                     let measured = await LocalAudioDuration.measure(local)
                     guard !Task.isCancelled, let self, self.generation == request else { return }
-                    self.localAudioDuration = measured
+                    self.mediaDuration = measured
                     self.armWatchdog(request)
                     self.startNative(url: local, height: 100_000, request: request)
                 }
@@ -919,8 +1023,9 @@ public final class PlayerController: PlayerControlling {
                 let url = audioOnly
                     ? try await resolver.resolveAudioOnly(videoID: videoID)
                     : try await resolver.resolve(videoID: videoID, maxHeight: height)
-                guard !Task.isCancelled, self?.generation == request else { return }
-                self?.startNative(url: url, height: height, request: request)
+                guard !Task.isCancelled, let self, self.generation == request else { return }
+                if audioOnly { self.mediaDuration = StreamDuration.stated(in: url) }
+                self.startNative(url: url, height: height, request: request)
             } catch {
                 guard !Task.isCancelled else { return }
                 self?.beginFallback(request)
@@ -946,8 +1051,28 @@ public final class PlayerController: PlayerControlling {
 
     private func updateSystemCommands() {
         #if os(iOS) || os(macOS)
-        systemSession?.updateTransportCommands(mode: mode, canPrevious: canPlayPrevious, canNext: canPlayNext)
+        systemSession?.updateTransportCommands(
+            mode: mode,
+            // In a queue, going back from the first track starts it over.
+            canPrevious: mode == .music ? !queue.isEmpty : canPlayPrevious,
+            canNext: canPlayNext,
+            isShuffled: isShuffled,
+            repeatMode: repeatMode
+        )
         #endif
+        saveQueue()
+    }
+
+    private func saveQueue() {
+        guard let queueStore, mode == .music, let index = currentQueueIndex, queue.indices.contains(index) else { return }
+        queueStore.save(SavedMusicQueue(
+            tracks: queue,
+            originalTracks: originalQueue,
+            index: index,
+            isShuffled: isShuffled,
+            repeatMode: repeatMode,
+            isDownloaded: downloadedQueue
+        ))
     }
 
     public func togglePlay() {
@@ -967,7 +1092,12 @@ public final class PlayerController: PlayerControlling {
     }
 
     func setPlaying(_ playing: Bool) {
-        guard current != nil, playbackError == nil else { return }
+        guard current != nil else { return }
+        if playing, mode == .music, awaitsLoad || playbackError != nil {
+            reloadCurrentTrack()
+            return
+        }
+        guard playbackError == nil else { return }
         if isScrubbingPreview { clearScrubPreviewState() }
         if didEnd && playing { seek(to: 0) }
         wantsPlayback = playing
@@ -1289,6 +1419,7 @@ public final class PlayerController: PlayerControlling {
         originalQueue = []
         currentQueueIndex = nil
         isShuffled = false
+        queueStore?.clear()
         current = nil
         presentation = .hidden
         duration = 0
@@ -1323,6 +1454,8 @@ public final class PlayerController: PlayerControlling {
         wantsPlayback = false
         isPlaying = false
         didEnd = false
+        awaitsLoad = false
+        failedRun = nil
         isLoading = false
         isBuffering = false
         cancelAutoResume()
@@ -1344,7 +1477,7 @@ public final class PlayerController: PlayerControlling {
         audioTracks = []
         selectedAudioTrackID = nil
         nativePrepared = false
-        localAudioDuration = nil
+        mediaDuration = nil
         nativeSeek = nil
         cachedStream = nil
         clearScrubPreviewState()
@@ -1366,9 +1499,6 @@ public final class PlayerController: PlayerControlling {
             item = AVPlayerItem(url: session.playlistURL)
         case nil:
             item = AVPlayerItem(url: url)
-        }
-        if let localAudioDuration {
-            item.forwardPlaybackEndTime = CMTime(seconds: localAudioDuration, preferredTimescale: 60_000)
         }
         item.preferredMaximumResolution = CGSize(width: 100_000, height: height)
         player.replaceCurrentItem(with: item)
@@ -1403,7 +1533,7 @@ public final class PlayerController: PlayerControlling {
             trimMediaCache()
             acceptNativeDuration(item.duration.seconds)
             position = bounded(position)
-            if let localAudioDuration, position >= localAudioDuration { position = 0 }
+            if let mediaDuration, position >= mediaDuration { position = 0 }
             if position > 0 {
                 seekNative()
             } else if wantsPlayback {
@@ -1418,8 +1548,8 @@ public final class PlayerController: PlayerControlling {
     }
 
     private func acceptNativeDuration(_ raw: TimeInterval) {
-        if let localAudioDuration {
-            duration = localAudioDuration
+        if let mediaDuration {
+            duration = mediaDuration
             return
         }
         guard let length = Self.validTime(raw), length > 0 else { return }
@@ -1523,6 +1653,7 @@ public final class PlayerController: PlayerControlling {
         isPlaying = controlStatus == .playing
         if isPlaying {
             started()
+            failedRun = nil
             isBuffering = false
             resetAutoResumeBudget()
         } else if wantsPlayback {
@@ -1540,7 +1671,15 @@ public final class PlayerController: PlayerControlling {
         } else {
             isBuffering = false
         }
-        acceptPlaybackTime(player.currentTime().seconds)
+        let time = player.currentTime().seconds
+        // When the player over-reports the length, it carries on in silence past the end of the audio. Setting
+        // `forwardPlaybackEndTime` does not help: its clock can freeze just before that time and never get there.
+        if let mediaDuration, wantsPlayback, time >= mediaDuration {
+            player.pause()
+            ended(request)
+            return
+        }
+        acceptPlaybackTime(time)
         persistIfDue()
         updateSystem()
     }
@@ -1554,7 +1693,7 @@ public final class PlayerController: PlayerControlling {
     }
 
     fileprivate func ended(_ request: UUID) {
-        guard generation == request, !isScrubbingPreview else { return }
+        guard generation == request, !isScrubbingPreview, !didEnd else { return }
         started()
         didEnd = true
         wantsPlayback = false
@@ -1589,10 +1728,19 @@ public final class PlayerController: PlayerControlling {
 
     private func armWatchdog(_ request: UUID) {
         watchdog?.cancel()
-        let timeout = startupTimeout
+        watchdog = nil
+        let isWeb = usingFallback
+        // A video keeps its loader on screen; a music track may be playing with nobody looking.
+        guard !isWeb || mode == .music else { return }
+        let timeout = isWeb ? webStartupTimeout : startupTimeout
         watchdog = Task { [weak self] in
             do { try await Task.sleep(for: timeout) } catch { return }
-            self?.beginFallback(request)
+            guard let self, self.generation == request else { return }
+            if isWeb {
+                self.fail(String(localized: "The fallback player is unavailable."))
+            } else {
+                self.beginFallback(request)
+            }
         }
     }
 
@@ -1622,6 +1770,7 @@ public final class PlayerController: PlayerControlling {
                 self.isPlaying = playing
                 if playing {
                     self.started()
+                    self.failedRun = nil
                     self.isBuffering = false
                     self.resetAutoResumeBudget()
                 } else if !self.wantsPlayback {
@@ -1652,6 +1801,7 @@ public final class PlayerController: PlayerControlling {
             }
         }
         web.load(videoID: current.id, startAt: position, autoplay: wantsPlayback)
+        if wantsPlayback { armWatchdog(request) }
         web.setSpeed(effectiveSpeed)
         web.setSubtitlesEnabled(subtitlesEnabled)
         web.setVolume(volume)
@@ -1660,6 +1810,9 @@ public final class PlayerController: PlayerControlling {
     }
 
     private func fail(_ message: String) {
+        let wasWanted = wantsPlayback
+        watchdog?.cancel()
+        watchdog = nil
         playbackError = message
         wantsPlayback = false
         isPlaying = false
@@ -1667,6 +1820,7 @@ public final class PlayerController: PlayerControlling {
         isBuffering = false
         cancelAutoResume()
         updateSystem()
+        if wasWanted { skipFailedTrack() }
     }
 
     private func cancelAutoResume() {

@@ -232,7 +232,8 @@ final class AppServices {
             fetchRadioQueue: { videoID in try await musicCatalog.radioQueue(for: videoID) },
             videoTabs: videoTabs,
             mediaCache: videoCache,
-            journal: journal
+            journal: journal,
+            queueStore: liveVideoID == nil ? MusicQueueStore() : nil
         )
         downloads.playingID = { [weak playback] in playback?.occupiedFileID }
         playback.onFileReleased = { [weak downloads] in downloads?.finishRemovals() }
@@ -260,6 +261,7 @@ final class AppServices {
             journal.observeLifecycle()
             if let restoredID = journal.beginRun() { playback.restoreTab(id: restoredID) }
         }
+        playback.restoreSavedQueue()
 
         #if DEBUG
         if let liveVideoID {

@@ -42,6 +42,23 @@ final class SystemPlaybackSession {
         add(center.changePlaybackPositionCommand) { [weak controller] seconds in
             if let seconds { controller?.seek(to: seconds) }
         }
+        addReading(center.changeShuffleModeCommand) { [weak controller] event in
+            guard let type = (event as? MPChangeShuffleModeCommandEvent)?.shuffleType else { return nil }
+            return {
+                guard let controller else { return }
+                let shuffled = Self.isShuffled(requesting: type, whileShuffled: controller.isShuffled)
+                if controller.isShuffled != shuffled { controller.toggleShuffle() }
+            }
+        }
+        addReading(center.changeRepeatModeCommand) { [weak controller] event in
+            guard let type = (event as? MPChangeRepeatModeCommandEvent)?.repeatType else { return nil }
+            let mode: RepeatMode = switch type {
+            case .one: .one
+            case .all: .all
+            default: .off
+            }
+            return { controller?.setRepeatMode(mode) }
+        }
         #if os(iOS)
         observe(UIApplication.didEnterBackgroundNotification) { [weak controller] in
             controller?.setBackgrounded(true)
@@ -56,6 +73,14 @@ final class SystemPlaybackSession {
             let options = notice.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt ?? 0
             MainActor.assumeIsolated { self?.interruption(rawType, options: options) }
         })
+        tokens.notices.append(NotificationCenter.default.addObserver(
+            forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main
+        ) { [weak controller] notice in
+            // The car or the headphones went away: stay paused, rather than resume on the device's own speaker.
+            guard let raw = notice.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt,
+                  AVAudioSession.RouteChangeReason(rawValue: raw) == .oldDeviceUnavailable else { return }
+            MainActor.assumeIsolated { controller?.setPlaying(false) }
+        })
         #endif
     }
 
@@ -68,7 +93,9 @@ final class SystemPlaybackSession {
         #endif
     }
 
-    func updateTransportCommands(mode: PlaybackMode, canPrevious: Bool, canNext: Bool) {
+    func updateTransportCommands(
+        mode: PlaybackMode, canPrevious: Bool, canNext: Bool, isShuffled: Bool, repeatMode: RepeatMode
+    ) {
         currentMode = mode
         let center = MPRemoteCommandCenter.shared()
         let isMusic = mode == .music
@@ -77,6 +104,14 @@ final class SystemPlaybackSession {
         // In video mode the controller only reports next/previous when there is a neighbouring tab.
         center.nextTrackCommand.isEnabled = canNext
         center.previousTrackCommand.isEnabled = canPrevious
+        center.changeShuffleModeCommand.isEnabled = isMusic
+        center.changeShuffleModeCommand.currentShuffleType = isShuffled ? .items : .off
+        center.changeRepeatModeCommand.isEnabled = isMusic
+        center.changeRepeatModeCommand.currentRepeatType = switch repeatMode {
+        case .off: .off
+        case .one: .one
+        case .all: .all
+        }
     }
 
     func updateTitle(_ title: String) {
@@ -171,11 +206,32 @@ final class SystemPlaybackSession {
     #endif
 
     private func add(_ command: MPRemoteCommand, action: @escaping @MainActor @Sendable (TimeInterval?) -> Void) {
+        addReading(command) { event in
+            let seconds = (event as? MPChangePlaybackPositionCommandEvent)?.positionTime
+            return { action(seconds) }
+        }
+    }
+
+    /// The system's shuffle button steps through off, items and collections. A queue has no collections to shuffle,
+    /// so that step only changes the current state: shuffle would otherwise never turn off.
+    static func isShuffled(requesting type: MPShuffleType, whileShuffled current: Bool) -> Bool {
+        switch type {
+        case .off: false
+        case .collections: !current
+        default: true
+        }
+    }
+
+    /// `read` turns the event into the change to make, or `nil` when the event does not carry one.
+    private func addReading(
+        _ command: MPRemoteCommand,
+        read: @escaping @Sendable (MPRemoteCommandEvent) -> (@MainActor @Sendable () -> Void)?
+    ) {
         command.isEnabled = true
         // MediaPlayer can deliver commands on its own queue.
         let handler: @Sendable (MPRemoteCommandEvent) -> MPRemoteCommandHandlerStatus = { event in
-            let seconds = (event as? MPChangePlaybackPositionCommandEvent)?.positionTime
-            Task { @MainActor in action(seconds) }
+            guard let change = read(event) else { return .commandFailed }
+            Task { @MainActor in change() }
             return .success
         }
         tokens.commands.append((command, command.addTarget(handler: handler)))
