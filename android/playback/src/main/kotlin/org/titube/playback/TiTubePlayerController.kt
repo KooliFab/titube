@@ -13,11 +13,14 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.HttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.hls.HlsMediaSource
 import androidx.media3.exoplayer.source.MergingMediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.media3.exoplayer.source.SingleSampleMediaSource
+import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
+import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.ListenableFuture
@@ -148,7 +151,8 @@ class TiTubePlayerController(
         private set
     private var failedRun: FailedRun? = null
     private var carriedRun: FailedRun? = null
-    private var lastReloadSeconds: Double? = null
+    private var renewedLinks = 0
+    private var renewedAtSeconds = 0.0
     private var unrecordedPlay: MusicTrack? = null
 
     /** Tracks that failed one after the other, starting with the one to come back to if none plays. */
@@ -234,6 +238,8 @@ class TiTubePlayerController(
     init {
         exoPlayer.addListener(playerListener)
         applySubtitleTrackParameters(_state.value.subtitlesEnabled)
+        // After the listener above, so that the session reads the state once it is up to date.
+        SharedExoPlayerHolder.sessionPlayer = QueueSessionPlayer(exoPlayer, this, scope)
         connectMediaSessionService()
         startPositionTicker()
     }
@@ -938,7 +944,7 @@ class TiTubePlayerController(
         targetPresentation: PlayerPresentation,
         resumeSeconds: Double,
         autoplay: Boolean = true,
-        isReload: Boolean = false,
+        isRenewal: Boolean = false,
     ) {
         val previous = _state.value
         // The track being left stops now, rather than play on under the title of the next one.
@@ -955,8 +961,10 @@ class TiTubePlayerController(
         awaitsLoad = false
         failedRun = carriedRun
         carriedRun = null
-        lastReloadSeconds = if (isReload) resumeSeconds else null
-        if (!isReload) unrecordedPlay = track
+        if (!isRenewal) {
+            renewedLinks = 0
+            unrecordedPlay = track
+        }
         if (autoplay) loadLock.acquire(LOAD_LOCK_MS)
 
         val video = track.toVideoSummary()
@@ -1002,7 +1010,9 @@ class TiTubePlayerController(
                     val audio = resolver.resolveAudioOnly(track.id)
                     if (generation != token) return@launch
                     val mediaItem = buildMediaItem(video, audio.url, audio.mimeType)
-                    val source = ProgressiveMediaSource.Factory(mediaCache.dataSourceFactory()).createMediaSource(mediaItem)
+                    val source = ProgressiveMediaSource.Factory(mediaCache.dataSourceFactory())
+                        .setLoadErrorHandlingPolicy(RefusedLinkPolicy)
+                        .createMediaSource(mediaItem)
                     exoPlayer.setMediaSource(source, shownPositionMs)
                     applyEffectiveSpeed()
                     exoPlayer.prepare()
@@ -1088,18 +1098,23 @@ class TiTubePlayerController(
         maybeFetchAutoRadio(track.id)
     }
 
-    /** A stream link expires after a few hours, so a track that was playing gets a new one before it is given up. */
+    /**
+     * The server refuses some links from the start, and all of them expire after a few hours, while a new link to the
+     * same track works. So a track gets a few before it is given up.
+     */
     private fun handleMusicPlayerError() {
         val s = _state.value
         val track = s.currentTrack
-        val hasProgressed = !s.isLoading && s.positionSeconds > (lastReloadSeconds ?: 0.0) + 1.0
-        if (track != null && !playingLocalFile && hasProgressed) {
-            loadMusicTrackInternal(
-                track, s.presentation, resumeSeconds = s.positionSeconds, autoplay = wantsPlayback, isReload = true,
-            )
-        } else {
+        if (!s.isLoading && s.positionSeconds > renewedAtSeconds + 1.0) renewedLinks = 0
+        if (track == null || playingLocalFile || renewedLinks >= MAX_RENEWED_LINKS) {
             failMusicTrack()
+            return
         }
+        renewedLinks += 1
+        renewedAtSeconds = s.positionSeconds
+        loadMusicTrackInternal(
+            track, s.presentation, resumeSeconds = s.positionSeconds, autoplay = wantsPlayback, isRenewal = true,
+        )
     }
 
     /**
@@ -1405,7 +1420,17 @@ class TiTubePlayerController(
 
         /** How many tracks in a row may fail before the queue stops skipping ahead. */
         private const val MAX_FAILED_TRACKS = 3
+        private const val MAX_RENEWED_LINKS = 2
         private const val LOAD_LOCK_MS = 30_000L
+    }
+}
+
+/** Gives up at once on a link the server refuses: trying the same one again only delays getting a new one. */
+@OptIn(UnstableApi::class)
+private object RefusedLinkPolicy : DefaultLoadErrorHandlingPolicy() {
+    override fun getRetryDelayMsFor(loadErrorInfo: LoadErrorHandlingPolicy.LoadErrorInfo): Long {
+        val status = (loadErrorInfo.exception as? HttpDataSource.InvalidResponseCodeException)?.responseCode
+        return if (status == 403 || status == 410) C.TIME_UNSET else super.getRetryDelayMsFor(loadErrorInfo)
     }
 }
 
