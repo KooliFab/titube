@@ -53,6 +53,9 @@ struct HomeWatchLaterAction: Equatable, Sendable {
 final class YouTubeBrowserCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
     private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "org.titube.app", category: "YouTubeBrowser")
     let controller: YouTubeBrowserController
+    #if DEBUG
+    var useTestPage = false
+    #endif
     var onVideo: (SharedVideoLink) -> Void
     var onWatchLater: ((HomeWatchLaterAction) -> Void)?
     var onLoaded: () -> Void
@@ -99,10 +102,12 @@ final class YouTubeBrowserCoordinator: NSObject, WKNavigationDelegate, WKUIDeleg
         ]
     }
 
-    func stopObserving() {
+    func stopObserving(_ webView: WKWebView) {
         retryTask?.cancel()
         retryTask = nil
         observations.removeAll()
+        // SwiftUI can attach a replacement before dismantling the previous web view.
+        guard controller.webView === webView else { return }
         controller.cancelBackgroundTasks()
         controller.webView = nil
         controller.estimatedProgress = 0
@@ -167,6 +172,13 @@ final class YouTubeBrowserCoordinator: NSObject, WKNavigationDelegate, WKUIDeleg
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {
         if action.targetFrame?.isMainFrame == false { return .allow }
         guard let url = action.request.url else { return .cancel }
+        #if DEBUG
+        // A reload of loadHTMLString would otherwise fetch the live site at its base URL.
+        if useTestPage, action.navigationType == .reload, url == controller.homeURL {
+            webView.loadHTMLString(YouTubeBrowserScripts.testPage, baseURL: url)
+            return .cancel
+        }
+        #endif
         if action.navigationType == .linkActivated,
            let origin = action.sourceFrame.request.url?.host,
            SharedVideoLink.isYouTubeBrowserHost(origin),
@@ -331,7 +343,7 @@ struct EmbeddedYouTubePage: UIViewRepresentable {
     }
 
     static func dismantleUIView(_ view: WKWebView, coordinator: YouTubeBrowserCoordinator) {
-        coordinator.stopObserving()
+        coordinator.stopObserving(view)
         view.configuration.userContentController.removeScriptMessageHandler(
             forName: YouTubeBrowserScripts.handler,
             contentWorld: YouTubeBrowserScripts.world
@@ -400,7 +412,7 @@ struct EmbeddedYouTubePage: NSViewRepresentable {
     }
 
     static func dismantleNSView(_ view: WKWebView, coordinator: YouTubeBrowserCoordinator) {
-        coordinator.stopObserving()
+        coordinator.stopObserving(view)
         view.configuration.userContentController.removeScriptMessageHandler(
             forName: YouTubeBrowserScripts.handler,
             contentWorld: YouTubeBrowserScripts.world

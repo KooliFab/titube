@@ -73,7 +73,7 @@ final class YouTubeBrowserController {
                 if scrollY <= 8 {
                     self.refreshFeed()
                 } else {
-                    try? await webView.evaluateJavaScript("window.scrollTo({top: 0, behavior: 'smooth'})")
+                    _ = try? await webView.evaluateJavaScript("window.scrollTo({top: 0, behavior: 'smooth'})")
                 }
             }
             #endif
@@ -85,6 +85,10 @@ final class YouTubeBrowserController {
     func refreshFeed() {
         guard let webView else { return }
         if isAtHome {
+            #if os(macOS)
+            // Revalidate the current feed, falling back to a fresh load before the first page commits.
+            if webView.reloadFromOrigin() != nil { return }
+            #endif
             let request = URLRequest(
                 url: homeURL,
                 cachePolicy: .reloadIgnoringLocalCacheData,

@@ -700,6 +700,7 @@ enum YouTubeBrowserScripts {
     ) -> WKWebViewConfiguration {
         let configuration = WKWebViewConfiguration()
         #if DEBUG
+        coordinator.useTestPage = useTestPage
         configuration.websiteDataStore = useTestPage ? .nonPersistent() : WKWebsiteDataStore(forIdentifier: profile)
         #else
         configuration.websiteDataStore = WKWebsiteDataStore(forIdentifier: profile)

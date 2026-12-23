@@ -3,15 +3,41 @@ import XCTest
 #if os(macOS)
 final class TiTubeMacUITests: XCTestCase {
     @MainActor
-    func testKeyboardNavigationOpensTVAndDownloads() {
+    private func launchApp(arguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["--ui-testing", "--ui-testing-offline", "--ui-testing-tv", "-AppleLanguages", "(en)"]
+        app.launchArguments = ["--ui-testing"] + arguments + ["-AppleLanguages", "(en)"]
         app.launch()
         app.activate()
         if !app.windows.firstMatch.waitForExistence(timeout: 3) {
             app.typeKey("n", modifierFlags: .command)
         }
         XCTAssertTrue(app.windows.firstMatch.waitForExistence(timeout: 6))
+        return app
+    }
+
+    @MainActor
+    func testHomeReloadButtonAndShortcut() {
+        let app = launchApp()
+        let page = app.webViews.firstMatch
+        let menu = page.buttons["Video Menu"]
+        let save = page.buttons["Save to Watch Later"]
+        XCTAssertTrue(menu.waitForExistence(timeout: 6))
+
+        func verifyReload(_ reload: () -> Void) {
+            menu.click()
+            XCTAssertTrue(save.waitForExistence(timeout: 3))
+            reload()
+            XCTAssertTrue(save.waitForNonExistence(timeout: 5))
+            XCTAssertTrue(menu.waitForExistence(timeout: 5))
+        }
+
+        verifyReload { app.buttons["Reload"].click() }
+        verifyReload { app.typeKey("r", modifierFlags: .command) }
+    }
+
+    @MainActor
+    func testKeyboardNavigationOpensTVAndDownloads() {
+        let app = launchApp(arguments: ["--ui-testing-offline", "--ui-testing-tv"])
         app.typeKey("u", modifierFlags: .command)
         XCTAssertTrue(app.staticTexts["TV is idle"].waitForExistence(timeout: 8))
         app.buttons["Close"].click()
