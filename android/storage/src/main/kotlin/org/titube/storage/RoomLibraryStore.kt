@@ -1,5 +1,6 @@
 package org.titube.storage
 
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -38,6 +39,7 @@ class RoomLibraryStore(
     private val dao = db.dao()
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
     private val mutex = Mutex()
+    private val loaded = CompletableDeferred<Unit>()
 
     private var localChannels: List<ChannelSummary> = emptyList()
     private var localChannelIds: Set<String> = emptySet()
@@ -85,8 +87,16 @@ class RoomLibraryStore(
     override val playlists: StateFlow<List<MusicPlaylist>> = _playlists.asStateFlow()
 
     init {
-        scope.launch { refreshAll() }
+        scope.launch {
+            try {
+                refreshAll()
+            } finally {
+                loaded.complete(Unit)
+            }
+        }
     }
+
+    override suspend fun awaitLoaded() = loaded.await()
 
     suspend fun refreshAll() = mutex.withLock {
         reloadSubscriptionsLocked()

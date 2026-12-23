@@ -237,6 +237,8 @@ interface YouTubeSubscriptionStore {
 }
 
 interface MusicLibraryStore {
+    /** Waits until what was saved has been read. Until then the library looks empty. */
+    suspend fun awaitLoaded() {}
     val followedArtists: StateFlow<List<MusicArtist>>
     suspend fun setFollowed(artist: MusicArtist, followed: Boolean)
     val likedTracks: StateFlow<List<MusicTrack>>
