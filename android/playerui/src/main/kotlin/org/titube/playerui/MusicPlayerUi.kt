@@ -262,6 +262,9 @@ fun MusicFullPlayerView(
                         Text(it, Modifier.clickable { onAlbum(track) }, style = MaterialTheme.typography.bodySmall,
                             color = colors.accent, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
+                    state.playbackError?.let {
+                        Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                    }
                     state.sleepTimerRemainingSeconds?.let { rem ->
                         Text(
                             text = "${stringResource(R.string.music_sleep_timer)} · ${PlaybackDurationFormat.clock(rem)}",

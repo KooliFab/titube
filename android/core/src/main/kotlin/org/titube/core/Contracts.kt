@@ -127,7 +127,8 @@ data class PlaybackState(
         get() {
             if (mode != PlaybackMode.MUSIC || queue.isEmpty()) return false
             if (repeatMode == RepeatMode.ALL) return queue.size > 1
-            return (currentQueueIndex ?: 0) + 1 < queue.size
+            // Past the last track, the radio carries on.
+            return (currentQueueIndex ?: 0) + 1 < queue.size || (autoRadioEnabled && !downloadedQueue)
         }
 }
 

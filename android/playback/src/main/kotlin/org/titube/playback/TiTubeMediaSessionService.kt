@@ -33,6 +33,7 @@ object SharedExoPlayerHolder {
                 /* handleAudioFocus = */ true,
             )
             .setHandleAudioBecomingNoisy(true)
+            .setWakeMode(C.WAKE_MODE_NETWORK)
             .build()
             .also { instance = it }
     }

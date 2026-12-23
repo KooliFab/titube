@@ -14,8 +14,10 @@ import org.titube.core.SharedVideoLink
 import org.titube.core.VideoSummary
 import org.titube.core.VideoTabs
 import org.titube.core.YouTubeID
+import org.titube.designsystem.R
 import org.titube.playback.LikedMusicOfflineSync
 import org.titube.playback.MediaCacheManager
+import org.titube.playback.MusicQueueStore
 import org.titube.playback.NewPipeStreamResolver
 import org.titube.playback.RemoteTVClient
 import org.titube.playback.SharedExoPlayerHolder
@@ -97,11 +99,13 @@ class AppContainer(context: Context) {
             fetchRadioQueue = { videoId -> musicCatalog.radioQueue(videoId) },
             videoTabs = videoTabs,
             journal = tabJournal,
+            queueStore = MusicQueueStore(appContext),
+            musicErrorMessage = { appContext.getString(R.string.music_playback_error) },
         )
 
         offlineLibrary.playingId = { playerController.occupiedFileId }
         playerController.onFileReleased = { appScope.launch(Dispatchers.IO) { offlineLibrary.finishRemovals() } }
-        playerController.restoreLastTabIfNeeded()
+        playerController.restoreLastSession()
     }
 
     fun openSharedVideoLink(link: SharedVideoLink) {
