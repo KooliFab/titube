@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.titube.core.AudioTrackOption
+import org.titube.core.MusicSelection
 import org.titube.core.MusicTrack
 import org.titube.core.MusicVisualMode
 import org.titube.core.PlaybackMode
@@ -73,6 +74,8 @@ class TiTubePlayerController(
     private val journal: TabSessionJournal? = null,
     private val queueStore: MusicQueueStore? = null,
     private val musicErrorMessage: () -> String = { "Unable to play this track" },
+    /** Where the system finds a picture, given its address on the network. */
+    artworkUri: (String) -> Uri? = Uri::parse,
 ) : PlayerControlling {
 
     private val appContext = context.applicationContext
@@ -239,7 +242,7 @@ class TiTubePlayerController(
         exoPlayer.addListener(playerListener)
         applySubtitleTrackParameters(_state.value.subtitlesEnabled)
         // After the listener above, so that the session reads the state once it is up to date.
-        SharedExoPlayerHolder.sessionPlayer = QueueSessionPlayer(exoPlayer, this, scope)
+        SharedExoPlayerHolder.sessionPlayer = QueueSessionPlayer(exoPlayer, this, scope, artworkUri)
         connectMediaSessionService()
         startPositionTicker()
     }
@@ -626,6 +629,21 @@ class TiTubePlayerController(
         }
         loadMusicTrackInternal(resolvedQueue[index], targetPres, resumeSeconds = 0.0)
         maybeFetchAutoRadio(resolvedQueue[index].id)
+    }
+
+    /** Plays what was chosen outside the app, without bringing the player to the front. */
+    internal fun play(selection: MusicSelection) {
+        val tracks = selection.tracks
+        if (tracks.isEmpty()) return
+        val index = selection.index.coerceIn(tracks.indices)
+        when {
+            selection.isDownloaded -> playDownloadedMusic(tracks.drop(index) + tracks.take(index), selection.isShuffled)
+            selection.isShuffled -> {
+                playMusic(tracks.random(), tracks, startExpanded = false)
+                toggleShuffle()
+            }
+            else -> playMusic(tracks[index], tracks, startExpanded = false)
+        }
     }
 
     override fun playDownloadedMusic(tracks: List<MusicTrack>, shuffled: Boolean) {

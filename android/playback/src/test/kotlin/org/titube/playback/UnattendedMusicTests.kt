@@ -321,7 +321,7 @@ class UnattendedMusicTests {
         assertEquals(180_000L, session.duration)
         assertTrue(session.playWhenReady)
         assertEquals(Player.STATE_BUFFERING, session.playbackState)
-        assertFalse(session.isCommandAvailable(Player.COMMAND_SET_MEDIA_ITEM))
+        assertFalse(session.isCommandAvailable(Player.COMMAND_CHANGE_MEDIA_ITEMS))
     }
 
     @Test

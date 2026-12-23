@@ -16,6 +16,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import org.titube.core.MusicSelection
 import org.titube.core.MusicTrack
 import org.titube.core.PlaybackMode
 import org.titube.core.PlaybackState
@@ -33,10 +34,12 @@ internal class QueueSessionPlayer(
     exoPlayer: ExoPlayer,
     private val controller: TiTubePlayerController,
     scope: CoroutineScope,
+    private val artworkUri: (String) -> Uri?,
 ) : ForwardingSimpleBasePlayer(exoPlayer) {
     private var shownQueue: List<MusicTrack> = emptyList()
     private var shownItems: List<MediaItemData> = emptyList()
     private var shownError: PlaybackException? = null
+    private var queueVersion = 0
 
     private val isMusic: Boolean
         get() = controller.state.value.let { it.mode == PlaybackMode.MUSIC && currentIndex(it) != null }
@@ -57,9 +60,10 @@ internal class QueueSessionPlayer(
         val player = super.getState()
         val state = controller.state.value
         val index = currentIndex(state)
-        // The queue is changed through the controller only.
+        // The queue is changed through the controller only, and replaced by what a menu row plays.
         val commands = player.availableCommands.buildUpon()
-            .removeAll(COMMAND_SET_MEDIA_ITEM, COMMAND_CHANGE_MEDIA_ITEMS)
+            .add(COMMAND_SET_MEDIA_ITEM)
+            .remove(COMMAND_CHANGE_MEDIA_ITEMS)
         if (state.mode != PlaybackMode.MUSIC || index == null) {
             return player.buildUpon().setAvailableCommands(commands.build()).build()
         }
@@ -105,8 +109,8 @@ internal class QueueSessionPlayer(
             shownItems = state.queue.map { track ->
                 // The same track may be queued twice, and each entry needs its own identity.
                 val occurrence = occurrences.merge(track.id, 1, Int::plus)
-                MediaItemData.Builder("${track.id}#$occurrence")
-                    .setMediaItem(track.toMediaItem())
+                MediaItemData.Builder("${track.id}#$occurrence#$queueVersion")
+                    .setMediaItem(track.toMediaItem(artworkUri))
                     .setDurationUs(durationUs(track.durationSeconds))
                     .setIsSeekable(true)
                     .build()
@@ -126,6 +130,21 @@ internal class QueueSessionPlayer(
             ?: PlaybackException(message, null, PlaybackException.ERROR_CODE_IO_UNSPECIFIED).also { shownError = it }
 
     override fun handleSetPlayWhenReady(playWhenReady: Boolean) = handled { controller.setPlaying(playWhenReady) }
+
+    /**
+     * Sends the queue again to whoever asked for something that cannot be played. They already show it in place of the
+     * queue, and would keep on doing so as nothing has changed here.
+     */
+    fun resendQueue() {
+        queueVersion += 1
+        shownQueue = emptyList()
+        invalidateState()
+    }
+
+    /** Only what [MusicSession] found behind a menu row can be played: other items say nothing of their queue. */
+    override fun handleSetMediaItems(mediaItems: List<MediaItem>, startIndex: Int, startPositionMs: Long) = handled {
+        (mediaItems.firstOrNull()?.localConfiguration?.tag as? MusicSelection)?.let(controller::play)
+    }
 
     /** Tracks are prepared when they are played, so there is nothing to do ahead of that. */
     override fun handlePrepare(): ListenableFuture<*> = if (isMusic) handled {} else super.handlePrepare()
@@ -192,14 +211,14 @@ internal class QueueSessionPlayer(
     }
 }
 
-private fun MusicTrack.toMediaItem(): MediaItem = MediaItem.Builder()
+private fun MusicTrack.toMediaItem(artworkUri: (String) -> Uri?): MediaItem = MediaItem.Builder()
     .setMediaId(id)
     .setMediaMetadata(
         MediaMetadata.Builder()
             .setTitle(title.ifEmpty { id })
             .setArtist(artist.ifEmpty { null })
             .setAlbumTitle(album?.ifEmpty { null })
-            .setArtworkUri(effectiveArtworkUrl?.let(Uri::parse))
+            .setArtworkUri(effectiveArtworkUrl?.let(artworkUri))
             .setIsPlayable(true)
             .setIsBrowsable(false)
             .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
