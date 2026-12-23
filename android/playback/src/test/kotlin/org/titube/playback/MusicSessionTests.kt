@@ -6,6 +6,7 @@ import android.content.Context
 import android.net.Uri
 import android.os.Bundle
 import android.os.Looper
+import android.provider.MediaStore
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.session.CommandButton
@@ -14,7 +15,6 @@ import androidx.media3.session.MediaBrowser
 import androidx.media3.session.MediaConstants
 import androidx.media3.session.MediaLibraryService.LibraryParams
 import androidx.media3.session.MediaLibraryService.MediaLibrarySession
-import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionError
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.util.concurrent.ListenableFuture
@@ -47,6 +47,7 @@ class MusicSessionTests {
     private val menus = Menus()
     private val library = Library()
     private val changedPages = mutableListOf<String>()
+    private val foundCounts = mutableListOf<Pair<String, Int>>()
     private var downloadPath: String? = null
     private lateinit var controller: TiTubePlayerController
     private lateinit var session: MediaLibrarySession
@@ -79,7 +80,7 @@ class MusicSessionTests {
             controller = controller,
             library = library,
             artworkUri = { if (it.startsWith("https://art/")) Uri.parse("content://art/x") else null },
-            text = { MusicSessionText("Like", "Unlike", "Shuffle", "Repeat", "Cannot play", "Cannot load") },
+            text = { MusicSessionText("Like", "Unlike", "Shuffle", "Repeat", "Cannot play", "Cannot load", "No results") },
         )
         session = MediaLibrarySession.Builder(context, SharedExoPlayerHolder.sessionPlayer!!, music.callback(context, scope))
             .build()
@@ -88,6 +89,10 @@ class MusicSessionTests {
             .setListener(object : MediaBrowser.Listener {
                 override fun onChildrenChanged(browser: MediaBrowser, parentId: String, count: Int, params: LibraryParams?) {
                     changedPages += parentId
+                }
+
+                override fun onSearchResultChanged(browser: MediaBrowser, query: String, count: Int, params: LibraryParams?) {
+                    foundCounts += query to count
                 }
             })
             .buildAsync().result()
@@ -249,9 +254,67 @@ class MusicSessionTests {
     }
 
     @Test
-    fun searchIsNotOfferedYet() {
-        assertFalse(car.isSessionCommandAvailable(SessionCommand.COMMAND_CODE_LIBRARY_SEARCH))
-        assertFalse(car.isCommandAvailable(Player.COMMAND_CHANGE_MEDIA_ITEMS))
+    fun theQueueCannotBeEditedFromOutside() = assertFalse(car.isCommandAvailable(Player.COMMAND_CHANGE_MEDIA_ITEMS))
+
+    // MARK: - Search and voice
+
+    private fun say(words: String, details: Bundle = Bundle.EMPTY) {
+        val request = MediaItem.RequestMetadata.Builder().setSearchQuery(words).setExtras(details).build()
+        car.setMediaItem(MediaItem.Builder().setRequestMetadata(request).build())
+        car.play()
+        idle()
+    }
+
+    @Test
+    fun searchResultsAreAnnouncedThenRead() {
+        assertEquals(LibraryResult.RESULT_SUCCESS, car.search("track", null).result().resultCode)
+        idle()
+        assertEquals(listOf("track" to 5), foundCounts)
+        assertEquals(listOf("play 2", "play 3"), car.getSearchResult("track", 1, 2, null).result().value!!.map { it.mediaId })
+        assertEquals("The search is not run again", listOf("track"), menus.searches)
+    }
+
+    @Test
+    fun aFailedSearchFindsNothing() {
+        car.search("broken", null).result()
+        idle()
+        assertEquals(listOf("broken" to 0), foundCounts)
+        assertTrue(car.getSearchResult("broken", 0, 10, null).result().value!!.isEmpty())
+    }
+
+    @Test
+    fun wordsPlayWhatTheyName() {
+        val details = Bundle().apply {
+            putString(MediaStore.EXTRA_MEDIA_TITLE, "Track 3")
+            putString(MediaStore.EXTRA_MEDIA_ARTIST, "Artist")
+        }
+        say("play track 3 by artist", details)
+        assertEquals(listOf(MusicRequest("play track 3 by artist", title = "Track 3", artist = "Artist")), menus.requests)
+        assertEquals(tracks[3].id, controller.state.value.currentTrack?.id)
+        assertTrue(controller.wantsPlayback)
+        say("nothing")
+        assertEquals("Finding nothing changes nothing", tracks[3].id, controller.state.value.currentTrack?.id)
+        assertEquals(5, car.mediaItemCount)
+    }
+
+    @Test
+    fun anyMusicCarriesOnWithTheQueue() {
+        choose("play 1")
+        car.pause()
+        idle()
+        assertFalse(controller.wantsPlayback)
+        say("")
+        assertTrue(controller.wantsPlayback)
+        assertEquals(tracks[1].id, controller.state.value.currentTrack?.id)
+        assertEquals(5, car.mediaItemCount)
+        assertTrue(menus.requests.isEmpty())
+    }
+
+    @Test
+    fun anyMusicStartsSomethingWithoutAQueue() {
+        say("")
+        assertEquals(1, menus.requests.size)
+        assertEquals(tracks[3].id, controller.state.value.currentTrack?.id)
     }
 
     private inner class Menus : MusicBrowsing {
@@ -280,6 +343,18 @@ class MusicSessionTests {
             id == "downloaded" -> MusicSelection(tracks, 3, isDownloaded = true)
             id == "broken" -> throw IOException("No connection")
             else -> null
+        }
+
+        val searches = mutableListOf<String>()
+        override suspend fun search(text: String): List<BrowseEntry> {
+            searches += text
+            return if (text == "broken") throw IOException("No connection") else page("library")!!
+        }
+
+        val requests = mutableListOf<MusicRequest>()
+        override suspend fun selection(request: MusicRequest): MusicSelection? {
+            requests += request
+            return MusicSelection(tracks, 3).takeIf { request.text != "nothing" }
         }
     }
 

@@ -1,8 +1,9 @@
 package org.titube.ytdata
 
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.serialization.Serializable
+import okhttp3.Call
+import okhttp3.Callback
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -10,6 +11,7 @@ import okhttp3.Response
 import java.io.IOException
 import java.net.URI
 import java.util.concurrent.TimeUnit
+import kotlin.coroutines.resumeWithException
 
 sealed class CatalogError(message: String) : Exception(message) {
     class HttpStatus(val code: Int) : CatalogError("YouTube returned an HTTP error ($code).")
@@ -51,14 +53,22 @@ object DefaultCatalogHttp {
             }
             .build()
 
+    /** Requests end as soon as they are canceled, rather than once a lost connection is given up. */
     fun createTransport(client: OkHttpClient = createClient()): CatalogTransport = CatalogTransport { request ->
-        withContext(Dispatchers.IO) {
-            client.newCall(request).execute().use { response ->
-                TransportResponse(
-                    statusCode = response.code,
-                    body = response.body?.bytes() ?: ByteArray(0),
+        suspendCancellableCoroutine { continuation ->
+            val call = client.newCall(request)
+            continuation.invokeOnCancellation { call.cancel() }
+            call.enqueue(object : Callback {
+                override fun onFailure(call: Call, e: IOException) = continuation.resumeWithException(e)
+
+                override fun onResponse(call: Call, response: Response) = continuation.resumeWith(
+                    runCatching {
+                        response.use {
+                            TransportResponse(statusCode = it.code, body = it.body?.bytes() ?: ByteArray(0))
+                        }
+                    }
                 )
-            }
+            })
         }
     }
 }

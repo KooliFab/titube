@@ -2,7 +2,7 @@ package org.titube.core
 
 import kotlinx.coroutines.flow.Flow
 
-enum class BrowseIcon { LIBRARY, OFFLINE, DISCOVER, LIKED, RECENT, PLAYLIST, ALBUM, SHUFFLE, RADIO, TRACK }
+enum class BrowseIcon { LIBRARY, OFFLINE, DISCOVER, LIKED, RECENT, PLAYLIST, ALBUM, ARTIST, SHUFFLE, RADIO, TRACK }
 
 /** One row of the music menus shown outside the app, such as in a car. */
 data class BrowseEntry(
@@ -31,6 +31,21 @@ data class MusicSelection(
     val isDownloaded: Boolean = false,
 )
 
+/**
+ * What someone asked to hear, in their own words. The other fields are what an assistant made of them, when it could.
+ */
+data class MusicRequest(
+    val text: String = "",
+    val title: String? = null,
+    val artist: String? = null,
+    val album: String? = null,
+    val playlist: String? = null,
+) {
+    /** Whether any music will do. */
+    val isOpen: Boolean
+        get() = listOf(text, title, artist, album, playlist).all { it.isNullOrBlank() }
+}
+
 /** The music menus as another device browses them. */
 interface MusicBrowsing {
     /** The pages at the top level, which all lead to other rows. */
@@ -44,4 +59,10 @@ interface MusicBrowsing {
 
     /** What the row plays, or `null` when it no longer exists. Throws when it cannot be loaded. */
     suspend fun selection(id: String): MusicSelection?
+
+    /** The rows that match what was typed or said. Throws when nothing could be looked up. */
+    suspend fun search(text: String): List<BrowseEntry>
+
+    /** The best answer to a request, or `null` when there is none. Throws when nothing could be looked up. */
+    suspend fun selection(request: MusicRequest): MusicSelection?
 }

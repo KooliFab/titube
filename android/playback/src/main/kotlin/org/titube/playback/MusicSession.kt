@@ -5,6 +5,7 @@ import android.content.Context
 import android.net.Uri
 import android.os.Bundle
 import android.os.Process
+import android.provider.MediaStore
 import android.util.Log
 import androidx.annotation.OptIn
 import androidx.media3.common.MediaItem
@@ -34,6 +35,7 @@ import org.titube.core.BrowseEntry
 import org.titube.core.BrowseIcon
 import org.titube.core.MusicBrowsing
 import org.titube.core.MusicLibraryStore
+import org.titube.core.MusicRequest
 import org.titube.core.MusicTrack
 import org.titube.core.PlaybackMode
 import org.titube.core.RepeatMode
@@ -45,6 +47,7 @@ data class MusicSessionText(
     val repeat: String,
     val playbackError: String,
     val loadingError: String,
+    val noResults: String,
 )
 
 /** The music menus, and the buttons next to the usual ones, for whoever drives playback from outside the app. */
@@ -77,6 +80,18 @@ class MusicSession(
             }
         }
     }
+
+    /** Plays the best answer to [request], or whatever was playing when any music will do. */
+    suspend fun play(request: MusicRequest) {
+        if (request.isOpen && hasQueue) {
+            controller.setPlaying(true)
+        } else {
+            runCatching { withTimeout(TIMEOUT_MS) { menus.selection(request) } }.getOrNull()?.let(controller::play)
+        }
+    }
+
+    private val hasQueue: Boolean
+        get() = controller.state.value.let { it.mode == PlaybackMode.MUSIC && it.currentTrack != null }
 
     // MARK: - Buttons
 
@@ -124,6 +139,8 @@ class MusicSession(
         private val context: Context,
         private val scope: CoroutineScope,
     ) : MediaLibrarySession.Callback {
+        private var lastSearch: Pair<String, List<BrowseEntry>>? = null
+
         /** The menus show what has been listened to, so they are not for every app on the device. */
         private fun canBrowse(session: MediaSession, controller: MediaSession.ControllerInfo) =
             controller.isTrusted || controller.uid == Process.myUid() ||
@@ -134,15 +151,12 @@ class MusicSession(
             controller: MediaSession.ControllerInfo,
         ): MediaSession.ConnectionResult {
             val commands = if (canBrowse(session, controller)) {
-                MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon()
-                    // There is nothing to search yet, and a car would offer to.
-                    .remove(SessionCommand.COMMAND_CODE_LIBRARY_SEARCH)
-                    .remove(SessionCommand.COMMAND_CODE_LIBRARY_GET_SEARCH_RESULT)
+                MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS
             } else {
-                MediaSession.ConnectionResult.DEFAULT_SESSION_COMMANDS.buildUpon()
+                MediaSession.ConnectionResult.DEFAULT_SESSION_COMMANDS
             }
             return MediaSession.ConnectionResult.AcceptedResultBuilder(session)
-                .setAvailableSessionCommands(commands.add(LIKE).add(SHUFFLE).add(REPEAT).build())
+                .setAvailableSessionCommands(commands.buildUpon().add(LIKE).add(SHUFFLE).add(REPEAT).build())
                 .build()
         }
 
@@ -164,7 +178,7 @@ class MusicSession(
             return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
         }
 
-        /** Finds what the chosen row plays, for the player to take from the item's tag. */
+        /** Finds what the chosen row, or the words said, play, for the player to take from the item's tag. */
         override fun onSetMediaItems(
             session: MediaSession,
             controller: MediaSession.ControllerInfo,
@@ -172,24 +186,40 @@ class MusicSession(
             startIndex: Int,
             startPositionMs: Long,
         ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> = scope.future {
-            val row = mediaItems.getOrNull(startIndex) ?: mediaItems.firstOrNull()
+            val asked = mediaItems.getOrNull(startIndex) ?: mediaItems.firstOrNull() ?: MediaItem.EMPTY
+            val request = asked.requestMetadata.searchQuery?.let { request(it, asked.requestMetadata.extras) }
+            val item = MediaItem.Builder().setMediaId(asked.mediaId).setUri(Uri.EMPTY)
+            if (request?.isOpen == true && hasQueue) {
+                // The queue stays, and the play command that follows carries on with it.
+                keepQueue(session, controller)
+                return@future MediaSession.MediaItemsWithStartPosition(listOf(item.build()), 0, 0L)
+            }
+            val text = text()
+            var error = if (request == null) text.playbackError else text.noResults
             val selection = try {
-                withTimeout(TIMEOUT_MS) { row?.mediaId?.let { menus.selection(it) } }
+                withTimeout(TIMEOUT_MS) { if (request == null) menus.selection(asked.mediaId) else menus.selection(request) }
             } catch (e: Exception) {
                 if (e is CancellationException && e !is TimeoutCancellationException) throw e
-                Log.w(TAG, "Unable to load a menu row", e)
+                Log.w(TAG, "Unable to load what to play", e)
+                if (request != null) error = text.loadingError
                 null
             }
             if (selection == null) {
-                // Older controllers, cars included, still show the right queue. Another update would hide the error.
-                if (controller.controllerVersion != MediaSession.ControllerInfo.LEGACY_CONTROLLER_VERSION) {
-                    (session.player as? QueueSessionPlayer)?.resendQueue()
-                }
-                session.sendError(controller, SessionError(SessionError.ERROR_IO, text().playbackError))
+                keepQueue(session, controller)
+                session.sendError(controller, SessionError(SessionError.ERROR_IO, error))
                 throw UnsupportedOperationException("Nothing to play")
             }
-            val item = MediaItem.Builder().setMediaId(row!!.mediaId).setUri(Uri.EMPTY).setTag(selection).build()
-            MediaSession.MediaItemsWithStartPosition(listOf(item), 0, 0L)
+            MediaSession.MediaItemsWithStartPosition(listOf(item.setTag(selection).build()), 0, 0L)
+        }
+
+        /**
+         * Shows the queue again to whoever asked for something else that will not replace it. Older controllers, cars
+         * included, still show it, and another update would hide the error they are sent.
+         */
+        private fun keepQueue(session: MediaSession, controller: MediaSession.ControllerInfo) {
+            if (controller.controllerVersion != MediaSession.ControllerInfo.LEGACY_CONTROLLER_VERSION) {
+                (session.player as? QueueSessionPlayer)?.resendQueue()
+            }
         }
 
         override fun onGetLibraryRoot(
@@ -228,8 +258,7 @@ class MusicSession(
             try {
                 val rows = if (parentId == ROOT) menus.tabs else withTimeout(TIMEOUT_MS) { menus.page(parentId) }
                 if (rows == null) return@future LibraryResult.ofError(SessionError.ERROR_BAD_VALUE)
-                val start = (page.toLong() * pageSize).coerceIn(0L, rows.size.toLong()).toInt()
-                LibraryResult.ofItemList(rows.drop(start).take(pageSize).map(::item), params)
+                LibraryResult.ofItemList(part(rows, page, pageSize), params)
             } catch (e: Exception) {
                 if (e is CancellationException && e !is TimeoutCancellationException) throw e
                 Log.w(TAG, "Unable to load the page $parentId", e)
@@ -248,6 +277,52 @@ class MusicSession(
         ): ListenableFuture<LibraryResult<Void>> {
             openPages += parentId
             return Futures.immediateFuture(LibraryResult.ofVoid(params))
+        }
+
+        /** Answers at once: the browser is told when the results are there. */
+        override fun onSearch(
+            session: MediaLibrarySession,
+            browser: MediaSession.ControllerInfo,
+            query: String,
+            params: LibraryParams?,
+        ): ListenableFuture<LibraryResult<Void>> {
+            scope.launch {
+                val rows = search(session, browser, query)
+                session.notifySearchResultChanged(browser, query, rows.size, params)
+            }
+            return Futures.immediateFuture(LibraryResult.ofVoid(params))
+        }
+
+        override fun onGetSearchResult(
+            session: MediaLibrarySession,
+            browser: MediaSession.ControllerInfo,
+            query: String,
+            page: Int,
+            pageSize: Int,
+            params: LibraryParams?,
+        ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> = scope.future {
+            val rows = lastSearch?.takeIf { it.first == query }?.second ?: search(session, browser, query)
+            LibraryResult.ofItemList(part(rows, page, pageSize), params)
+        }
+
+        /** The rows found, which are none when the search fails, as a car would otherwise wait for ever. */
+        private suspend fun search(
+            session: MediaLibrarySession,
+            browser: MediaSession.ControllerInfo,
+            query: String,
+        ): List<BrowseEntry> = try {
+            withTimeout(TIMEOUT_MS) { menus.search(query) }.also { lastSearch = query to it }
+        } catch (e: Exception) {
+            if (e is CancellationException && e !is TimeoutCancellationException) throw e
+            Log.w(TAG, "Unable to search", e)
+            session.sendError(browser, SessionError(SessionError.ERROR_IO, text().loadingError))
+            lastSearch = query to emptyList()
+            emptyList()
+        }
+
+        private fun part(rows: List<BrowseEntry>, page: Int, pageSize: Int): List<MediaItem> {
+            val start = (page.toLong() * pageSize).coerceIn(0L, rows.size.toLong()).toInt()
+            return rows.drop(start).take(pageSize).map(::item)
         }
 
         private fun item(row: BrowseEntry): MediaItem {
@@ -292,6 +367,7 @@ class MusicSession(
             !row.opensPage -> MediaMetadata.MEDIA_TYPE_MUSIC
             row.icon == BrowseIcon.PLAYLIST -> MediaMetadata.MEDIA_TYPE_PLAYLIST
             row.icon == BrowseIcon.ALBUM -> MediaMetadata.MEDIA_TYPE_ALBUM
+            row.icon == BrowseIcon.ARTIST -> MediaMetadata.MEDIA_TYPE_ARTIST
             else -> MediaMetadata.MEDIA_TYPE_FOLDER_MIXED
         }
 
@@ -304,6 +380,7 @@ class MusicSession(
                 BrowseIcon.RECENT -> R.drawable.ic_browse_recent
                 BrowseIcon.PLAYLIST -> R.drawable.ic_browse_playlist
                 BrowseIcon.ALBUM -> R.drawable.ic_browse_album
+                BrowseIcon.ARTIST -> R.drawable.ic_browse_artist
                 BrowseIcon.SHUFFLE -> R.drawable.ic_browse_shuffle
                 BrowseIcon.RADIO -> R.drawable.ic_browse_radio
                 BrowseIcon.TRACK -> R.drawable.ic_browse_track
@@ -317,16 +394,26 @@ class MusicSession(
         }
     }
 
-    private companion object {
-        const val TAG = "TiTubeMusicSession"
-        const val ROOT = "root"
+    companion object {
+        /** Reads the words of a search, along with what the assistant made of them. */
+        @Suppress("DEPRECATION")
+        fun request(text: String, details: Bundle?) = MusicRequest(
+            text = text,
+            title = details?.getString(MediaStore.EXTRA_MEDIA_TITLE),
+            artist = details?.getString(MediaStore.EXTRA_MEDIA_ARTIST),
+            album = details?.getString(MediaStore.EXTRA_MEDIA_ALBUM),
+            playlist = details?.getString(MediaStore.EXTRA_MEDIA_PLAYLIST),
+        )
+
+        private const val TAG = "TiTubeMusicSession"
+        private const val ROOT = "root"
 
         /** Cars give up on a page after ten seconds. */
-        const val TIMEOUT_MS = 9_000L
-        const val BROWSABLE_STYLE = MediaConstants.EXTRAS_KEY_CONTENT_STYLE_BROWSABLE
-        const val PLAYABLE_STYLE = MediaConstants.EXTRAS_KEY_CONTENT_STYLE_PLAYABLE
-        val LIKE = SessionCommand("org.titube.LIKE", Bundle.EMPTY)
-        val SHUFFLE = SessionCommand("org.titube.SHUFFLE", Bundle.EMPTY)
-        val REPEAT = SessionCommand("org.titube.REPEAT", Bundle.EMPTY)
+        private const val TIMEOUT_MS = 9_000L
+        private const val BROWSABLE_STYLE = MediaConstants.EXTRAS_KEY_CONTENT_STYLE_BROWSABLE
+        private const val PLAYABLE_STYLE = MediaConstants.EXTRAS_KEY_CONTENT_STYLE_PLAYABLE
+        private val LIKE = SessionCommand("org.titube.LIKE", Bundle.EMPTY)
+        private val SHUFFLE = SessionCommand("org.titube.SHUFFLE", Bundle.EMPTY)
+        private val REPEAT = SessionCommand("org.titube.REPEAT", Bundle.EMPTY)
     }
 }

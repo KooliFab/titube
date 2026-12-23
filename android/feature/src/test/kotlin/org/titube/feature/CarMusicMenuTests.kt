@@ -3,9 +3,11 @@ package org.titube.feature
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.*
@@ -25,7 +27,7 @@ class CarMusicMenuTests {
     private val text = CarMusicText(
         library = "Library", offline = "Offline", discover = "Discover", liked = "Liked", recent = "Recent",
         playlists = "Playlists", shuffle = "Shuffle", startRadio = "Start radio", quickPicks = "Quick Picks",
-        mixes = "Mixes", albums = "Albums", basedOn = { "Based on $it" }, trackCount = { "$it tracks" },
+        mixes = "Mixes", songs = "Songs", artists = "Artists", albums = "Albums", basedOn = { "Based on $it" }, trackCount = { "$it tracks" },
     )
 
     private fun menu() = CarMusicMenu(library, downloads, catalog, { current }, { text }, { now })
@@ -158,6 +160,129 @@ class CarMusicMenuTests {
         assertEquals(listOf(setOf("library", "liked"), setOf("offline")), changes)
     }
 
+    // MARK: - Search and voice
+
+    private val track = MusicSearchResult.Track(tracks[1])
+    private val otherTrack = MusicSearchResult.Track(tracks[2])
+    private val album = MusicSearchResult.Album(MusicAlbum("a1", "Album"))
+    private val artist = MusicSearchResult.Artist(MusicArtist("r1", "Artist"))
+    private val playlist = MusicSearchResult.Playlist(MusicPlaylist("m1", "Mix"))
+
+    @Test
+    fun searchGroupsResultsByKind() = runTest {
+        library.playlists.value = listOf(MusicPlaylist("p1", "Été 2024", tracks = tracks, isLocal = true))
+        catalog.results = { listOf(artist, track, album, otherTrack, playlist) }
+        val menu = menu()
+        val rows = menu.search("ete")
+        assertEquals(
+            listOf("Playlists", "Playlists", "Artists", "Songs", "Songs", "Albums"),
+            rows.map { it.group },
+        )
+        // A song plays among the songs found, even once the app has restarted, and pages open.
+        assertEquals(MusicSelection(listOf(tracks[1], tracks[2]), 1), menu().selection(rows[4].id))
+        for (row in rows.filter { it.opensPage }) assertTrue(row.title, rows(menu, row.id).isNotEmpty())
+        val artistRows = rows(menu, rows[2].id)
+        assertEquals(listOf("Shuffle", "Track 0", "Track 1", "Track 2", "Album"), artistRows.map { it.title })
+        assertEquals(MusicSelection(tracks.take(3), 2), menu.selection(artistRows[3].id))
+        assertTrue(menu.search("  ").isEmpty())
+    }
+
+    @Test
+    fun searchWithoutConnectionLooksOnThisDevice() = runTest {
+        catalog.isOnline = false
+        library.likedTracks.value = tracks
+        downloads.save(listOf(tracks[3]))
+        val menu = menu()
+        assertEquals("Downloads come first", listOf("Track 3", "Track 0"), menu.search("track").take(2).map { it.title })
+        val rows = menu.search("track 2 artist")
+        assertEquals(listOf("Track 2"), rows.map { it.title })
+        assertEquals(tracks[2], menu.selection(rows[0].id)?.tracks?.single())
+        assertTrue(runCatching { menu.search("nothing like it") }.exceptionOrNull() is IOException)
+    }
+
+    @Test
+    fun aSilentServerDoesNotHoldBackTheAnswer() = runTest {
+        catalog.isSilent = true
+        library.likedTracks.value = tracks
+        assertEquals("Track 4", menu().search("track 4").single().title)
+        assertEquals(tracks[4], menu().selection(MusicRequest("track 4"))?.tracks?.single())
+        assertTrue("Within the time a car waits", currentTime < 2 * 8_000)
+        assertEquals(listOf(tracks[4]), menu().selection("radio|" + tracks[4].id)?.tracks)
+
+        catalog.isSilent = false
+        val menu = menu()
+        val rows = rows(menu, "discover")
+        now += 61 * 60 * 1000L
+        catalog.isSilent = true
+        assertEquals("Older suggestions remain", rows, rows(menu, "discover"))
+    }
+
+    @Test
+    fun voiceFindsTheListsOfTheLibraryByName() = runTest {
+        library.playlists.value = listOf(MusicPlaylist("p1", "Été à la mer!", tracks = tracks.take(2), isLocal = true))
+        library.likedTracks.value = tracks
+        downloads.save(tracks.take(1))
+        val menu = menu()
+        assertEquals(MusicSelection(tracks.take(2)), menu.selection(MusicRequest("ete a la mer")))
+        assertEquals(MusicSelection(tracks.take(2)), menu.selection(MusicRequest("my summer list", playlist = "Été à la mer")))
+        assertEquals(MusicSelection(tracks), menu.selection(MusicRequest("Liked")))
+        assertEquals(MusicSelection(tracks.take(1), isDownloaded = true), menu.selection(MusicRequest("offline")))
+        assertTrue(catalog.searches.isEmpty())
+    }
+
+    @Test
+    fun voicePlaysTheBestResult() = runTest {
+        catalog.results = { filter ->
+            when (filter) {
+                MusicSearchFilter.ALL -> listOf(track, album)
+                MusicSearchFilter.SONGS -> listOf(otherTrack)
+                MusicSearchFilter.ALBUMS -> listOf(album)
+                MusicSearchFilter.ARTISTS -> listOf(artist)
+                MusicSearchFilter.PLAYLISTS -> emptyList()
+            }
+        }
+        val menu = menu()
+        assertEquals("Similar tracks follow", listOf(tracks[1]), menu.selection(MusicRequest("anything"))?.tracks)
+        assertEquals(listOf(tracks[2]), menu.selection(MusicRequest("x", title = "Song", artist = "Someone"))?.tracks)
+        assertEquals(tracks.subList(2, 4), menu.selection(MusicRequest("x", album = "Record", artist = "Someone"))?.tracks)
+        assertEquals(tracks.take(3), menu.selection(MusicRequest("x", artist = "Someone"))?.tracks)
+        assertEquals("Falls back to the words", listOf(tracks[1]), menu.selection(MusicRequest("words", playlist = "Gone"))?.tracks)
+        assertEquals(
+            listOf(
+                "anything" to MusicSearchFilter.ALL,
+                "Song Someone" to MusicSearchFilter.SONGS,
+                "Record Someone" to MusicSearchFilter.ALBUMS,
+                "Someone" to MusicSearchFilter.ARTISTS,
+                "Gone" to MusicSearchFilter.PLAYLISTS,
+                "words" to MusicSearchFilter.ALL,
+            ),
+            catalog.searches,
+        )
+        catalog.results = { emptyList() }
+        assertNull(menu.selection(MusicRequest("nothing at all")))
+    }
+
+    @Test
+    fun voiceWithoutConnectionPrefersDownloads() = runTest {
+        catalog.isOnline = false
+        library.likedTracks.value = tracks
+        downloads.save(listOf(tracks[3]))
+        val menu = menu()
+        assertEquals(MusicSelection(listOf(tracks[3]), isDownloaded = true), menu.selection(MusicRequest("track")))
+        assertEquals(listOf(tracks[1]), menu.selection(MusicRequest("x", title = "Track 1", artist = "Artist 1"))?.tracks)
+        assertTrue(runCatching { menu.selection(MusicRequest("unknown")) }.exceptionOrNull() is IOException)
+    }
+
+    @Test
+    fun anyMusicWillDo() = runTest {
+        val menu = menu()
+        assertEquals(MusicSelection(tracks.take(2)), menu.selection(MusicRequest()))
+        downloads.save(tracks.take(1))
+        assertEquals(MusicSelection(tracks.take(1), isShuffled = true, isDownloaded = true), menu.selection(MusicRequest(" ")))
+        library.likedTracks.value = tracks
+        assertEquals(MusicSelection(tracks, isShuffled = true), menu.selection(MusicRequest()))
+    }
+
     private class Library : MusicLibraryStore {
         var loaded = CompletableDeferred(Unit)
         override suspend fun awaitLoaded() = loaded.await()
@@ -200,8 +325,12 @@ class CarMusicMenuTests {
     /** Fails like a phone without a connection while `isOnline` is off. */
     private inner class Catalog : MusicCatalog {
         var isOnline = true
+        var isSilent = false
         var feedCalls = 0
-        private fun <T> answer(value: T): T = if (isOnline) value else throw IOException("No connection")
+        private suspend fun <T> answer(value: T): T {
+            if (isSilent) awaitCancellation()
+            return if (isOnline) value else throw IOException("No connection")
+        }
         override suspend fun homeFeed(mood: MusicMood?): MusicHomeFeed {
             feedCalls++
             return answer(
@@ -215,9 +344,15 @@ class CarMusicMenuTests {
         override suspend fun radioQueue(videoId: String) = answer(tracks.take(2))
         override suspend fun playlist(id: String) = answer(MusicPlaylist(id, "Mix", tracks = tracks.subList(2, 4)))
         override suspend fun album(id: String) = answer(MusicAlbum(id, "Album", tracks = tracks.subList(2, 4)))
-        override suspend fun artist(id: String) = throw NotImplementedError()
+        override suspend fun artist(id: String) =
+            answer(MusicArtist(id, "Artist", topTracks = tracks.take(3), albums = listOf(MusicAlbum("a1", "Album"))))
         override suspend fun lyrics(videoId: String): MusicLyrics? = null
         override suspend fun related(videoId: String) = emptyList<MusicTrack>()
-        override suspend fun search(query: String, filter: MusicSearchFilter, token: String?) = throw NotImplementedError()
+        val searches = mutableListOf<Pair<String, MusicSearchFilter>>()
+        var results: (MusicSearchFilter) -> List<MusicSearchResult> = { emptyList() }
+        override suspend fun search(query: String, filter: MusicSearchFilter, token: String?): Page<MusicSearchResult> {
+            searches += query to filter
+            return answer(Page(results(filter)))
+        }
     }
 }

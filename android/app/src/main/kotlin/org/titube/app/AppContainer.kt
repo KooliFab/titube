@@ -74,6 +74,7 @@ class AppContainer(context: Context) {
     )
 
     val playerController: TiTubePlayerController
+    val musicSession: MusicSession
 
     init {
         SharedExoPlayerHolder.sessionActivityIntent = {
@@ -109,7 +110,7 @@ class AppContainer(context: Context) {
             musicErrorMessage = { appContext.getString(R.string.music_playback_error) },
             artworkUri = { ArtworkProvider.contentUri(appContext, it) ?: Uri.parse(it) },
         )
-        SharedExoPlayerHolder.musicSession = MusicSession(
+        musicSession = MusicSession(
             menus = CarMusicMenu(
                 library = libraryStore,
                 offline = offlineLibrary,
@@ -128,9 +129,12 @@ class AppContainer(context: Context) {
                     repeat = appContext.getString(R.string.music_repeat),
                     playbackError = appContext.getString(R.string.music_playback_error),
                     loadingError = appContext.getString(R.string.music_reconnect),
+                    noResults = appContext.getString(R.string.music_no_results),
                 )
             },
         )
+
+        SharedExoPlayerHolder.musicSession = musicSession
 
         offlineLibrary.playingId = { playerController.occupiedFileId }
         playerController.onFileReleased = { appScope.launch(Dispatchers.IO) { offlineLibrary.finishRemovals() } }
