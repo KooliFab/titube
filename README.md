@@ -19,8 +19,9 @@ TiTube has three parts that work independently or together over your local netwo
 - **Multilingual**: English by default with built-in French localization.
 
 ### 2. TiTube for Android (Android 8.0+ / API 26+, Kotlin & Jetpack Compose)
-- **Native Media3 player (`ExoPlayer` + `MediaSessionService`)**: Smooth fullscreen, mini-player, Picture-in-Picture, background audio, lockscreen/headset controls, quick `OG`/`FR` audio track switching, subtitles, video tabs with on-disk `SimpleCache`, and WebView fallback.
+- **Native Media3 player (`ExoPlayer` + `MediaLibraryService`)**: Smooth fullscreen, mini-player, Picture-in-Picture, background audio, lockscreen/headset controls, quick `OG`/`FR` audio track switching, subtitles, video tabs with on-disk `SimpleCache`, and WebView fallback.
 - **Dedicated Music mode**: Song/Video toggle, lyrics, auto-radio queue, sleep timer, liked songs, and local playlists.
+- **Android Auto**: Browse your music library, downloads, and suggestions on the car's screen, search, or ask by voice, with like, shuffle, and repeat buttons.
 - **Offline downloads (`WorkManager`)**: Background video & audio-only `.m4a` downloads with optional Wi-Fi-only liked-music sync.
 - **Private on-device library**: Room (SQLite) + Jetpack DataStore, Google Takeout CSV import, and optional Google OAuth sync via AppAuth.
 - **LAN TiTube TV control**: Automatic `_titube._tcp` discovery via `NsdManager`, manual address + optional token auth, live queue, seek, volume, and HDMI-CEC power controls.
@@ -147,6 +148,20 @@ cd android
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
+### 3. Android Auto
+Android Auto hides apps that do not come from an app store until you allow them:
+
+1. In the Android Auto settings on your phone, tap **Version** repeatedly to turn on developer mode.
+2. In the menu at the top right, open **Developer settings** and turn on **Unknown sources**.
+3. Connect to the car. If TiTube is missing, look for it under **Customize launcher**.
+
+To try it without a car, install the [Desktop Head Unit](https://developer.android.com/training/cars/testing/dhu) (`sdkmanager "extras;google;auto"`), choose **Start head unit server** in the same menu, then run:
+
+```bash
+adb forward tcp:5277 tcp:5277
+"$ANDROID_HOME/extras/google/auto/desktop-head-unit"
+```
+
 ---
 
 ## Quick Start — TV App (Raspberry Pi / Linux)
@@ -175,7 +190,7 @@ done
 
 ### Android Modules (Offline)
 ```bash
-./android/gradlew -p android :core:test :ytdata:test :storage:testDebugUnitTest :playback:testDebugUnitTest
+./android/gradlew -p android :core:test :ytdata:test :designsystem:testDebugUnitTest :feature:testDebugUnitTest :storage:testDebugUnitTest :playback:testDebugUnitTest
 ```
 
 ### TV Receiver

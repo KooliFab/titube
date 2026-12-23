@@ -28,14 +28,25 @@ Mirrors the Apple package graph with strict one-way dependencies and pure JVM un
 
 ```text
 :app          (Composition root, MainActivity, Adaptive Shell, WebView Home, OAuth, Intents)
- ├── :feature       (Search, Channel, Subscriptions, Library, Music, Settings)
+ ├── :feature       (Search, Channel, Subscriptions, Library, Music, Car menus, Settings)
  ├── :playerui      (Video HUD, Mini-Player, Video Tabs, Comments, Music Player, TV Remote)
- ├── :playback      (Media3 ExoPlayer, MediaSessionService, NewPipe/InnerTube resolver, SimpleCache, WorkManager offline, RemoteTVClient)
+ ├── :playback      (Media3 ExoPlayer, MediaLibraryService, NewPipe/InnerTube resolver, SimpleCache, WorkManager offline, RemoteTVClient)
  ├── :storage       (Room SQLite database, DataStore settings, Takeout CSV)
  ├── :ytdata        (InnerTube WEB & WEB_REMIX parsers, Atom feed cache, Data API v3 clients)
  ├── :designsystem  (TiTubeTheme, Adaptive layout, Cards, Coil 3 cache, EN/FR resources)
  └── :core          (Pure Kotlin JVM models, contracts, VideoTabs state machine, link parser)
 ```
+
+### Playback Outside the App
+
+The notification, the lock screen, headsets, assistants, and Android Auto all go through one media session:
+
+- **`QueueSessionPlayer`** shows the system the whole queue, while `ExoPlayer` only holds the current track, and sends every command to `TiTubePlayerController`, which stays the one place where playback is decided.
+- **`MusicSession`** answers browsing, search, and voice requests, and keeps the like, shuffle, and repeat buttons current. Browsing shows what has been listened to, so it is limited to the system, cars, and apps trusted with notifications.
+- **`CarMusicMenu`** (`:feature`) builds the pages from the library, the downloads, and the catalog, behind the `MusicBrowsing` contract. The id of a row describes it in full, so a car can send it back after the app has restarted.
+- **`ArtworkProvider`** (`:designsystem`) serves artwork as `content://` addresses, the only ones cars accept, for the hosts artwork comes from.
+
+Nobody may be looking at the screen, so tracks that fail are skipped, playback stops after three in a row, and the queue is saved to come back paused at the next launch.
 
 ## LAN TV Streaming Protocol
 
