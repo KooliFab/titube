@@ -277,6 +277,10 @@
     <string name="music_offline_failed">Impossible de retirer le téléchargement.</string>
     <string name="music_tracks_other">%1$d titres</string>
     <string name="music_one_track">1 titre</string>
+    <string name="music_start_radio">Lancer une radio</string>
+    <string name="music_based_on">D\'après %1$s</string>
+    <string name="music_repeat">Répéter</string>
+    <string name="music_playback_error">Impossible de lire ce titre. Vérifiez votre connexion, puis appuyez sur lecture pour réessayer.</string>
     <string name="music_search_error">Impossible de charger les résultats musicaux.</string>
     <string name="music_reconnect">Vérifiez votre connexion ou écoutez vos téléchargements.</string>
     <string name="music_no_results">Aucun résultat</string>

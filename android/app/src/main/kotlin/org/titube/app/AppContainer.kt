@@ -3,6 +3,7 @@ package org.titube.app
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -14,8 +15,15 @@ import org.titube.core.SharedVideoLink
 import org.titube.core.VideoSummary
 import org.titube.core.VideoTabs
 import org.titube.core.YouTubeID
+import org.titube.designsystem.ArtworkProvider
+import org.titube.designsystem.R
+import org.titube.feature.CarMusicMenu
+import org.titube.feature.CarMusicText
 import org.titube.playback.LikedMusicOfflineSync
 import org.titube.playback.MediaCacheManager
+import org.titube.playback.MusicQueueStore
+import org.titube.playback.MusicSession
+import org.titube.playback.MusicSessionText
 import org.titube.playback.NewPipeStreamResolver
 import org.titube.playback.RemoteTVClient
 import org.titube.playback.SharedExoPlayerHolder
@@ -66,6 +74,7 @@ class AppContainer(context: Context) {
     )
 
     val playerController: TiTubePlayerController
+    val musicSession: MusicSession
 
     init {
         SharedExoPlayerHolder.sessionActivityIntent = {
@@ -97,11 +106,39 @@ class AppContainer(context: Context) {
             fetchRadioQueue = { videoId -> musicCatalog.radioQueue(videoId) },
             videoTabs = videoTabs,
             journal = tabJournal,
+            queueStore = MusicQueueStore(appContext),
+            musicErrorMessage = { appContext.getString(R.string.music_playback_error) },
+            artworkUri = { ArtworkProvider.contentUri(appContext, it) ?: Uri.parse(it) },
         )
+        musicSession = MusicSession(
+            menus = CarMusicMenu(
+                library = libraryStore,
+                offline = offlineLibrary,
+                catalog = musicCatalog,
+                currentTrack = { playerController.state.value.currentTrack },
+                text = { CarMusicText.from(appContext) },
+            ),
+            controller = playerController,
+            library = libraryStore,
+            artworkUri = { ArtworkProvider.contentUri(appContext, it) },
+            text = {
+                MusicSessionText(
+                    like = appContext.getString(R.string.music_like),
+                    unlike = appContext.getString(R.string.music_unlike),
+                    shuffle = appContext.getString(R.string.action_shuffle),
+                    repeat = appContext.getString(R.string.music_repeat),
+                    playbackError = appContext.getString(R.string.music_playback_error),
+                    loadingError = appContext.getString(R.string.music_reconnect),
+                    noResults = appContext.getString(R.string.music_no_results),
+                )
+            },
+        )
+
+        SharedExoPlayerHolder.musicSession = musicSession
 
         offlineLibrary.playingId = { playerController.occupiedFileId }
         playerController.onFileReleased = { appScope.launch(Dispatchers.IO) { offlineLibrary.finishRemovals() } }
-        playerController.restoreLastTabIfNeeded()
+        playerController.restoreLastSession()
     }
 
     fun openSharedVideoLink(link: SharedVideoLink) {

@@ -1,12 +1,14 @@
 package org.titube.app
 
 import android.app.PictureInPictureParams
+import android.app.SearchManager
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
+import android.provider.MediaStore
 import android.util.Rational
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -25,12 +27,14 @@ import androidx.compose.runtime.setValue
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import kotlinx.coroutines.launch
 import org.titube.core.AppearanceMode
 import org.titube.core.PlaybackMode
 import org.titube.core.PlayerPresentation
 import org.titube.core.SharedVideoLink
 import org.titube.designsystem.TiTubeLayoutMode
 import org.titube.designsystem.TiTubeTheme
+import org.titube.playback.MusicSession
 
 class MainActivity : ComponentActivity() {
     private val container: AppContainer
@@ -190,6 +194,12 @@ class MainActivity : ComponentActivity() {
             Intent.ACTION_SEND -> {
                 val shared = intent.getStringExtra(Intent.EXTRA_TEXT) ?: return
                 SharedVideoLink.parseSharedText(shared)?.let { container.openSharedVideoLink(it) }
+            }
+            MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH -> {
+                // Coming back to the app later is not asking again.
+                if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+                val request = MusicSession.request(intent.getStringExtra(SearchManager.QUERY).orEmpty(), intent.extras)
+                container.appScope.launch { container.musicSession.play(request) }
             }
         }
     }

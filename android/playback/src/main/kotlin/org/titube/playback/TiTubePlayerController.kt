@@ -3,6 +3,7 @@ package org.titube.playback
 import android.content.ComponentName
 import android.content.Context
 import android.net.Uri
+import android.os.PowerManager
 import android.util.Log
 import androidx.annotation.OptIn
 import androidx.media3.common.C
@@ -12,11 +13,14 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.HttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.hls.HlsMediaSource
 import androidx.media3.exoplayer.source.MergingMediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.media3.exoplayer.source.SingleSampleMediaSource
+import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
+import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.ListenableFuture
@@ -31,6 +35,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.titube.core.AudioTrackOption
+import org.titube.core.MusicSelection
 import org.titube.core.MusicTrack
 import org.titube.core.MusicVisualMode
 import org.titube.core.PlaybackMode
@@ -67,6 +72,10 @@ class TiTubePlayerController(
     private val fetchRadioQueue: suspend (String) -> List<MusicTrack>,
     override val videoTabs: VideoTabs? = null,
     private val journal: TabSessionJournal? = null,
+    private val queueStore: MusicQueueStore? = null,
+    private val musicErrorMessage: () -> String = { "Unable to play this track" },
+    /** Where the system finds a picture, given its address on the network. */
+    artworkUri: (String) -> Uri? = Uri::parse,
 ) : PlayerControlling {
 
     private val appContext = context.applicationContext
@@ -135,6 +144,28 @@ class TiTubePlayerController(
         loadMusicTrackInternal(track, state.value.presentation, saved.positionSeconds, autoplay = saved.isPlaying)
     }
     private var playingLocalFile = false
+
+    /** Whether playback should run once the current item is ready. */
+    internal var wantsPlayback = false
+        private set
+
+    /** The current track is only shown, after a relaunch or a failure: it loads when playback is asked for. */
+    internal var awaitsLoad = false
+        private set
+    private var failedRun: FailedRun? = null
+    private var carriedRun: FailedRun? = null
+    private var renewedLinks = 0
+    private var renewedAtSeconds = 0.0
+    private var unrecordedPlay: MusicTrack? = null
+
+    /** Tracks that failed one after the other, starting with the one to come back to if none plays. */
+    private data class FailedRun(val index: Int, val positionSeconds: Double, val count: Int = 0)
+
+    /** Keeps the device awake between two tracks, while the player itself has nothing to play. */
+    private val loadLock = appContext.getSystemService(PowerManager::class.java)
+        .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "TiTube:nextTrack")
+        .apply { setReferenceCounted(false) }
+
     private var suppressedSponsorRanges = mutableListOf<Pair<Double, Double>>()
     private var lastSavedPosMs = 0L
     private var isScrubbing = false
@@ -143,7 +174,19 @@ class TiTubePlayerController(
     private val playerListener = object : Player.Listener {
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             updateState { it.copy(isPlaying = isPlaying) }
-            if (!isPlaying) persistCurrentPosition()
+            if (isPlaying) {
+                failedRun = null
+                loadLock.release()
+                unrecordedPlay?.let { track -> scope.launch { recordMusicPlay(track) } }
+                unrecordedPlay = null
+            } else {
+                persistCurrentPosition()
+            }
+        }
+
+        override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+            // Another app taking the audio, or the car being unplugged, also counts between two tracks.
+            wantsPlayback = playWhenReady
         }
 
         override fun onPlaybackStateChanged(playbackState: Int) {
@@ -171,7 +214,9 @@ class TiTubePlayerController(
         override fun onPlayerError(error: PlaybackException) {
             Log.w(TAG, "ExoPlayer error for ${_state.value.current?.id}: ${error.errorCodeName}", error)
             val current = _state.value.current
-            if (current != null && !playingLocalFile && !_state.value.usingFallback) {
+            if (_state.value.mode == PlaybackMode.MUSIC) {
+                handleMusicPlayerError()
+            } else if (current != null && !playingLocalFile && !_state.value.usingFallback) {
                 // Seamless fallback to web player when native playback fails.
                 updateState {
                     it.copy(
@@ -196,6 +241,8 @@ class TiTubePlayerController(
     init {
         exoPlayer.addListener(playerListener)
         applySubtitleTrackParameters(_state.value.subtitlesEnabled)
+        // After the listener above, so that the session reads the state once it is up to date.
+        SharedExoPlayerHolder.sessionPlayer = QueueSessionPlayer(exoPlayer, this, scope, artworkUri)
         connectMediaSessionService()
         startPositionTicker()
     }
@@ -207,7 +254,42 @@ class TiTubePlayerController(
         }
     }
 
-    fun restoreLastTabIfNeeded() {
+    /** Brings back what was playing in the previous run, paused: the music queue, or else the last video tab. */
+    fun restoreLastSession() {
+        if (!restoreSavedQueue()) restoreLastTabIfNeeded()
+    }
+
+    /** Nothing loads, and other apps keep the audio, until playback is asked for. */
+    private fun restoreSavedQueue(): Boolean {
+        val saved = queueStore?.load() ?: return false
+        fun playable(tracks: List<MusicTrack>) =
+            if (saved.isDownloaded) tracks.filter { offlineFilePath(it.id) != null } else tracks
+        val tracks = playable(saved.tracks)
+        if (tracks.isEmpty()) {
+            queueStore.clear()
+            return false
+        }
+        val savedId = saved.tracks[saved.index].id
+        val match = saved.index.takeIf { tracks.getOrNull(it)?.id == savedId }
+            ?: tracks.indexOfFirst { it.id == savedId }.takeIf { it >= 0 }
+        originalQueue = playable(saved.originalTracks)
+        downloadedQueue = saved.isDownloaded
+        updateState {
+            it.copy(
+                mode = PlaybackMode.MUSIC,
+                presentation = PlayerPresentation.MINIMIZED,
+                queue = tracks,
+                currentQueueIndex = match ?: 0,
+                downloadedQueue = saved.isDownloaded,
+                isShuffled = saved.isShuffled,
+                repeatMode = saved.repeatMode,
+            )
+        }
+        showUnloaded(match ?: 0, if (match == null) 0.0 else queueStore.position(savedId))
+        return true
+    }
+
+    private fun restoreLastTabIfNeeded() {
         val tabs = videoTabs ?: return
         val restoredId = journal?.beginRun() ?: return
         val tab = tabs.currentState.tab(restoredId) ?: return
@@ -340,28 +422,42 @@ class TiTubePlayerController(
             playSelectedTab()
             return
         }
-        if (_state.value.usingFallback) {
-            updateState { it.copy(isPlaying = !it.isPlaying) }
+        val s = _state.value
+        setPlaying(
+            when {
+                s.usingFallback -> !s.isPlaying
+                s.isLoading -> !wantsPlayback
+                else -> !exoPlayer.isPlaying
+            }
+        )
+    }
+
+    fun setPlaying(playing: Boolean) {
+        val s = _state.value
+        if (s.current == null) return
+        if (s.usingFallback) {
+            updateState { it.copy(isPlaying = playing) }
             return
         }
-        if (exoPlayer.playbackState == Player.STATE_ENDED) {
-            exoPlayer.seekTo(0)
-            exoPlayer.play()
-        } else if (exoPlayer.isPlaying) {
-            exoPlayer.pause()
-        } else {
-            exoPlayer.play()
+        if (playing && awaitsLoad) {
+            reloadCurrentTrack()
+            return
         }
+        wantsPlayback = playing
+        if (playing && !s.isLoading && exoPlayer.playbackState == Player.STATE_ENDED) exoPlayer.seekTo(0)
+        exoPlayer.playWhenReady = playing
     }
 
     override fun pause() {
-        if (exoPlayer.isPlaying) exoPlayer.pause()
+        wantsPlayback = false
+        exoPlayer.pause()
         updateState { it.copy(isPlaying = false) }
     }
 
     override fun seekTo(seconds: Double) {
         val clamped = seconds.coerceAtLeast(0.0)
-        exoPlayer.seekTo((clamped * 1000.0).toLong())
+        // A music track that is not in the player yet starts from the position shown.
+        if (!isMusicUnloaded) exoPlayer.seekTo((clamped * 1000.0).toLong())
         updateState { it.copy(positionSeconds = clamped) }
     }
 
@@ -393,12 +489,16 @@ class TiTubePlayerController(
         sponsorJob?.cancel()
         radioFetchJob?.cancel()
         toastDismissJob?.cancel()
-        exoPlayer.stop()
-        exoPlayer.clearMediaItems()
+        unloadPlayer()
+        loadLock.release()
+        wantsPlayback = false
+        awaitsLoad = false
+        unrecordedPlay = null
         activeResolvedStream = null
         playingLocalFile = false
         releaseLocal()
         journal?.clear()
+        queueStore?.clear()
         downloadedQueue = false
         prior = null
         undo?.cancel()
@@ -531,6 +631,21 @@ class TiTubePlayerController(
         maybeFetchAutoRadio(resolvedQueue[index].id)
     }
 
+    /** Plays what was chosen outside the app, without bringing the player to the front. */
+    internal fun play(selection: MusicSelection) {
+        val tracks = selection.tracks
+        if (tracks.isEmpty()) return
+        val index = selection.index.coerceIn(tracks.indices)
+        when {
+            selection.isDownloaded -> playDownloadedMusic(tracks.drop(index) + tracks.take(index), selection.isShuffled)
+            selection.isShuffled -> {
+                playMusic(tracks.random(), tracks, startExpanded = false)
+                toggleShuffle()
+            }
+            else -> playMusic(tracks[index], tracks, startExpanded = false)
+        }
+    }
+
     override fun playDownloadedMusic(tracks: List<MusicTrack>, shuffled: Boolean) {
         val available = tracks.filter { offlineFilePath(it.id) != null }
         if (available.isEmpty()) return
@@ -629,7 +744,6 @@ class TiTubePlayerController(
             return
         }
         if (s.queue.isEmpty()) return
-        val cur = s.currentQueueIndex ?: 0
         if (downloadedQueue) {
             val next = s.nextLocalIndex { offlineFilePath(it) != null }
             if (next != null) playQueueIndex(next)
@@ -637,12 +751,20 @@ class TiTubePlayerController(
             else pause()
             return
         }
-        val nextIndex = when {
-            cur + 1 < s.queue.size -> cur + 1
+        val next = nextQueueIndex(s)
+        // Past the last track, the radio carries on.
+        if (next != null) playQueueIndex(next)
+        else s.currentTrack?.let { maybeFetchAutoRadio(it.id, playFirstOnArrival = true) }
+    }
+
+    private fun nextQueueIndex(s: PlaybackState): Int? {
+        val next = (s.currentQueueIndex ?: 0) + 1
+        return when {
+            downloadedQueue -> s.nextLocalIndex { offlineFilePath(it) != null }
+            next < s.queue.size -> next
             s.repeatMode == RepeatMode.ALL -> 0
-            else -> return
+            else -> null
         }
-        playQueueIndex(nextIndex)
     }
 
     override fun previousTrack() {
@@ -664,7 +786,10 @@ class TiTubePlayerController(
         val prevIndex = when {
             cur > 0 -> cur - 1
             s.repeatMode == RepeatMode.ALL -> s.queue.lastIndex
-            else -> return
+            else -> {
+                seekTo(0.0)
+                return
+            }
         }
         playQueueIndex(prevIndex)
     }
@@ -685,8 +810,10 @@ class TiTubePlayerController(
         }
     }
 
-    override fun cycleRepeatMode() {
-        updateState { it.copy(repeatMode = it.repeatMode.next) }
+    override fun cycleRepeatMode() = setRepeatMode(_state.value.repeatMode.next)
+
+    fun setRepeatMode(mode: RepeatMode) {
+        updateState { it.copy(repeatMode = mode) }
     }
 
     override fun setAutoRadioEnabled(enabled: Boolean) {
@@ -741,6 +868,10 @@ class TiTubePlayerController(
         activeResolvedStream = null
         playingLocalFile = false
         releaseLocal()
+        wantsPlayback = autoplay
+        awaitsLoad = false
+        unrecordedPlay = null
+        queueStore?.clear()
 
         downloadedQueue = false
         prior = null
@@ -780,7 +911,7 @@ class TiTubePlayerController(
                 if (generation != token) return@launch
                 playingLocalFile = true
                 occupiedFileId = video.id
-                prepareLocalFile(video, localPath, startPosMs, autoplay)
+                prepareLocalFile(video, localPath, startPosMs, wantsPlayback)
                 return@launch
             }
 
@@ -810,7 +941,7 @@ class TiTubePlayerController(
                     selectedAudioId = defaultAudio?.id,
                     audioOnly = false,
                     startPositionMs = startPosMs,
-                    autoplay = autoplay,
+                    autoplay = wantsPlayback,
                 )
             } catch (e: Exception) {
                 if (generation != token) return@launch
@@ -831,7 +962,11 @@ class TiTubePlayerController(
         targetPresentation: PlayerPresentation,
         resumeSeconds: Double,
         autoplay: Boolean = true,
+        isRenewal: Boolean = false,
     ) {
+        val previous = _state.value
+        // The track being left stops now, rather than play on under the title of the next one.
+        if (previous.mode != PlaybackMode.MUSIC || previous.current?.id != track.id) unloadPlayer()
         val token = UUID.randomUUID()
         generation = token
         resolveJob?.cancel()
@@ -840,6 +975,15 @@ class TiTubePlayerController(
         activeResolvedStream = null
         playingLocalFile = false
         releaseLocal()
+        wantsPlayback = autoplay
+        awaitsLoad = false
+        failedRun = carriedRun
+        carriedRun = null
+        if (!isRenewal) {
+            renewedLinks = 0
+            unrecordedPlay = track
+        }
+        if (autoplay) loadLock.acquire(LOAD_LOCK_MS)
 
         val video = track.toVideoSummary()
         val wantAudioOnly = _state.value.musicVisualMode == MusicVisualMode.SONG
@@ -863,17 +1007,15 @@ class TiTubePlayerController(
             )
         }
 
-        scope.launch { recordMusicPlay(track) }
         if (!downloadedQueue) fetchSponsorSegmentsAsync(track.id, isMusic = true, token = token)
 
         resolveJob = scope.launch {
-            val startPosMs = (resumeSeconds * 1000.0).toLong().coerceAtLeast(0L)
             val localPath = offlineFilePath(track.id)
             if (localPath != null && File(localPath).exists()) {
                 if (generation != token) return@launch
                 playingLocalFile = true
                 occupiedFileId = video.id
-                prepareLocalFile(video, localPath, startPosMs, autoplay = autoplay)
+                prepareLocalFile(video, localPath, shownPositionMs, wantsPlayback)
                 return@launch
             }
 
@@ -886,11 +1028,13 @@ class TiTubePlayerController(
                     val audio = resolver.resolveAudioOnly(track.id)
                     if (generation != token) return@launch
                     val mediaItem = buildMediaItem(video, audio.url, audio.mimeType)
-                    val source = ProgressiveMediaSource.Factory(mediaCache.dataSourceFactory()).createMediaSource(mediaItem)
-                    exoPlayer.setMediaSource(source, startPosMs)
+                    val source = ProgressiveMediaSource.Factory(mediaCache.dataSourceFactory())
+                        .setLoadErrorHandlingPolicy(RefusedLinkPolicy)
+                        .createMediaSource(mediaItem)
+                    exoPlayer.setMediaSource(source, shownPositionMs)
                     applyEffectiveSpeed()
                     exoPlayer.prepare()
-                    exoPlayer.playWhenReady = autoplay
+                    exoPlayer.playWhenReady = wantsPlayback
                 } else {
                     val resolved = resolver.resolve(track.id, settingsProvider().maxHeight)
                     if (generation != token) return@launch
@@ -903,20 +1047,108 @@ class TiTubePlayerController(
                         stream = resolved,
                         selectedAudioId = defaultAudio?.id,
                         audioOnly = false,
-                        startPositionMs = startPosMs,
-                        autoplay = autoplay,
+                        startPositionMs = shownPositionMs,
+                        autoplay = wantsPlayback,
                     )
                 }
             } catch (e: Exception) {
                 if (generation != token) return@launch
                 Log.w(TAG, "Music resolution failed for ${track.id}", e)
-                updateState {
-                    it.copy(
-                        isLoading = false,
-                        playbackError = e.localizedMessage ?: "Unable to load track",
-                    )
-                }
+                failMusicTrack()
             }
+        }
+    }
+
+    /** Whether the player holds nothing of the current music track, which is still being found or waits for play. */
+    private val isMusicUnloaded: Boolean
+        get() = _state.value.mode == PlaybackMode.MUSIC && (awaitsLoad || exoPlayer.mediaItemCount == 0)
+
+    private val shownPositionMs: Long
+        get() = (_state.value.positionSeconds * 1000.0).toLong().coerceAtLeast(0L)
+
+    /** Leaves nothing in the player, so that what is shown comes from the state until the next item is ready. */
+    private fun unloadPlayer() {
+        exoPlayer.stop()
+        exoPlayer.clearMediaItems()
+    }
+
+    /** Shows a queued track, paused, without loading it. */
+    private fun showUnloaded(index: Int, positionSeconds: Double, error: String? = null) {
+        val track = _state.value.queue[index]
+        generation = UUID.randomUUID()
+        resolveJob?.cancel()
+        sponsorJob?.cancel()
+        activeResolvedStream = null
+        playingLocalFile = false
+        releaseLocal()
+        unloadPlayer()
+        exoPlayer.playWhenReady = false
+        loadLock.release()
+        wantsPlayback = false
+        awaitsLoad = true
+        val duration = track.durationSeconds ?: 0.0
+        // A track that had practically ended starts over.
+        val start = positionSeconds.takeUnless { duration > 0 && it > duration - 3.0 } ?: 0.0
+        updateState {
+            it.copy(
+                current = track.toVideoSummary(),
+                currentQueueIndex = index,
+                isPlaying = false,
+                isLoading = false,
+                isBuffering = false,
+                usingFallback = false,
+                playbackError = error,
+                positionSeconds = start,
+                durationSeconds = duration,
+                bufferedPositionSeconds = 0.0,
+                sponsorSegments = emptyList(),
+            )
+        }
+    }
+
+    /** Loads the current track where it stopped: it was only shown so far, or it failed and is worth another try. */
+    private fun reloadCurrentTrack() {
+        val s = _state.value
+        val track = s.currentTrack ?: return
+        if (downloadedQueue && offlineFilePath(track.id) == null) return
+        val presentation = if (s.presentation == PlayerPresentation.HIDDEN) PlayerPresentation.MINIMIZED else s.presentation
+        loadMusicTrackInternal(track, presentation, resumeSeconds = s.positionSeconds)
+        maybeFetchAutoRadio(track.id)
+    }
+
+    /**
+     * The server refuses some links from the start, and all of them expire after a few hours, while a new link to the
+     * same track works. So a track gets a few before it is given up.
+     */
+    private fun handleMusicPlayerError() {
+        val s = _state.value
+        val track = s.currentTrack
+        if (!s.isLoading && s.positionSeconds > renewedAtSeconds + 1.0) renewedLinks = 0
+        if (track == null || playingLocalFile || renewedLinks >= MAX_RENEWED_LINKS) {
+            failMusicTrack()
+            return
+        }
+        renewedLinks += 1
+        renewedAtSeconds = s.positionSeconds
+        loadMusicTrackInternal(
+            track, s.presentation, resumeSeconds = s.positionSeconds, autoplay = wantsPlayback, isRenewal = true,
+        )
+    }
+
+    /**
+     * Moves on from a track that cannot play, as nobody may be looking. When several fail in a row the network is
+     * the likely cause, so the queue goes back to the first of them and waits, paused.
+     */
+    private fun failMusicTrack() {
+        val s = _state.value
+        val index = s.currentQueueIndex ?: return
+        val run = (failedRun ?: FailedRun(index, s.positionSeconds)).let { it.copy(count = it.count + 1) }
+        val next = nextQueueIndex(s)
+        if (wantsPlayback && s.repeatMode != RepeatMode.ONE && run.count < MAX_FAILED_TRACKS && next != null && next != index) {
+            carriedRun = run
+            playQueueIndex(next)
+        } else {
+            showUnloaded(run.index.takeIf { it in s.queue.indices } ?: index, run.positionSeconds, musicErrorMessage())
         }
     }
 
@@ -1035,7 +1267,7 @@ class TiTubePlayerController(
                 delay(500L)
                 val s = _state.value
                 val currentVideo = s.current
-                if (currentVideo == null || s.usingFallback || isScrubbing) continue
+                if (currentVideo == null || s.usingFallback || s.isLoading || awaitsLoad || isScrubbing) continue
                 val posSec = (exoPlayer.currentPosition.coerceAtLeast(0L)) / 1000.0
                 val durSec = exoPlayer.duration.takeIf { it > 0 && it != C.TIME_UNSET }?.div(1000.0) ?: s.durationSeconds
                 val bufSec = (exoPlayer.bufferedPosition.coerceAtLeast(0L)) / 1000.0
@@ -1055,7 +1287,7 @@ class TiTubePlayerController(
 
                 // Save resume position every 5 seconds.
                 val nowMs = System.currentTimeMillis()
-                if (s.mode == PlaybackMode.VIDEO && exoPlayer.isPlaying && nowMs - lastSavedPosMs >= 5_000L) {
+                if (exoPlayer.isPlaying && nowMs - lastSavedPosMs >= 5_000L) {
                     lastSavedPosMs = nowMs
                     persistCurrentPosition()
                 }
@@ -1139,6 +1371,7 @@ class TiTubePlayerController(
         val curIdx = s.currentQueueIndex ?: 0
         if (!playFirstOnArrival && s.queue.size - curIdx > 3) return
         radioFetchJob?.cancel()
+        if (playFirstOnArrival) loadLock.acquire(LOAD_LOCK_MS)
         val request = generation
         radioFetchJob = scope.launch {
             val incoming = runCatching { fetchRadioQueue(videoId) }.getOrDefault(emptyList())
@@ -1166,7 +1399,10 @@ class TiTubePlayerController(
     private fun persistCurrentPosition() {
         val s = _state.value
         val cur = s.current ?: return
-        if (s.mode != PlaybackMode.VIDEO) return
+        if (s.mode == PlaybackMode.MUSIC) {
+            if (!s.isLoading && !isMusicUnloaded) queueStore?.savePosition(exoPlayer.currentPosition / 1000.0, cur.id)
+            return
+        }
         val pos = if (s.usingFallback) s.positionSeconds else (exoPlayer.currentPosition.coerceAtLeast(0L) / 1000.0)
         scope.launch { savePosition(pos, cur.id) }
     }
@@ -1179,16 +1415,40 @@ class TiTubePlayerController(
         sponsorJob?.cancel()
         radioFetchJob?.cancel()
         prefetcher?.clear()
+        loadLock.release()
         exoPlayer.removeListener(playerListener)
         controllerFuture?.let { MediaController.releaseFuture(it) }
     }
 
     private inline fun updateState(transform: (PlaybackState) -> PlaybackState) {
         _state.value = transform(_state.value)
+        saveQueue()
+    }
+
+    private fun saveQueue() {
+        val store = queueStore ?: return
+        val s = _state.value
+        val index = s.currentQueueIndex ?: return
+        if (s.mode != PlaybackMode.MUSIC || s.current == null || index !in s.queue.indices) return
+        store.save(SavedMusicQueue(s.queue, originalQueue, index, s.isShuffled, s.repeatMode, downloadedQueue))
     }
 
     companion object {
         private const val TAG = "TiTubePlayer"
+
+        /** How many tracks in a row may fail before the queue stops skipping ahead. */
+        private const val MAX_FAILED_TRACKS = 3
+        private const val MAX_RENEWED_LINKS = 2
+        private const val LOAD_LOCK_MS = 30_000L
+    }
+}
+
+/** Gives up at once on a link the server refuses: trying the same one again only delays getting a new one. */
+@OptIn(UnstableApi::class)
+private object RefusedLinkPolicy : DefaultLoadErrorHandlingPolicy() {
+    override fun getRetryDelayMsFor(loadErrorInfo: LoadErrorHandlingPolicy.LoadErrorInfo): Long {
+        val status = (loadErrorInfo.exception as? HttpDataSource.InvalidResponseCodeException)?.responseCode
+        return if (status == 403 || status == 410) C.TIME_UNSET else super.getRetryDelayMsFor(loadErrorInfo)
     }
 }
 

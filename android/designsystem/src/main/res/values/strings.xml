@@ -277,6 +277,10 @@
     <string name="music_offline_failed">Unable to remove the download.</string>
     <string name="music_tracks_other">%1$d tracks</string>
     <string name="music_one_track">1 track</string>
+    <string name="music_start_radio">Start radio</string>
+    <string name="music_based_on">Based on %1$s</string>
+    <string name="music_repeat">Repeat</string>
+    <string name="music_playback_error">This track can\'t be played. Check your connection, then press play to try again.</string>
     <string name="music_search_error">Unable to load music results.</string>
     <string name="music_reconnect">Check your connection or listen to your downloads.</string>
     <string name="music_no_results">No results</string>

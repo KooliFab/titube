@@ -4,6 +4,12 @@ import kotlinx.serialization.Serializable
 import java.text.Normalizer
 import java.util.UUID
 
+private val DIACRITICS_REGEX = Regex("\\p{InCombiningDiacriticalMarks}+")
+
+/** The text without case or accents, for comparing words. */
+fun String.foldedForSearch(): String =
+    DIACRITICS_REGEX.replace(Normalizer.normalize(this, Normalizer.Form.NFD), "").lowercase()
+
 @Serializable
 data class VideoSummary(
     val id: String,
@@ -203,7 +209,7 @@ data class AudioTrackOption(
         get() {
             if (languageCode != null && isFrenchCode(languageCode)) return true
             if (isFrenchCode(strippedTrackIdentifier(id))) return true
-            val folded = foldedText(title)
+            val folded = title.foldedForSearch()
             return containsWord(folded, "francais") || containsWord(folded, "french")
         }
 
@@ -212,7 +218,7 @@ data class AudioTrackOption(
             if (isOriginal) return true
             val rawId = strippedTrackIdentifier(id)
             if (rawId.endsWith(".4") || rawId.contains(".4.")) return true
-            val folded = foldedText(title)
+            val folded = title.foldedForSearch()
             return containsWord(folded, "original") ||
                 containsWord(folded, "originale") ||
                 folded.contains("version originale") ||
@@ -223,7 +229,7 @@ data class AudioTrackOption(
         get() {
             val rawId = strippedTrackIdentifier(id)
             if (rawId.endsWith(".2") || rawId.contains(".2.")) return true
-            val folded = foldedText(title)
+            val folded = title.foldedForSearch()
             return folded.contains("audiodescription") || folded.contains("descriptive")
         }
 
@@ -253,16 +259,9 @@ data class AudioTrackOption(
             return next == '-' || next == '_' || next == '.'
         }
 
-        private fun foldedText(value: String): String {
-            val normalized = Normalizer.normalize(value, Normalizer.Form.NFD)
-            val withoutMarks = DIACRITICS_REGEX.replace(normalized, "")
-            return withoutMarks.lowercase()
-        }
-
         private fun containsWord(text: String, word: String): Boolean =
             text.split(NON_ALNUM_REGEX).any { it == word }
 
-        private val DIACRITICS_REGEX = Regex("\\p{InCombiningDiacriticalMarks}+")
         private val NON_ALNUM_REGEX = Regex("[^a-z0-9]+")
     }
 }
