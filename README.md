@@ -162,6 +162,8 @@ adb forward tcp:5277 tcp:5277
 "$ANDROID_HOME/extras/google/auto/desktop-head-unit"
 ```
 
+Update Android Auto first: versions such as 13.4 carry a certificate that expired in May 2025, and stop with "Communication error 14".
+
 ---
 
 ## Quick Start — TV App (Raspberry Pi / Linux)
